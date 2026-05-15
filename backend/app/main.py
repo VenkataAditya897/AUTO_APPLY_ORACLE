@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from app.routes import auth, profile
 from app.models import user_channel
 # 👇 IMPORTANT
+from app.routes import manual
 from app.models.base import Base
 from app.core.db import engine
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +20,9 @@ from app.models import google_account
 from app.routes import google_auth
 from fastapi.staticfiles import StaticFiles
 from app.routes import linkedin
+from app.routes import process
+from app.routes import autofill
+from app.routes import google_form_autofill
 
 app = FastAPI()
 app.add_middleware(
@@ -39,7 +43,13 @@ app.include_router(telegram.router, prefix="/telegram")
 app.include_router(analytics.router, prefix="/analytics")
 app.include_router(google_auth.router, prefix="/auth")
 app.include_router(linkedin.router, prefix="/linkedin", tags=["LinkedIn"])
-
+app.include_router(manual.router, prefix="/manual")
+app.include_router(process.router, prefix="/jobs")
+app.include_router(autofill.router, prefix="/autofill")
+app.include_router(
+    google_form_autofill.router,
+    prefix="/google-form-autofill"
+)
 
 @app.get("/health")
 def health_check():

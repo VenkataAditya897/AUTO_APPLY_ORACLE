@@ -7,6 +7,17 @@ export default function Emails() {
   const [filter, setFilter] = useState("all");
   const [expanded, setExpanded] = useState<number | null>(null);
   const [page, setPage] = useState(0);
+  const handleRegenerate = async (id: number) => {
+    try {
+      await api.post(`/analytics/emails/regenerate/${id}`);
+    } catch {}
+  };
+
+  const handleSend = async (id: number) => {
+    try {
+      await api.post(`/analytics/emails/send/${id}`);
+    } catch {}
+  };
   const perPage = 8;
 
   useEffect(() => {
@@ -66,7 +77,7 @@ export default function Emails() {
         </div>
       </div>
       <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
-        {["all", "pending", "completed"].map((f) => (
+        {["all", "pending", "sent"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
@@ -348,6 +359,51 @@ export default function Emails() {
                             </div>
                             {/* Generated email */}
                             <div>
+                              {e.status === "pending" && (
+                                <div
+                                  style={{
+                                    marginTop: "12px",
+                                    display: "flex",
+                                    gap: "8px",
+                                  }}
+                                >
+                                  <button
+                                    onClick={(ev) => {
+                                      ev.stopPropagation();
+                                      handleRegenerate(e.id);
+                                    }}
+                                    style={{
+                                      padding: "6px 10px",
+                                      fontSize: "0.75rem",
+                                      borderRadius: "6px",
+                                      border: "1px solid #444",
+                                      background: "#2a2a2a",
+                                      color: "#facc15",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    Regenerate
+                                  </button>
+
+                                  <button
+                                    onClick={(ev) => {
+                                      ev.stopPropagation();
+                                      handleSend(e.id);
+                                    }}
+                                    style={{
+                                      padding: "6px 10px",
+                                      fontSize: "0.75rem",
+                                      borderRadius: "6px",
+                                      border: "1px solid #16a34a",
+                                      background: "#16a34a",
+                                      color: "#fff",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    Send Email
+                                  </button>
+                                </div>
+                              )}
                               <p
                                 style={{
                                   fontSize: "0.65rem",

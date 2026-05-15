@@ -607,6 +607,28 @@ export default function TelegramPage() {
               Disconnect
             </button>
           </div>
+          <button
+            onClick={async () => {
+              try {
+                await api.post("/jobs/process-today");
+                showMsg("Today's jobs processing started!");
+              } catch {
+                showErr("Failed to start processing");
+              }
+            }}
+            style={{
+              padding: "9px 18px",
+              background: "linear-gradient(135deg,#F59E0B,#D97706)",
+              border: "none",
+              borderRadius: "9px",
+              color: "white",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Process Today Jobs
+          </button>
         </div>
       )}
     </div>

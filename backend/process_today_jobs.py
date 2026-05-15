@@ -17,7 +17,21 @@ from app.queue import push_job
 
 from app.core.config import TELEGRAM_API_ID, TELEGRAM_API_HASH
 
+def get_last_fetch_time():
+    if os.path.exists("last_fetch.txt"):
+        with open("last_fetch.txt", "r") as f:
+            return datetime.fromisoformat(f.read().strip())
+    
+    # fallback → yesterday 00:00 IST
+    now_utc = datetime.utcnow()
+    now_ist = now_utc + timedelta(hours=5, minutes=30)
+    start_ist = now_ist.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+    return start_ist - timedelta(hours=5, minutes=30)
 
+
+def save_last_fetch_time(dt):
+    with open("last_fetch.txt", "w") as f:
+        f.write(dt.isoformat())
 # ✅ IST TIME RANGE
 def get_today_ist_range():
     now_utc = datetime.utcnow()
@@ -58,9 +72,10 @@ async def fetch_and_process():
 
         await client.start()
 
-        start_utc, now_utc = get_today_ist_range()
+        start_utc = get_last_fetch_time()
+        now_utc = datetime.utcnow()
 
-        print("📅 Fetching messages from today (IST)...")
+        print(f"📅 Fetching messages from {start_utc} → {now_utc}")
 
         total = 0
         queued = 0
@@ -74,7 +89,7 @@ async def fetch_and_process():
             chat = await client.get_entity(channel)
             source = getattr(chat, "title", channel)
 
-            async for msg in client.iter_messages(channel, limit=100):
+            async for msg in client.iter_messages(channel, reverse=True):
 
                 text = msg.message
                 # with open("debug_messages.txt", "a", encoding="utf-8") as f:
@@ -146,6 +161,9 @@ async def fetch_and_process():
                 print(f"✅ Job queued {job.id}")
 
         await client.disconnect()
+
+        save_last_fetch_time(now_utc) 
+
 
         print("\n🎯 DONE")
         print(f"📊 Total messages read: {total}")

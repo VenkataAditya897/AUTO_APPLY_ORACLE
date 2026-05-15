@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import API from "@/services/api";
-
+import ManualInput from "@/components/ManualInput";
 export default function Dashboard() {
   const [data, setData] = useState<any>({});
   const [gmailStatus, setGmailStatus] = useState<any>(null);
@@ -195,6 +195,7 @@ export default function Dashboard() {
       >
         Dashboard
       </h1>
+
       {isBlocked && (
         <div
           style={{
@@ -218,6 +219,7 @@ export default function Dashboard() {
           opacity: isBlocked ? 0.6 : 1,
         }}
       >
+        <ManualInput />
         {/* Stats */}
         <div
           style={{

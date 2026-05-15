@@ -13,5 +13,8 @@ API.interceptors.request.use((config) => {
 
   return config;
 });
+export const addManualJob = (text: string) => {
+  return API.post("/manual/add", { text });
+};
 
 export default API;

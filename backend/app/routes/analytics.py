@@ -8,7 +8,7 @@ from app.models.job import Job
 from sqlalchemy import func
 from datetime import datetime, timedelta
 from app.models.profile import Profile  # ✅ ADD THIS
-
+from app.queue import push_job
 
 router = APIRouter()
 
@@ -264,3 +264,60 @@ def mark_complete(
     db.commit()
 
     return {"message": "completed"}
+
+@router.post("/emails/regenerate/{job_id}")
+def regenerate_email(
+    job_id: int,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    job = db.query(Job).filter(
+        Job.id == job_id,
+        Job.user_id == user_id,
+        Job.type == "email"
+    ).first()
+
+    if not job:
+        return {"error": "Job not found"}
+
+    # reset fields
+    job.generated_subject = None
+    job.generated_body = None
+    job.retry_count = 0
+    job.status = "pending"
+
+    db.commit()
+
+    # push back to queue
+    push_job({
+        "job_id": job.id,
+        "type": "email"
+    })
+
+    return {"message": "regeneration started"}
+
+@router.post("/emails/send/{job_id}")
+def send_email_now(
+    job_id: int,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    job = db.query(Job).filter(
+        Job.id == job_id,
+        Job.user_id == user_id,
+        Job.type == "email"
+    ).first()
+
+    if not job:
+        return {"error": "Job not found"}
+
+    if job.status == "sent":
+        return {"message": "Already sent"}
+
+    # push to queue
+    push_job({
+        "job_id": job.id,
+        "type": "email"
+    })
+
+    return {"message": "email queued"}

@@ -1,0 +1,64 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.core.db import get_db
+from app.core.deps import get_current_user
+from app.schemas.manual_input import ManualInput
+from app.models.telegram_message import TelegramMessage
+from app.models.classified_message import ClassifiedMessage
+from app.models.job import Job
+
+from app.services.classifier import classify_message
+from app.services.router import route_message
+from app.queue import push_job
+
+router = APIRouter()
+
+
+@router.post("/add")
+def add_manual_message(
+    data: ManualInput,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    text = data.text
+    # ---------- SAVE MESSAGE ----------
+    db_msg = TelegramMessage(
+        user_id=user_id,
+        message_text=text,
+        source="manual_input",   # 🔥 important
+        raw_data={}
+    )
+
+    db.add(db_msg)
+    db.commit()
+    db.refresh(db_msg)
+
+    # ---------- CLASSIFY ----------
+    result = classify_message(text)
+
+    classified = ClassifiedMessage(
+        message_id=db_msg.id,
+        type=result["type"],
+        emails=result["emails"],
+        phones=result["phones"],
+        links=result["links"]
+    )
+
+    db.add(classified)
+    db.commit()
+
+    # ---------- ROUTE ----------
+    job = route_message(db, classified, db_msg)
+
+    # ---------- QUEUE ----------
+    push_job({
+        "job_id": job.id,
+        "type": job.type
+    })
+
+    return {
+        "message": "Added to queue",
+        "job_id": job.id,
+        "type": job.type
+    }

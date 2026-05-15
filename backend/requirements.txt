@@ -11,3 +11,4 @@ groq
 python-multipart
 requests
 redis
+telethon
