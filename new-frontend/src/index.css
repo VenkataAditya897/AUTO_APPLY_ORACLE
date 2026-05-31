@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-bg: #FFFFFF;
+  --color-bg-secondary: #F7F8FA;
+  --color-bg-tertiary: #F0F2F5;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-border: #E4E7EC;
+  --color-border-strong: #CDD2DA;
+  
+  --color-text-primary: #101828;
+  --color-text-secondary: #344054;
+  --color-text-muted: #667085;
+  --color-text-placeholder: #98A2B3;
+  
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-light: #EFF6FF;
+  --color-primary-border: #BFDBFE;
+  
+  --color-success: #12B76A;
+  --color-success-light: #ECFDF3;
+  --color-success-border: #A6F4C5;
+  
+  --color-warning: #F79009;
+  --color-warning-light: #FFFAEB;
+  
+  --color-danger: #F04438;
+  --color-danger-light: #FEF3F2;
+  --color-danger-border: #FECDCA;
+
+  --shadow-xs: 0 1px 2px rgba(16,24,40,0.05);
+  --shadow-sm: 0 1px 3px rgba(16,24,40,0.10), 0 1px 2px rgba(16,24,40,0.06);
+  --shadow-md: 0 4px 8px rgba(16,24,40,0.08), 0 2px 4px rgba(16,24,40,0.04);
+  --shadow-lg: 0 12px 24px rgba(16,24,40,0.08), 0 4px 8px rgba(16,24,40,0.04);
+  --shadow-focus: 0 0 0 4px rgba(37,99,235,0.12);
+}
+
+@layer base {
+  body {
+    @apply bg-bg-secondary text-text-primary antialiased selection:bg-primary-light selection:text-primary font-sans;
+    letter-spacing: -0.01em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight text-text-primary;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-surface border border-border rounded-xl shadow-xs transition-all duration-200;
+  }
+
+  .card-premium {
+    @apply bg-surface border border-border rounded-2xl shadow-md transition-all duration-300;
+  }
+
+  .card-hover {
+    @apply hover:shadow-md hover:translate-y-[-2px] hover:border-border-strong;
+  }
+
+  .input {
+    @apply w-full px-4 py-3 bg-surface border border-gray-300 rounded-[10px] text-text-primary
+           placeholder:text-text-placeholder transition-all duration-200
+           focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-primary text-white font-semibold 
+           rounded-[10px] shadow-sm transition-all duration-200 
+           hover:bg-primary-hover hover:translate-y-[-1px] hover:shadow-md
+           disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 bg-white 
+           border border-border text-text-secondary font-semibold rounded-[10px] 
+           transition-all duration-200 hover:bg-bg-secondary hover:border-border-strong 
+           active:scale-[0.98];
+  }
+
+  .label-caps {
+    @apply text-[0.8rem] font-semibold uppercase tracking-wider text-text-secondary mb-2 block;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-[0.75rem] font-medium border;
+  }
+
+  .badge-blue {
+    @apply bg-primary-light text-primary border-primary-border;
+  }
+
+  .badge-green {
+    @apply bg-success-light text-success border-success-border;
+  }
+
+  .badge-amber {
+    @apply bg-warning-light text-warning border-warning;
+  }
+
+  .badge-red {
+    @apply bg-danger-light text-danger border-danger-border;
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-600;
+  }
+
+  .skeleton {
+    @apply animate-pulse bg-gray-100 rounded-lg;
+  }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full hover:bg-gray-400 border-2 border-transparent bg-clip-padding;
+}
+

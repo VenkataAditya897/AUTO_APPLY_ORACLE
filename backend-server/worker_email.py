@@ -3,6 +3,7 @@ from app.core.db import SessionLocal
 from app.models.job import Job
 from app.services.email_processor import process_email_job
 from app.queue import pop_job, push_job
+from app.notify import notify_frontend
 import time
 print("📧 Email Worker Started...")
 
@@ -28,6 +29,7 @@ while True:
             if success:
                 print(f"✅ Job {job.id} completed")
                 job.status = "sent"
+                notify_frontend(job.user_id)
             else:
                 job.retry_count = (job.retry_count or 0) + 1
 
@@ -40,6 +42,7 @@ while True:
                     })
                 else:
                     print(f"❌ Job {job.id} failed")
+                    notify_frontend(job.user_id)
 
             db.commit()
 

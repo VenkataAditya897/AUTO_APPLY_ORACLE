@@ -2,7 +2,7 @@ from app.core.db import SessionLocal
 from app.models.job import Job
 from app.queue import pop_job
 from app.services.linkedin_processor import process_linkedin_job
-
+from app.notify import notify_frontend
 import time
 
 print("💼 LinkedIn Worker Started...")
@@ -24,7 +24,7 @@ while True:
             print(f"💼 Processing LinkedIn job {job_id}")
 
             process_linkedin_job(db, job, job.user_id)
-
+            notify_frontend(job.user_id)
 
     except Exception as e:
         print("❌ LinkedIn worker error:", e)

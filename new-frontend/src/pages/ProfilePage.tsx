@@ -1,0 +1,519 @@
+import { useState, useEffect } from 'react';
+import { 
+  User, Mail, MapPin, Phone, Linkedin, Github, Globe, Briefcase, FileText, 
+  Plus, X, Upload, Save, CheckCircle, ChevronDown, ChevronRight, GraduationCap, Code, Award
+} from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import API from '@/services/api';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'motion/react';
+import { useNavigate } from 'react-router-dom';
+
+export default function ProfilePage() {
+  const { user, refreshUser } = useAuth();
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [skillInput, setSkillInput] = useState('');
+  
+  // UI State for expanding sections
+  const [expandedSection, setExpandedSection] = useState<string | null>('experience');
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await API.get('/profile');
+        const data = response.data;
+        const prof = data.profile || {};
+        
+        setProfile({
+          firstName: prof.first_name || '',
+          lastName: prof.last_name || '',
+          email: user?.email || '',
+          phone: prof.phone || '',
+          location: prof.location || '',
+          linkedinUrl: prof.linkedin || '',
+          githubUrl: prof.github || '',
+          resumeUrl: prof.resume_url || '',
+          totalExperience: prof.total_experience || '',
+          skills: (data.skills || []).map((s: any) => s.name),
+          experience: data.experience || [],
+          projects: data.projects || [],
+          education: data.education || [],
+          certifications: data.certifications || []
+        });
+      } catch (error) {
+        console.error('Failed to fetch profile', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfile();
+  }, [user]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await API.post('/profile/', {
+        first_name: profile.firstName,
+        last_name: profile.lastName,
+        phone: profile.phone,
+        location: profile.location,
+        linkedin: profile.linkedinUrl,
+        github: profile.githubUrl,
+        total_experience: profile.totalExperience,
+        skills: profile.skills,
+        experience: profile.experience,
+        education: profile.education,
+        projects: profile.projects,
+        certifications: profile.certifications
+      });
+      await refreshUser();
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (error) {
+      console.error('Failed to save profile', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const addSkill = () => {
+    if (skillInput.trim() && !profile.skills.includes(skillInput.trim())) {
+      setProfile({ ...profile, skills: [...profile.skills, skillInput.trim()] });
+      setSkillInput('');
+    }
+  };
+
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const res = await API.post('/profile/upload-resume', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setProfile({ ...profile, resumeUrl: res.data.url });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleResumeDelete = async () => {
+    try {
+      await API.delete('/profile/resume');
+      setProfile({ ...profile, resumeUrl: '' });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleArrayChange = (field: string, index: number, key: string, value: any) => {
+    const updated = [...profile[field]];
+    updated[index] = { ...updated[index], [key]: value };
+    setProfile({ ...profile, [field]: updated });
+  };
+
+  const removeArrayItem = (field: string, index: number) => {
+    const updated = [...profile[field]];
+    updated.splice(index, 1);
+    setProfile({ ...profile, [field]: updated });
+  };
+
+  const addArrayItem = (field: string, template: any) => {
+    setProfile({ ...profile, [field]: [...profile[field], template] });
+    setExpandedSection(field);
+  };
+
+  if (loading) return (
+    <div className="flex items-center justify-center py-20">
+      <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  );
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-2">
+        <div className="space-y-0.5">
+          <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Profile Canvas</h1>
+          <p className="text-xs text-text-muted font-medium">Control how AI represents your professional identity.</p>
+        </div>
+        <button 
+          onClick={handleSave}
+          disabled={saving}
+          className={cn(
+            "btn-primary px-8 h-12 min-w-[170px] flex items-center justify-center gap-2.5 text-xs font-bold uppercase tracking-wider",
+            saved && "bg-success hover:bg-success border-success"
+          )}
+        >
+          {saving ? (
+            <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+          ) : saved ? (
+            <><CheckCircle className="w-5 h-5" /> Saved Successfully</>
+          ) : (
+            <><Save className="w-4 h-4" /> Save Changes</>
+          )}
+        </button>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1 space-y-6">
+          <div className="card p-6 bg-white border border-border shadow-sm flex flex-col items-center text-center group">
+            <div className="relative mb-5">
+              <div className="w-20 h-20 rounded-2xl bg-bg-secondary border border-border flex items-center justify-center text-2xl font-extrabold text-primary shadow-sm group-hover:scale-105 transition-transform duration-500">
+                {profile.firstName?.[0] || 'U'}{profile.lastName?.[0] || ''}
+              </div>
+            </div>
+            <h3 className="text-lg font-bold text-text-primary mb-0.5">
+              {profile.firstName} {profile.lastName}
+            </h3>
+            <p className="text-[10px] font-semibold text-text-muted">{profile.email}</p>
+            <div className="mt-6 flex flex-col items-center gap-2 w-full">
+               <span className={cn(
+                 "badge px-4 py-1.5 font-bold text-[10px] tracking-wider uppercase", 
+                 user?.plan === 'PRO' ? "badge-blue" : user?.plan === 'POWER' ? "bg-amber-100 text-amber-800" : user?.plan === 'TRIAL' ? "badge-green" : "badge-gray"
+               )}>
+                 PLAN: {user?.plan || 'FREE'}
+               </span>
+               <button onClick={() => navigate('/pricing')} className="w-full mt-3 text-[10px] font-bold text-primary hover:text-primary-hover border border-primary/20 rounded-xl py-2.5 hover:bg-primary/5 transition-all uppercase tracking-widest">
+                 Upgrade Plan
+               </button>
+            </div>
+          </div>
+
+          <div className="card p-5 bg-gray-50/50 border border-border border-dashed shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Master Resume</h4>
+              <FileText className="w-3.5 h-3.5 text-text-placeholder" />
+            </div>
+            {profile.resumeUrl ? (
+              <div className="flex items-center gap-3 p-3 bg-white border border-border rounded-xl shadow-sm group hover:border-primary/50 transition-colors">
+                <a 
+                  href={`${API.defaults.baseURL?.replace(/\/$/, '')}/${profile.resumeUrl}`} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg bg-bg-secondary border border-border text-primary flex items-center justify-center shrink-0 hover:bg-primary hover:text-white transition-colors"
+                >
+                   <FileText className="w-3.5 h-3.5" />
+                </a>
+                <div className="flex-1 min-w-0">
+                   <a 
+                     href={`${API.defaults.baseURL?.replace(/\/$/, '')}/${profile.resumeUrl}`} 
+                     target="_blank" 
+                     rel="noopener noreferrer"
+                     className="text-xs font-bold text-text-primary hover:text-primary truncate block transition-colors"
+                     title="Click to view or download"
+                   >
+                     {profile.resumeUrl.split('_').slice(1).join('_') || 'Uploaded Resume.pdf'}
+                   </a>
+                   <p className="text-[9px] font-semibold text-success uppercase mt-0.5">Active</p>
+                </div>
+                <button onClick={handleResumeDelete} className="p-1.5 text-text-placeholder hover:text-error transition-colors shrink-0" title="Delete Resume">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div>
+                <label className="w-full py-6 flex flex-col items-center justify-center border-2 border-border border-dashed bg-white rounded-xl hover:border-primary/50 hover:bg-bg-secondary transition-all group cursor-pointer">
+                  <Upload className="w-5 h-5 mb-1.5 text-text-placeholder group-hover:text-primary transition-colors" />
+                  <span className="text-[10px] font-bold text-text-muted group-hover:text-primary transition-colors uppercase">Upload PDF</span>
+                  <input type="file" hidden accept=".pdf,.doc,.docx" onChange={handleResumeUpload} />
+                </label>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-2 space-y-6">
+          <section className="card p-6 bg-white border border-border shadow-sm space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-bg-secondary text-primary border border-border rounded-lg flex items-center justify-center"><User className="w-4.5 h-4.5" /></div>
+              <h3 className="text-lg font-bold text-text-primary uppercase tracking-tight">Identity Details</h3>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">First Name</label>
+                <input type="text" value={profile.firstName} onChange={e => setProfile({...profile, firstName: e.target.value})} className="input h-10 text-xs shadow-none" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Last Name</label>
+                <input type="text" value={profile.lastName} onChange={e => setProfile({...profile, lastName: e.target.value})} className="input h-10 text-xs shadow-none" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Contact Phone</label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+                  <input type="tel" value={profile.phone} onChange={e => setProfile({...profile, phone: e.target.value})} className="input pl-9 h-10 text-xs shadow-none" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Location Axis</label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+                  <input type="text" value={profile.location} onChange={e => setProfile({...profile, location: e.target.value})} className="input pl-9 h-10 text-xs shadow-none" />
+                </div>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Total Experience</label>
+                <div className="relative">
+                  <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+                  <input type="text" value={profile.totalExperience} onChange={e => setProfile({...profile, totalExperience: e.target.value})} className="input pl-9 h-10 text-xs shadow-none" placeholder="e.g. 5 Years" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="card p-6 bg-white border border-border shadow-sm space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-bg-secondary text-indigo-600 border border-border rounded-lg flex items-center justify-center"><Globe className="w-4.5 h-4.5" /></div>
+              <h3 className="text-lg font-bold text-text-primary uppercase tracking-tight">Network Connectors</h3>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">LinkedIn URL</label>
+                <div className="relative">
+                  <Linkedin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+                  <input type="url" value={profile.linkedinUrl} onChange={e => setProfile({...profile, linkedinUrl: e.target.value})} className="input pl-9 h-10 text-xs shadow-none" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted">GitHub URL</label>
+                <div className="relative">
+                  <Github className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+                  <input type="url" value={profile.githubUrl} onChange={e => setProfile({...profile, githubUrl: e.target.value})} className="input pl-9 h-10 text-xs shadow-none" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="card p-6 bg-white border border-border shadow-sm space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-bg-secondary text-amber-600 border border-border rounded-lg flex items-center justify-center"><Briefcase className="w-4.5 h-4.5" /></div>
+              <h3 className="text-lg font-bold text-text-primary uppercase tracking-tight">Core Competencies</h3>
+            </div>
+            <div className="space-y-5">
+              <div className="flex gap-2">
+                <input type="text" className="input h-10 text-xs shadow-none" placeholder="e.g. React, Python, Cloud Arch..." value={skillInput} onChange={e => setSkillInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && addSkill()} />
+                <button onClick={addSkill} className="w-10 h-10 bg-text-primary text-white rounded-lg flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-all shadow-md group">
+                  <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {profile.skills.map((skill: string) => (
+                  <div key={skill} className="bg-bg-secondary border border-border text-text-primary h-8 px-3 rounded-lg flex items-center gap-2 group/skill hover:border-primary/50 transition-all cursor-default">
+                    <span className="text-[10px] font-bold uppercase tracking-wider">{skill}</span>
+                    <button onClick={() => setProfile({...profile, skills: profile.skills.filter((s: string) => s !== skill)})} className="text-text-placeholder hover:text-error transition-colors">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+                {profile.skills.length === 0 && <p className="text-xs text-text-muted italic py-1">No skills added yet.</p>}
+              </div>
+            </div>
+          </section>
+
+          <section className="card bg-white border border-border shadow-sm overflow-hidden">
+             <div className="p-6 border-b border-border bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+               <div className="flex items-center gap-3">
+                 <div className="w-9 h-9 bg-white text-text-primary border border-border rounded-lg flex items-center justify-center"><FileText className="w-4 h-4" /></div>
+                 <div>
+                   <h3 className="text-lg font-bold text-text-primary uppercase tracking-tight">Artifact History</h3>
+                   <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Manage Experience, Education, Projects & Certs</p>
+                 </div>
+               </div>
+             </div>
+             
+             <div className="divide-y divide-border">
+                {/* EXPERIENCE */}
+                <div>
+                  <button onClick={() => setExpandedSection(expandedSection === 'experience' ? null : 'experience')} className="w-full p-4 flex items-center justify-between bg-white hover:bg-bg-secondary transition-colors text-left">
+                    <div className="flex items-center gap-3">
+                      <Briefcase className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-bold text-text-primary uppercase tracking-wider">Experience ({profile.experience.length})</span>
+                    </div>
+                    {expandedSection === 'experience' ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'experience' && (
+                      <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+                        <div className="p-4 bg-gray-50/50 space-y-4">
+                          {profile.experience.map((exp: any, i: number) => (
+                            <div key={i} className="p-4 bg-white border border-border rounded-xl space-y-4 shadow-sm relative group">
+                              <button onClick={() => removeArrayItem('experience', i)} className="absolute top-3 right-3 text-text-placeholder hover:text-error opacity-0 group-hover:opacity-100 transition-opacity">
+                                <X className="w-4 h-4" />
+                              </button>
+                              <div className="grid sm:grid-cols-2 gap-4">
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Role / Title</label>
+                                  <input type="text" value={exp.role || ''} onChange={e => handleArrayChange('experience', i, 'role', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Company</label>
+                                  <input type="text" value={exp.company || ''} onChange={e => handleArrayChange('experience', i, 'company', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Start Date</label>
+                                  <input type="text" value={exp.start_date || ''} onChange={e => handleArrayChange('experience', i, 'start_date', e.target.value)} className="input h-9 text-xs" placeholder="e.g. Jan 2020" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">End Date</label>
+                                  <input type="text" value={exp.end_date || ''} onChange={e => handleArrayChange('experience', i, 'end_date', e.target.value)} className="input h-9 text-xs" placeholder="e.g. Present" />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Description</label>
+                                  <textarea value={exp.description || ''} onChange={e => handleArrayChange('experience', i, 'description', e.target.value)} className="input min-h-[80px] text-xs py-2" />
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                          <button onClick={() => addArrayItem('experience', { role: '', company: '', start_date: '', end_date: '', description: '' })} className="w-full py-3 flex items-center justify-center gap-2 border border-border border-dashed rounded-xl text-text-muted hover:text-primary hover:border-primary hover:bg-primary/5 transition-colors text-xs font-bold uppercase tracking-wider">
+                            <Plus className="w-4 h-4" /> Add Experience
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* EDUCATION */}
+                <div>
+                  <button onClick={() => setExpandedSection(expandedSection === 'education' ? null : 'education')} className="w-full p-4 flex items-center justify-between bg-white hover:bg-bg-secondary transition-colors text-left">
+                    <div className="flex items-center gap-3">
+                      <GraduationCap className="w-4 h-4 text-emerald-500" />
+                      <span className="text-sm font-bold text-text-primary uppercase tracking-wider">Education ({profile.education.length})</span>
+                    </div>
+                    {expandedSection === 'education' ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'education' && (
+                      <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+                        <div className="p-4 bg-gray-50/50 space-y-4">
+                          {profile.education.map((edu: any, i: number) => (
+                            <div key={i} className="p-4 bg-white border border-border rounded-xl space-y-4 shadow-sm relative group">
+                              <button onClick={() => removeArrayItem('education', i)} className="absolute top-3 right-3 text-text-placeholder hover:text-error opacity-0 group-hover:opacity-100 transition-opacity">
+                                <X className="w-4 h-4" />
+                              </button>
+                              <div className="grid sm:grid-cols-2 gap-4">
+                                <div className="space-y-1.5 sm:col-span-2">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Institution</label>
+                                  <input type="text" value={edu.college || ''} onChange={e => handleArrayChange('education', i, 'college', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Degree</label>
+                                  <input type="text" value={edu.degree || ''} onChange={e => handleArrayChange('education', i, 'degree', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">GPA</label>
+                                  <input type="text" value={edu.gpa || ''} onChange={e => handleArrayChange('education', i, 'gpa', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Start Year</label>
+                                  <input type="text" value={edu.start_year || ''} onChange={e => handleArrayChange('education', i, 'start_year', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">End Year</label>
+                                  <input type="text" value={edu.end_year || ''} onChange={e => handleArrayChange('education', i, 'end_year', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                          <button onClick={() => addArrayItem('education', { college: '', degree: '', gpa: '', start_year: '', end_year: '' })} className="w-full py-3 flex items-center justify-center gap-2 border border-border border-dashed rounded-xl text-text-muted hover:text-emerald-500 hover:border-emerald-500 hover:bg-emerald-500/5 transition-colors text-xs font-bold uppercase tracking-wider">
+                            <Plus className="w-4 h-4" /> Add Education
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* PROJECTS */}
+                <div>
+                  <button onClick={() => setExpandedSection(expandedSection === 'projects' ? null : 'projects')} className="w-full p-4 flex items-center justify-between bg-white hover:bg-bg-secondary transition-colors text-left">
+                    <div className="flex items-center gap-3">
+                      <Code className="w-4 h-4 text-indigo-500" />
+                      <span className="text-sm font-bold text-text-primary uppercase tracking-wider">Projects ({profile.projects.length})</span>
+                    </div>
+                    {expandedSection === 'projects' ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'projects' && (
+                      <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+                        <div className="p-4 bg-gray-50/50 space-y-4">
+                          {profile.projects.map((proj: any, i: number) => (
+                            <div key={i} className="p-4 bg-white border border-border rounded-xl space-y-4 shadow-sm relative group">
+                              <button onClick={() => removeArrayItem('projects', i)} className="absolute top-3 right-3 text-text-placeholder hover:text-error opacity-0 group-hover:opacity-100 transition-opacity">
+                                <X className="w-4 h-4" />
+                              </button>
+                              <div className="space-y-4">
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Project Name</label>
+                                  <input type="text" value={proj.name || ''} onChange={e => handleArrayChange('projects', i, 'name', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Technologies (comma separated)</label>
+                                  <input type="text" value={proj.tech || ''} onChange={e => handleArrayChange('projects', i, 'tech', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Description</label>
+                                  <textarea value={proj.description || ''} onChange={e => handleArrayChange('projects', i, 'description', e.target.value)} className="input min-h-[80px] text-xs py-2" />
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                          <button onClick={() => addArrayItem('projects', { name: '', tech: '', description: '' })} className="w-full py-3 flex items-center justify-center gap-2 border border-border border-dashed rounded-xl text-text-muted hover:text-indigo-500 hover:border-indigo-500 hover:bg-indigo-500/5 transition-colors text-xs font-bold uppercase tracking-wider">
+                            <Plus className="w-4 h-4" /> Add Project
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* CERTIFICATIONS */}
+                <div>
+                  <button onClick={() => setExpandedSection(expandedSection === 'certifications' ? null : 'certifications')} className="w-full p-4 flex items-center justify-between bg-white hover:bg-bg-secondary transition-colors text-left">
+                    <div className="flex items-center gap-3">
+                      <Award className="w-4 h-4 text-amber-500" />
+                      <span className="text-sm font-bold text-text-primary uppercase tracking-wider">Certifications ({profile.certifications.length})</span>
+                    </div>
+                    {expandedSection === 'certifications' ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'certifications' && (
+                      <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+                        <div className="p-4 bg-gray-50/50 space-y-4">
+                          {profile.certifications.map((cert: any, i: number) => (
+                            <div key={i} className="p-4 bg-white border border-border rounded-xl space-y-4 shadow-sm relative group flex items-center gap-4">
+                              <div className="flex-1 grid sm:grid-cols-2 gap-4">
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Certification Name</label>
+                                  <input type="text" value={cert.name || ''} onChange={e => handleArrayChange('certifications', i, 'name', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                                <div className="space-y-1.5">
+                                  <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Year</label>
+                                  <input type="text" value={cert.year || ''} onChange={e => handleArrayChange('certifications', i, 'year', e.target.value)} className="input h-9 text-xs" />
+                                </div>
+                              </div>
+                              <button onClick={() => removeArrayItem('certifications', i)} className="text-text-placeholder hover:text-error transition-colors mt-5 shrink-0">
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ))}
+                          <button onClick={() => addArrayItem('certifications', { name: '', year: '' })} className="w-full py-3 flex items-center justify-center gap-2 border border-border border-dashed rounded-xl text-text-muted hover:text-amber-500 hover:border-amber-500 hover:bg-amber-500/5 transition-colors text-xs font-bold uppercase tracking-wider">
+                            <Plus className="w-4 h-4" /> Add Certification
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+             </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

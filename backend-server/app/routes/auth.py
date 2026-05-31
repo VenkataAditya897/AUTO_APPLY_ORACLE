@@ -1,68 +1,174 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
 from app.core.db import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserLogin
-from app.core.security import hash_password, verify_password, create_access_token
-from sqlalchemy.exc import IntegrityError
-from app.models.profile import Profile  # ADD THIS IMPORT
+from app.schemas.auth import (
+    RegisterRequest,
+    LoginRequest,
+    AuthResponse
+)
 
-router = APIRouter()
+from app.core.security import (
+    hash_password,
+    verify_password,
+    create_access_token
+)
 
-# ---------------- REGISTER ----------------
-@router.post("/register")
-def register(user: UserCreate, db: Session = Depends(get_db)):
-    try:
-        # check if email already exists
-        existing = db.query(User).filter(User.email == user.email).first()
-        if existing:
-            raise HTTPException(status_code=400, detail="Email already registered")
-
-        hashed = hash_password(user.password)
-        db_user = User(email=user.email, password=hashed)
-
-        db.add(db_user)
-        db.commit()
-
-        return {"message": "User created"}
-
-    except HTTPException:
-        raise
-
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code=400, detail="Email already registered")
-
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))  # optional for debugging
+router = APIRouter(tags=["Auth"])
 
 
-# ---------------- LOGIN ----------------
+# ================= REGISTER =================
 
-@router.post("/login")
-def login(user: UserLogin, db: Session = Depends(get_db)):
-    try:
-        db_user = db.query(User).filter(User.email == user.email).first()
+@router.post("/register", response_model=AuthResponse)
+def register(
+    payload: RegisterRequest,
+    db: Session = Depends(get_db)
+):
 
-        if not db_user:
-            raise HTTPException(status_code=400, detail="User not found")
+    existing_user = (
+        db.query(User)
+        .filter(User.email == payload.email)
+        .first()
+    )
 
-        if not verify_password(user.password, db_user.password):
-            raise HTTPException(status_code=400, detail="Incorrect password")
+    if existing_user:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already exists"
+        )
 
-        token = create_access_token({"user_id": db_user.id})
+    user = User(
+        email=payload.email,
+        password=hash_password(payload.password)
+    )
 
-        # 🔥 NEW: check profile
-        profile = db.query(Profile).filter(Profile.user_id == db_user.id).first()
+    db.add(user)
+    db.commit()
+    db.refresh(user)
 
-        return {
-            "access_token": token,
-            "has_profile": profile is not None
+    token = create_access_token({
+        "user_id": user.id
+    })
+
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "email": user.email
         }
+    }
 
-    except HTTPException:
-        raise
 
-    except Exception:
-        raise HTTPException(status_code=500, detail="Login failed")
+# ================= LOGIN =================
+
+@router.post("/login", response_model=AuthResponse)
+def login(
+    payload: LoginRequest,
+    db: Session = Depends(get_db)
+):
+
+    user = (
+        db.query(User)
+        .filter(User.email == payload.email)
+        .first()
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    valid_password = verify_password(
+        payload.password,
+        user.password
+    )
+
+    if not valid_password:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    token = create_access_token({
+        "user_id": user.id
+    })
+
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "email": user.email
+        }
+    }
+
+
+# ================= ME =================
+
+from app.core.deps import get_current_user
+
+from app.models.profile import Profile
+from app.models.google_account import GoogleAccount
+from app.models.telegram_account import TelegramAccount
+
+
+@router.get("/me")
+def get_me(
+    user_id: int = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    user = db.get(User, user_id)
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    profile = (
+        db.query(Profile)
+        .filter(Profile.user_id == user_id)
+        .first()
+    )
+
+    google = (
+        db.query(GoogleAccount)
+        .filter(GoogleAccount.user_id == user_id)
+        .first()
+    )
+
+    telegram = (
+        db.query(TelegramAccount)
+        .filter(TelegramAccount.user_id == user_id)
+        .first()
+    )
+
+    return {
+        "id": user.id,
+        "email": user.email,
+
+        "first_name": profile.first_name if profile else "",
+        "last_name": profile.last_name if profile else "",
+
+        "is_onboarded": bool(
+            profile and profile.first_name
+        ),
+
+        "is_google_connected": bool(
+            google and google.access_token
+        ),
+
+        "is_telegram_connected": bool(
+            telegram and telegram.is_connected
+        ),
+        "is_admin": user.email == __import__("os").getenv("ADMIN_USERNAME"),
+        
+        "plan": user.plan,
+        "trial_start_date": user.trial_start_date.isoformat() if user.trial_start_date else None,
+        "total_trial_applications_sent": user.total_trial_applications_sent,
+        "applications_sent_this_month": user.applications_sent_this_month
+    }

@@ -4,7 +4,7 @@ echo Starting Extensions...
 call venv\Scripts\activate
 
 :: ================= BACKEND =================
-cd backend
+cd backend-server
 
 start /B uvicorn app.main:app --reload
 

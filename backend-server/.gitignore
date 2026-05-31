@@ -1,18 +1,47 @@
+# ======================
 # ENV
+# ======================
 .env
+*.env
 
+# ======================
 # Python
+# ======================
 __pycache__/
 *.pyc
+*.pyo
 
-# Telegram sessions
+# ======================
+# Virtual Environment
+# ======================
+venv/
+.venv/
+
+# ======================
+# Telegram Sessions
+# ======================
 *.session
 *.session-journal
 sessions/
 
-# uploads
+# ======================
+# Uploads
+# ======================
 uploads/
 
-# venv
-venv/
-venv
+# ======================
+# Alembic Cache
+# ======================
+alembic/__pycache__/
+
+# ======================
+# Logs / Runtime
+# ======================
+*.log
+last_fetch.txt
+
+# ======================
+# OS Files
+# ======================
+.DS_Store
+Thumbs.db

@@ -3,8 +3,6 @@ from app.routes import auth, profile
 from app.models import user_channel
 # 👇 IMPORTANT
 from app.routes import manual
-from app.models.base import Base
-from app.core.db import engine
 from fastapi.middleware.cors import CORSMiddleware
 # import all models so SQLAlchemy sees them
 from app.models import user, profile as profile_model
@@ -14,6 +12,7 @@ from app.models import skill, experience, project, education
 from app.models import classified_message
 from app.models import certification
 from app.models import job
+from app.models import payment
 from app.routes import telegram
 from app.routes import analytics
 from app.models import google_account
@@ -23,6 +22,11 @@ from app.routes import linkedin
 from app.routes import process
 from app.routes import autofill
 from app.routes import google_form_autofill
+from app.routes import ws
+from app.routes import admin
+from app.models import feedback as feedback_model
+from app.routes import feedback
+from app.routes import payments
 
 app = FastAPI()
 app.add_middleware(
@@ -34,7 +38,6 @@ app.add_middleware(
 )
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 # 👇 CREATE ALL TABLES HERE
-Base.metadata.create_all(bind=engine)
 
 app.include_router(auth.router, prefix="/auth")
 app.include_router(profile.router, prefix="/profile")
@@ -50,6 +53,10 @@ app.include_router(
     google_form_autofill.router,
     prefix="/google-form-autofill"
 )
+app.include_router(ws.router, prefix="/ws")
+app.include_router(admin.router, prefix="/admin")
+app.include_router(feedback.router, prefix="/feedback")
+app.include_router(payments.router, prefix="/payments")
 
 @app.get("/health")
 def health_check():

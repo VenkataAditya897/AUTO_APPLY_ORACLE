@@ -29,7 +29,7 @@ try:
         location="Hyderabad",
         linkedin="https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a/",
         github="https://github.com/VenkataAditya897",
-        total_experience="0 years 6 months"  # ✅ IMPORTANT
+        total_experience="0 years 8 months"  # ✅ IMPORTANT
     )
     db.add(profile)
 
@@ -67,10 +67,14 @@ try:
         start_date="2026-03",
         end_date="Present",
         description="""
-Worked on Generative AI and Agentic AI systems using CrewAI and LangChain.
-Built and tested multi-agent workflows and RAG pipelines.
-Developed backend APIs and integrations for real-world AI applications.
-Contributed to prompt engineering and vector database solutions.
+Engineered multi-agent AI workflows using LangChain, enabling autonomous task decomposition and parallel agent 
+execution for enterprise use cases.  
+Built and integrated end-to-end AI applications with backend APIs, connecting RAG pipelines and vector database 
+retrieval to production services. 
+Recognised as Best Performer Intern and awarded a cash performance bonus within 2 months of joining out of the full 
+intern cohort. 
+Optimised prompt engineering strategies across multiple LLM models, improving output consistency and reducing 
+iteration cycles significantly. 
 """
     )
     db.add(exp1)
@@ -83,9 +87,14 @@ Contributed to prompt engineering and vector database solutions.
         start_date="2025-09",
         end_date="2026-01",
         description="""
-Built AI-powered backend systems using OpenAI and Gemini for image generation and automation.
-Developed scalable APIs and automation pipelines using Python, Node.js, and Laravel.
-Improved performance through batch processing, prompt optimization, and pipeline efficiency.
+Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, 
+computer vision workflows, and e-commerce content creation reducing manual product-listing effort by ~70%. 
+Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled 
+web scraping, data processing, and Linux production deployments end-to-end. 
+Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency 
+on high-volume image processing tasks. 
+Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, 
+fast learning, and impactful delivery of AI automation solutions. 
 """
     )
     db.add(exp2)
@@ -97,9 +106,9 @@ Improved performance through batch processing, prompt optimization, and pipeline
             user_id=user.id,
             name="AutoApply AI – Telegram Job Outreach Agent",
             description="""
-    Built an AI-powered system that monitors Telegram channels and generates personalized cold emails using LLMs.
-    Implemented an asynchronous pipeline with Telethon for real-time message ingestion and automated outreach.
-    Designed modular services for classification, parsing, and email automation.
+    Built an end-to-end AI agent that monitors Telegram job channels 24/7, classifies messages with an LLM, extracts job details, and auto-generates personalised cold emails currently in active personal use, eliminating manual job-search effort entirely. 
+    Implemented an async Python pipeline using Telethon for real-time message ingestion, achieving near-instant email outreach on new job postings. 
+    Modular architecture supports pluggable classifiers and outreach templates, enabling rapid adaptation to different job categories. 
     """,
             tech="Python, FastAPI, Telethon, Redis, LLMs"
         ),
@@ -107,9 +116,9 @@ Improved performance through batch processing, prompt optimization, and pipeline
             user_id=user.id,
             name="Multi-Agent CRM Intake Automation System",
             description="""
-    Developed a multi-agent system to process emails, PDFs, and structured data for CRM workflows.
-    Used LangChain and LLMs for intelligent classification and agent orchestration.
-    Implemented memory tracking and modular architecture for scalable automation.
+    Developed an enterprise-grade multi-agent system that ingests emails, PDFs, and structured data, classifies and routes them into CRM workflows — replacing a manual intake process entirely. 
+    Leveraged LangChain for dynamic agent orchestration and context-aware data extraction, enabling intelligent routing without hard-coded rules. 
+    Built with memory tracking, structured logging, and modular services; architecture scales horizontally for high-volume intake scenarios. 
     """,
             tech="LangChain, Flask, AI Agents"
         ),
@@ -117,9 +126,10 @@ Improved performance through batch processing, prompt optimization, and pipeline
             user_id=user.id,
             name="AI-Powered E-commerce Automation Pipeline",
             description="""
-    Built an automated backend pipeline to generate product content, images, and mockups using AI APIs.
-    Designed a multi-service architecture orchestrating generation, mockup rendering, and publishing.
-    Implemented scheduling and pipeline orchestration for end-to-end automation at scale.
+  
+    Built a fully automated backend pipeline that generates product copy, images, and mockups via multiple AI APIs and publishes listings directly to Shopify — zero manual intervention required. 
+    Designed a multi-service architecture (Python, Node.js, PHP) orchestrating content generation, mockup rendering, and Shopify API publishing in a single scheduled pipeline. 
+    Enabled end-to-end product generation at scale, supporting high-volume catalogue operations for e-commerce clients. 
     """,
             tech="Python, Node.js, PHP, Shopify API, AI APIs"
         )

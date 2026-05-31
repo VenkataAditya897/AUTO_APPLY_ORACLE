@@ -1,0 +1,92 @@
+import { ReactNode, useState, useEffect } from 'react';
+import Sidebar from './Sidebar';
+import { motion, AnimatePresence } from 'motion/react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import GoogleConnectModal from './GoogleConnectModal';
+import { useAuth } from '@/context/AuthContext';
+import { Send, Menu } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface LayoutProps {
+  children: ReactNode;
+}
+
+export default function Layout({ children }: LayoutProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [showModal, setShowModal] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    // Close sidebar on route change
+    setIsSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    // Check if modal should be shown (first dashboard visit and not connected)
+    if (location.pathname === '/dashboard' && user && !user.isGoogleConnected) {
+      const shown = localStorage.getItem('google_connect_modal_shown');
+      if (!shown) {
+        setShowModal(true);
+      }
+    }
+  }, [location.pathname, user]);
+
+  return (
+    <div className="min-h-screen bg-bg-secondary flex relative overflow-x-hidden">
+      {/* Mobile Backdrop */}
+      <AnimatePresence>
+        {isSidebarOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsSidebarOpen(false)}
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[45] lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      
+      <main className="flex-1 lg:ml-[240px] min-h-screen flex flex-col">
+        <header className="lg:hidden h-16 bg-surface border-b border-border flex items-center justify-between px-4 sticky top-0 z-40">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center">
+              <Send className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold text-lg text-text-primary tracking-tight">AutoApply.ai</span>
+          </div>
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="p-2 text-text-muted hover:text-text-primary transition-colors lg:hidden"
+            aria-label="Open sidebar"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+        </header>
+
+        <div className="flex-1">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="p-4 md:p-6 pb-10 max-w-7xl mx-auto w-full"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </main>
+
+      <GoogleConnectModal 
+        isOpen={showModal} 
+        onClose={() => setShowModal(false)} 
+      />
+    </div>
+  );
+}

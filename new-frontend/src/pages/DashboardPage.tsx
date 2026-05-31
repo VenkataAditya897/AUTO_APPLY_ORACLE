@@ -1,0 +1,351 @@
+import { useState, useEffect } from "react";
+import {
+  Mail,
+  Link as LinkIcon,
+  FileText,
+  Phone,
+  Linkedin,
+  Sparkles,
+  Activity,
+  BarChart3,
+  ArrowUpRight,
+} from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useTimeline } from "@/context/TimelineContext";
+import API from "@/services/api";
+import { cn } from "@/lib/utils";
+import { motion } from "motion/react";
+import ManualInput from "@/components/ManualInput";
+import TimelineFilter from "@/components/TimelineFilter";
+import { useWebSocket } from "@/context/WebSocketContext";
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const { selectedTimeline } = useTimeline();
+  const { lastUpdate } = useWebSocket();
+  const [error, setError] = useState("");
+  const [stats, setStats] = useState({
+    totalJobs: 0,
+    emails: { done: 0, total: 0 },
+    links: { done: 0, total: 0 },
+    forms: { done: 0, total: 0 },
+    phones: { done: 0, total: 0 },
+    linkedin: { done: 0, total: 0 },
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      // Don't show full loading on timeline change, only on first load
+      if (stats.totalJobs === 0) setLoading(true);
+      try {
+        const range = selectedTimeline.toLowerCase();
+        const response = await API.get(`/analytics/dashboard?range=${range}`);
+
+        const data = response.data;
+        const processedStats = {
+          totalJobs: data.total_jobs,
+
+          emails: {
+            done: data.emails.sent,
+            total: data.emails.total,
+          },
+
+          links: {
+            done: data.links.sent,
+            total: data.links.total,
+          },
+
+          forms: {
+            done: data.forms.sent,
+            total: data.forms.total,
+          },
+
+          phones: {
+            done: data.phones.sent,
+            total: data.phones.total,
+          },
+
+          linkedin: {
+            done: data.linkedin.sent,
+            total: data.linkedin.total,
+          },
+        };
+
+        setStats(processedStats);
+      } catch (error) {
+        console.error(error);
+        setError("Failed to load dashboard");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, [selectedTimeline, lastUpdate]);
+
+  const statCards = [
+    {
+      label: "Emails Applied",
+      done: stats.emails.done,
+      total: stats.emails.total,
+      icon: Mail,
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
+      progressBg: "bg-blue-500",
+      border: "border-blue-500/20",
+      gradient: "from-blue-500/20 to-transparent",
+    },
+    {
+      label: "Apply Links",
+      done: stats.links.done,
+      total: stats.links.total,
+      icon: LinkIcon,
+      color: "text-amber-500",
+      bg: "bg-amber-500/10",
+      progressBg: "bg-amber-500",
+      border: "border-amber-500/20",
+      gradient: "from-amber-500/20 to-transparent",
+    },
+    {
+      label: "LinkedIn Applied",
+      done: stats.linkedin.done,
+      total: stats.linkedin.total,
+      icon: Linkedin,
+      color: "text-indigo-500",
+      bg: "bg-indigo-500/10",
+      progressBg: "bg-indigo-500",
+      border: "border-indigo-500/20",
+      gradient: "from-indigo-500/20 to-transparent",
+    },
+    {
+      label: "Forms Submitted",
+      done: stats.forms.done,
+      total: stats.forms.total,
+      icon: FileText,
+      color: "text-emerald-500",
+      bg: "bg-emerald-500/10",
+      progressBg: "bg-emerald-500",
+      border: "border-emerald-500/20",
+      gradient: "from-emerald-500/20 to-transparent",
+    },
+    {
+      label: "Phone Calls",
+      done: stats.phones.done,
+      total: stats.phones.total,
+      icon: Phone,
+      color: "text-rose-500",
+      bg: "bg-rose-500/10",
+      progressBg: "bg-rose-500",
+      border: "border-rose-500/20",
+      gradient: "from-rose-500/20 to-transparent",
+    },
+  ];
+
+  const currentTime = new Date();
+  const hour = currentTime.getHours();
+  let greeting = "Good morning";
+  if (hour >= 12 && hour < 17) greeting = "Good afternoon";
+  if (hour >= 17) greeting = "Good evening";
+
+  const totalCompleted =
+    stats.emails.done +
+    stats.links.done +
+    stats.linkedin.done +
+    stats.forms.done +
+    stats.phones.done;
+
+  const pendingCount = Math.max(0, stats.totalJobs - totalCompleted);
+  
+  const completionRate = stats.totalJobs > 0 ? Math.round((totalCompleted / stats.totalJobs) * 100) : 0;
+
+  if (loading && stats.totalJobs === 0)
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="relative w-16 h-16 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border-t-2 border-primary animate-spin"></div>
+          <div className="absolute inset-2 rounded-full border-r-2 border-indigo-400 animate-pulse"></div>
+          <div className="absolute inset-4 rounded-full border-b-2 border-emerald-400 animate-spin"></div>
+        </div>
+      </div>
+    );
+  if (error) {
+    return <div className="card p-6 text-red-500 bg-red-50/50 border-red-100">{error}</div>;
+  }
+
+  return (
+    <div className="space-y-8 animate-fade-in pb-12 relative">
+      {/* Background ambient glows */}
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -z-10 mix-blend-multiply"></div>
+      <div className="absolute top-40 right-1/4 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -z-10 mix-blend-multiply"></div>
+
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/50">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Overview</span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-text-primary tracking-tight">
+            {greeting},{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-600">
+              {user?.firstName || "User"}
+            </span>
+          </h1>
+          <p className="text-sm text-text-muted font-medium max-w-lg">
+            Here's what's happening with your automated job applications today.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <TimelineFilter />
+        </div>
+      </header>
+
+      {/* Main Stats Overview - Premium Glassmorphic Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative overflow-hidden rounded-2xl bg-white border border-border shadow-lg shadow-black/5 p-6 group hover:shadow-xl transition-all duration-300"
+        >
+          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity group-hover:scale-110 duration-500">
+            <Activity className="w-24 h-24 text-primary" />
+          </div>
+          <div className="relative z-10">
+            <p className="text-sm font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-primary"></span>
+              Total Opportunities
+            </p>
+            <div className="flex items-end gap-3">
+              <h4 className="text-5xl font-black text-text-primary tracking-tighter">
+                {stats.totalJobs}
+              </h4>
+            </div>
+            <div className="mt-4 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-full bg-primary rounded-full w-full"></div>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg shadow-emerald-500/20 group hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-1"
+        >
+          <div className="absolute -right-4 -bottom-4 opacity-20 group-hover:scale-110 transition-transform duration-500">
+            <BarChart3 className="w-32 h-32" />
+          </div>
+          <div className="relative z-10">
+            <p className="text-sm font-bold text-emerald-100 uppercase tracking-wider mb-2 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              Completed Tasks
+            </p>
+            <div className="flex items-end gap-3">
+              <h4 className="text-5xl font-black tracking-tighter">
+                {totalCompleted}
+              </h4>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-100">
+              <ArrowUpRight className="w-4 h-4" />
+              <span>{completionRate}% success rate</span>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="relative overflow-hidden rounded-2xl bg-white border border-border shadow-lg shadow-black/5 p-6 group hover:shadow-xl transition-all duration-300"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent"></div>
+          <div className="relative z-10">
+            <p className="text-sm font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+              Pending Actions
+            </p>
+            <div className="flex items-end gap-3">
+              <h4 className="text-5xl font-black text-text-primary tracking-tighter">
+                {pendingCount}
+              </h4>
+            </div>
+            <div className="mt-4 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-amber-500 rounded-full transition-all duration-1000" 
+                style={{ width: `${stats.totalJobs > 0 ? (pendingCount / stats.totalJobs) * 100 : 0}%` }}
+              ></div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="pt-4">
+        <h3 className="text-lg font-bold text-text-primary mb-4 flex items-center gap-2">
+          <Activity className="w-5 h-5 text-primary" />
+          Activity Breakdown
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {statCards.map((stat, i) => {
+            const progress = stat.total > 0 ? (stat.done / stat.total) * 100 : 0;
+            return (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1 + i * 0.05 }}
+                key={i}
+                className="group relative overflow-hidden rounded-xl bg-white border border-border p-5 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
+              >
+                <div className={cn("absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-gradient-to-br", stat.gradient)}></div>
+                
+                <div className="relative z-10 flex flex-col h-full justify-between gap-4">
+                  <div className="flex justify-between items-start">
+                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shadow-inner", stat.bg, stat.color, stat.border, "border")}>
+                      <stat.icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs font-bold text-text-muted bg-gray-100 px-2 py-1 rounded-md">
+                      {Math.round(progress)}%
+                    </span>
+                  </div>
+                  
+                  <div>
+                    <h4 className="text-2xl font-black text-text-primary tracking-tight tabular-nums leading-none mb-1">
+                      {stat.done}<span className="text-sm text-text-muted font-bold">/{stat.total}</span>
+                    </h4>
+                    <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
+                      {stat.label}
+                    </p>
+                  </div>
+                  
+                  {/* Progress bar */}
+                  <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden mt-1">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progress}%` }}
+                      transition={{ duration: 1, delay: 0.5 + i * 0.1 }}
+                      className={cn("h-full rounded-full", stat.progressBg)}
+                    ></motion.div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4">
+        <div className="lg:col-span-12">
+          <div className="bg-white rounded-2xl border border-border shadow-lg shadow-black/5 overflow-hidden">
+            <div className="border-b border-border bg-gray-50/50 p-4 sm:px-6">
+              <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-indigo-500" />
+                Manual Job Entry
+              </h3>
+            </div>
+            <div className="p-4 sm:p-6">
+              <ManualInput />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -13,7 +13,7 @@ router = APIRouter()
 CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")
-
+FRONTEND_URL = os.getenv("FRONTEND_URL")
 # ---------------- LOGIN ----------------
 
 
@@ -70,8 +70,10 @@ def google_callback(
         db.add(acc)
 
     db.commit()
+    
 
-    return RedirectResponse("http://localhost:3000/dashboard")
+    return RedirectResponse(f"{FRONTEND_URL}/dashboard")
+
 @router.get("/google/status")
 def gmail_status(
     db: Session = Depends(get_db),

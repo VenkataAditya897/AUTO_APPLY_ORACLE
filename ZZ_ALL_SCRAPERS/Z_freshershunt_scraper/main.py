@@ -1,0 +1,27 @@
+import asyncio
+import subprocess
+
+from telegram_scraper import scrape_channel
+
+
+async def run():
+
+    print("\nSTEP 1")
+    print("Telegram Scraping")
+
+    await scrape_channel()
+
+    print("\nSTEP 2")
+    print("Resolving Links")
+
+    subprocess.run(
+        ["python", "resolve_all.py"],
+        check=True
+    )
+
+    
+    print("\nDONE")
+
+
+if __name__ == "__main__":
+    asyncio.run(run())

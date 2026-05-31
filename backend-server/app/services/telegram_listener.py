@@ -8,6 +8,7 @@ from app.services.email_processor import process_email_job
 from app.core.config import TELEGRAM_API_ID, TELEGRAM_API_HASH
 from app.queue import push_job
 from app.models.telegram_account import TelegramAccount
+from app.notify import notify_frontend
 
 import asyncio
 def is_running(user_id):
@@ -69,6 +70,7 @@ async def start_user_listener(user_id, session_name, channels, client_store):
                         "job_id": job.id,
                         "type": job.type
                     })
+                    notify_frontend(user_id)
 
                 except Exception as e:
                     print("❌ Handler error:", e)

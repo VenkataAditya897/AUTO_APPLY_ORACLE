@@ -1,0 +1,323 @@
+import { useState, useEffect, Fragment } from 'react';
+import { 
+  Mail, 
+  ChevronDown, 
+  ChevronRight, 
+  RefreshCw, 
+  Send as SendIcon, 
+  Search,
+  Filter,
+  MoreVertical,
+  Paperclip,
+  CheckCircle2,
+  Clock
+} from 'lucide-react';
+import API from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+import { useTimeline } from '@/context/TimelineContext';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'motion/react';
+import TimelineFilter from '@/components/TimelineFilter';
+import { useWebSocket } from '@/context/WebSocketContext';
+import { useNavigate } from 'react-router-dom';
+
+interface Email {
+  id: string;
+  receiver: string;
+  subject: string;
+  preview: string;
+  body: string;
+  status: 'PENDING' | 'SENT' | 'FAILED';
+  hasAttachment: boolean;
+  jobPost: string;
+  createdAt: string;
+}
+
+export default function EmailsPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { selectedTimeline } = useTimeline();
+  const { lastUpdate } = useWebSocket();
+  const [emails, setEmails] = useState<Email[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'SENT'>('ALL');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [showAuthWarning, setShowAuthWarning] = useState(false);
+
+  useEffect(() => {
+    const fetchEmails = async () => {
+      setLoading(true);
+      try {
+        const response = await API.get('/analytics/emails');
+        let data = response.data.map((item: any) => ({
+          id: item.id.toString(),
+          receiver: item.emails && item.emails.length > 0 ? item.emails[0] : 'No recipient',
+          subject: item.subject || '',
+          preview: item.message ? item.message.substring(0, 50) : '',
+          body: item.body || '',
+          status: item.status ? item.status.toUpperCase() : 'PENDING',
+          hasAttachment: !!item.attachment_path,
+          jobPost: item.message || '',
+          createdAt: item.created_at
+        }));
+        
+        // Simulating timeline filtering
+        const sliceCount = 
+          selectedTimeline === 'TODAY' ? 2 : 
+          selectedTimeline === 'YESTERDAY' ? 3 : 
+          selectedTimeline === 'LAST_3_DAYS' ? 5 : 
+          selectedTimeline === 'LAST_7_DAYS' ? 8 : 
+          selectedTimeline === 'LAST_MONTH' ? 15 : 10;
+        
+        setEmails(data.slice(0, sliceCount));
+      } catch (error) {
+        console.error('Failed to fetch emails', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEmails();
+  }, [selectedTimeline, lastUpdate]);
+
+  const handleRegenerate = async (id: string) => {
+    if (!user?.isGoogleConnected) {
+      setShowAuthWarning(true);
+      setTimeout(() => navigate('/settings#google'), 2500);
+      return;
+    }
+    try {
+      await API.post(`/analytics/emails/regenerate/${id}`);
+      // Refresh logic
+    } catch (error) {
+      console.error('Failed to regenerate email', error);
+    }
+  };
+
+  const handleSend = async (id: string) => {
+    if (!user?.isGoogleConnected) {
+      setShowAuthWarning(true);
+      setTimeout(() => navigate('/settings#google'), 2500);
+      return;
+    }
+    try {
+      await API.post(`/analytics/emails/send/${id}`);
+      // Refresh logic
+    } catch (error) {
+      console.error('Failed to send email', error);
+    }
+  };
+
+  const filteredEmails = emails.filter(email => {
+    if (filter === 'ALL') return true;
+    return email.status === filter;
+  });
+
+  const pendingCount = emails.filter(e => e.status === 'PENDING').length;
+  const sentCount = emails.filter(e => e.status === 'SENT').length;
+
+  return (
+    <div className="space-y-6 animate-fade-in pb-8 relative">
+      <AnimatePresence>
+        {showAuthWarning && (
+          <motion.div 
+            initial={{ opacity: 0, y: -50, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, x: "-50%" }}
+            exit={{ opacity: 0, y: -50, x: "-50%" }}
+            className="fixed top-8 left-1/2 z-[99999] p-5 bg-red-600 text-white rounded-2xl shadow-[0_20px_40px_rgba(220,38,38,0.4)] flex items-center justify-between min-w-[320px] max-w-[90vw] border border-red-500"
+          >
+            <div className="flex items-center gap-3">
+              <Mail className="w-6 h-6 flex-shrink-0 text-white" />
+              <span className="text-sm font-bold text-white tracking-wide">Action Required: Please authenticate your Gmail account to continue. Redirecting...</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Applications</h1>
+          <p className="text-xs text-text-muted mt-1 font-medium">Review and manage your AI-generated job applications.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-border rounded-lg shadow-sm">
+            <Clock className="w-3.5 h-3.5 text-warning" />
+            <span className="text-xs font-bold text-text-secondary">{pendingCount} Pending</span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-border rounded-lg shadow-sm">
+            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+            <span className="text-xs font-bold text-text-secondary">{sentCount} Sent</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <TimelineFilter />
+        <div className="flex items-center gap-2 text-[9px] font-bold text-text-muted uppercase tracking-widest bg-white/50 px-3 py-1.5 rounded-lg border border-border shadow-sm">
+          <Clock className="w-3 h-3" />
+          Sync: Active
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex bg-white p-1 rounded-xl border border-border shadow-sm">
+          {['ALL', 'PENDING', 'SENT'].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f as any)}
+              className={cn(
+                "px-4 py-1.5 text-xs font-bold rounded-lg transition-all",
+                filter === f ? "bg-primary text-white shadow-md shadow-primary/20" : "text-text-muted hover:text-text-primary"
+              )}
+            >
+              {f.charAt(0) + f.slice(1).toLowerCase()}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full md:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+          <input 
+            className="input pl-9 h-9 w-full text-xs" 
+            placeholder="Search applications..." 
+          />
+        </div>
+      </div>
+
+      <div className="card overflow-hidden bg-white shadow-sm border-border">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-bg-secondary border-b border-border">
+                <th className="px-6 py-4 w-10"></th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Recipient</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Subject</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider text-center">Status</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Date</th>
+                <th className="px-6 py-4 w-10"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <AnimatePresence initial={false}>
+                {filteredEmails.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-20 text-center">
+                      <div className="flex flex-col items-center">
+                        <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4">
+                          <Mail className="w-8 h-8 text-text-placeholder" />
+                        </div>
+                        <h4 className="font-bold text-text-primary mb-1">No applications found</h4>
+                        <p className="text-sm text-text-muted">Start connecting channels to generate applications.</p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEmails.map((email) => (
+                    <Fragment key={email.id}>
+                        <tr 
+                          onClick={() => setExpandedId(expandedId === email.id ? null : email.id)}
+                          className={cn(
+                            "cursor-pointer border-b border-border last:border-0 hover:bg-bg-secondary transition-colors group",
+                            expandedId === email.id ? "bg-bg-secondary" : ""
+                          )}
+                        >
+                          <td className="px-6 py-4">
+                            {expandedId === email.id ? 
+                              <ChevronDown className="w-3.5 h-3.5 text-primary" /> : 
+                              <ChevronRight className="w-3.5 h-3.5 text-text-placeholder group-hover:text-text-secondary" />
+                            }
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="font-bold text-text-primary text-sm mb-0.5 truncate max-w-[200px]">{email.receiver}</div>
+                            <div className="text-[10px] text-text-muted truncate max-w-[200px]">{email.receiver.split('@')[0]}</div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="font-semibold text-text-secondary text-sm truncate max-w-[250px] mb-0.5">{email.subject}</div>
+                            <div className="text-[10px] text-text-muted truncate max-w-[250px] italic">{email.preview}...</div>
+                          </td>
+                          <td className="px-6 py-4 text-center">
+                            {email.status === 'SENT' ? (
+                              <span className="badge badge-green px-2 py-0.5 text-[10px]">Sent</span>
+                            ) : email.status === 'PENDING' ? (
+                              <span className="badge badge-amber px-2 py-0.5 text-[10px]">Pending</span>
+                            ) : (
+                              <span className="badge badge-red px-2 py-0.5 text-[10px]">Failed</span>
+                            )}
+                          </td>
+                          <td className="px-6 py-4">
+                             <div className="text-xs font-semibold text-text-primary">{new Date(email.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
+                             <div className="text-[10px] text-text-muted">{new Date(email.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            {email.hasAttachment && <Paperclip className="w-3.5 h-3.5 text-text-placeholder" />}
+                          </td>
+                        </tr>
+                      {expandedId === email.id && (
+                        <tr>
+                          <td colSpan={6} className="p-0 bg-white">
+                            <motion.div 
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="p-8 grid lg:grid-cols-2 gap-8 border-b border-border bg-gray-50/50">
+                                <div className="space-y-4">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-1.5 h-4 bg-primary rounded-full" />
+                                    <h5 className="text-xs font-bold uppercase tracking-wider text-text-muted">Job Description</h5>
+                                  </div>
+                                  <div className="p-6 bg-white border border-border rounded-xl text-sm text-text-secondary whitespace-pre-line max-h-[400px] overflow-y-auto leading-relaxed shadow-inner">
+                                    {email.jobPost}
+                                  </div>
+                                </div>
+                                <div className="space-y-4">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-1.5 h-4 bg-success rounded-full" />
+                                    <h5 className="text-xs font-bold uppercase tracking-wider text-text-muted">Generated Application</h5>
+                                  </div>
+                                  <div className="p-6 bg-white border border-border rounded-xl shadow-sm">
+                                    <div className="mb-4">
+                                      <span className="text-xs font-bold text-text-muted uppercase">Subject:</span>
+                                      <h6 className="font-bold text-text-primary">{email.subject}</h6>
+                                    </div>
+                                    <div className="h-px bg-border mb-4" />
+                                    <p className="text-sm text-text-secondary leading-relaxed whitespace-pre-line">
+                                      {email.body}
+                                    </p>
+                                  </div>
+                                  <div className="flex gap-3 pt-2">
+                                    <button onClick={() => handleRegenerate(email.id)} className="flex-1 btn-secondary py-2.5 text-sm flex items-center justify-center gap-2">
+                                      <RefreshCw className="w-4 h-4" /> Regenerate
+                                    </button>
+                                    <button onClick={() => handleSend(email.id)} className="flex-1 btn-primary py-2.5 text-sm flex items-center justify-center gap-2">
+                                      <SendIcon className="w-4 h-4" /> Send Application
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </motion.div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  ))
+                )}
+              </AnimatePresence>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div className="flex items-center justify-center gap-1.5 pt-2">
+        <button className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30" disabled>
+          <ChevronRight className="w-3.5 h-3.5 rotate-180" />
+        </button>
+        <button className="w-8 h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-md shadow-primary/20">1</button>
+        <button className="btn-secondary w-8 h-8 p-0 flex items-center justify-center text-xs font-bold">2</button>
+        <button className="btn-secondary w-8 h-8 p-0 flex items-center justify-center">
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+

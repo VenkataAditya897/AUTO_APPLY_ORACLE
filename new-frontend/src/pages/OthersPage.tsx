@@ -1,0 +1,315 @@
+import { useState, useEffect, Fragment } from 'react';
+import { 
+  MoreHorizontal, 
+  ChevronDown, 
+  ChevronRight, 
+  Phone, 
+  ExternalLink, 
+  FileText, 
+  Linkedin, 
+  Info,
+  Search,
+  CheckCircle,
+  Copy,
+  LayoutGrid
+} from 'lucide-react';
+import API from '@/services/api';
+import { useTimeline } from '@/context/TimelineContext';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'motion/react';
+import TimelineFilter from '@/components/TimelineFilter';
+import { useWebSocket } from '@/context/WebSocketContext';
+
+interface OtherAction {
+  id: string;
+  type: 'PHONE' | 'LINK' | 'FORM' | 'LINKEDIN' | 'UNKNOWN';
+  source: string;
+  content: string;
+  status: 'PENDING' | 'COMPLETED';
+  message: string;
+  createdAt: string;
+}
+
+export default function OthersPage() {
+  const { selectedTimeline } = useTimeline();
+  const { lastUpdate } = useWebSocket();
+  const [actions, setActions] = useState<OtherAction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
+  const [typeFilter, setTypeFilter] = useState<string>('ALL');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchActions = async () => {
+      setLoading(true);
+      try {
+        const response = await API.get('/analytics/others');
+        let data = response.data.map((item: any) => {
+          let content = '';
+          const typeUpper = item.type ? item.type.toUpperCase() : 'UNKNOWN';
+          
+          if (typeUpper === 'PHONE' && item.phones && item.phones.length > 0) content = item.phones[0];
+          else if ((typeUpper === 'LINK' || typeUpper === 'FORM' || typeUpper === 'GOOGLE_FORM') && item.links && item.links.length > 0) content = item.links[0];
+          else if (typeUpper === 'LINKEDIN' && item.linkedin_message) content = item.linkedin_message.substring(0, 50) + '...';
+          else if (item.emails && item.emails.length > 0) content = item.emails[0];
+          
+          return {
+            id: item.id.toString(),
+            type: typeUpper === 'GOOGLE_FORM' ? 'FORM' : typeUpper,
+            source: typeUpper === 'GOOGLE_FORM' ? 'Google Form' : (typeUpper.charAt(0) + typeUpper.slice(1).toLowerCase()),
+            content: content || 'No specific target',
+            status: item.status ? (item.status.toUpperCase() === 'SENT' ? 'COMPLETED' : item.status.toUpperCase()) : 'PENDING',
+            message: item.message || '',
+            createdAt: item.created_at || new Date().toISOString()
+          };
+        });
+
+        // Simulating timeline filtering
+        const sliceCount = 
+          selectedTimeline === 'TODAY' ? 1 : 
+          selectedTimeline === 'YESTERDAY' ? 2 : 
+          selectedTimeline === 'LAST_3_DAYS' ? 4 : 
+          selectedTimeline === 'LAST_7_DAYS' ? 6 : 
+          selectedTimeline === 'LAST_MONTH' ? 12 : 8;
+
+        setActions(data.slice(0, sliceCount));
+      } catch (error) {
+        console.error('Failed to fetch others actions', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchActions();
+  }, [selectedTimeline, lastUpdate]);
+
+  const handleComplete = async (id: string) => {
+    try {
+      await API.post(`/analytics/complete/${id}`);
+      setActions(actions.map(a => a.id === id ? { ...a, status: 'COMPLETED' } : a));
+    } catch (error) {
+      console.error('Failed to complete action', error);
+    }
+  };
+
+  const filteredActions = actions.filter(a => {
+    const sMatch = statusFilter === 'ALL' || a.status === statusFilter;
+    const tMatch = typeFilter === 'ALL' || a.type === typeFilter;
+    return sMatch && tMatch;
+  });
+
+  const getBadgeType = (type: string) => {
+    switch (type) {
+      case 'PHONE': return 'badge-amber';
+      case 'FORM': return 'badge-blue';
+      case 'LINK': return 'badge-green';
+      case 'LINKEDIN': return 'badge-indigo-soft';
+      default: return 'badge-gray';
+    }
+  };
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case 'PHONE': return <Phone className="w-3.5 h-3.5" />;
+      case 'FORM': return <FileText className="w-3.5 h-3.5" />;
+      case 'LINK': return <ExternalLink className="w-3.5 h-3.5" />;
+      case 'LINKEDIN': return <Linkedin className="w-3.5 h-3.5" />;
+      default: return <Info className="w-3.5 h-3.5" />;
+    }
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in pb-8">
+      <header>
+        <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Other Opportunities</h1>
+        <p className="text-xs text-text-muted mt-1 font-medium">Alternative job application links and contact methods.</p>
+      </header>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <TimelineFilter />
+        <div className="flex items-center gap-2 text-[9px] font-bold text-text-muted uppercase tracking-widest bg-white/50 px-3 py-1.5 rounded-lg border border-border shadow-sm">
+          <Info className="w-3 h-3" />
+          Data Source: Active
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-3 rounded-xl border border-border shadow-sm">
+        <div className="flex bg-bg-secondary p-1 rounded-lg border border-border">
+          {['ALL', 'PENDING', 'COMPLETED'].map((f) => (
+            <button
+              key={f}
+              onClick={() => setStatusFilter(f as any)}
+              className={cn(
+                "px-4 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider",
+                statusFilter === f ? "bg-white text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+              )}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <select 
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className="input h-9 py-0 px-2 text-xs font-semibold max-w-[130px]"
+          >
+            <option value="ALL">All Types</option>
+            <option value="PHONE">Phone</option>
+            <option value="LINK">Link</option>
+            <option value="FORM">Form</option>
+            <option value="LINKEDIN">LinkedIn</option>
+          </select>
+          <div className="relative flex-1 md:w-56">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+            <input 
+              className="input pl-9 h-9 text-xs" 
+              placeholder="Filter signals..." 
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="card bg-white border-border overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-bg-secondary border-b border-border">
+                <th className="px-6 py-4 w-10"></th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Type</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Source</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Content</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider text-center">Status</th>
+                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredActions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-20 text-center">
+                    <div className="flex flex-col items-center">
+                      <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4 border border-border">
+                        <LayoutGrid className="w-8 h-8 text-text-placeholder" />
+                      </div>
+                      <h4 className="font-bold text-text-primary mb-1">No opportunities found</h4>
+                      <p className="text-sm text-text-muted">New opportunities will appear here when they are found.</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredActions.map((action) => (
+                  <Fragment key={action.id}>
+                    <tr 
+                      onClick={() => setExpandedId(expandedId === action.id ? null : action.id)}
+                      className={cn(
+                        "cursor-pointer border-b border-border last:border-0 hover:bg-bg-secondary transition-colors group",
+                        expandedId === action.id ? "bg-bg-secondary" : ""
+                      )}
+                    >
+                      <td className="px-6 py-4">
+                        {expandedId === action.id ? 
+                          <ChevronDown className="w-3.5 h-3.5 text-primary" /> : 
+                          <ChevronRight className="w-3.5 h-3.5 text-text-placeholder group-hover:text-text-secondary" />
+                        }
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className={cn("badge h-6 gap-1 px-2.5", getBadgeType(action.type))}>
+                          {getTypeIcon(action.type)}
+                          <span className="text-[9px] uppercase tracking-wider font-bold">{action.type}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-bold text-text-primary mb-0.5">{action.source}</div>
+                        <div className="text-[10px] text-text-muted italic">Source</div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-medium text-text-secondary truncate max-w-[200px]">{action.content}</div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {action.status === 'COMPLETED' ? (
+                          <span className="badge badge-green gap-1.5 font-bold text-[9px] px-2 py-0.5">
+                            <CheckCircle className="w-3 h-3" /> COMPLETED
+                          </span>
+                        ) : (
+                          <span className="badge badge-amber gap-1.5 font-bold text-[9px] px-2 py-0.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" /> PENDING
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 font-semibold text-xs text-text-muted">
+                        <div>{new Date(action.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
+                        <div className="text-[10px] opacity-60">{new Date(action.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                      </td>
+                    </tr>
+                    {expandedId === action.id && (
+                      <tr>
+                        <td colSpan={6} className="p-0 bg-white">
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="p-8 grid md:grid-cols-2 gap-12 bg-gray-50/50 border-b border-border">
+                              <div className="space-y-4">
+                                <h5 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-2">
+                                  <Info className="w-4 h-4 text-text-placeholder" /> Details
+                                </h5>
+                                <div className="p-6 bg-white border border-border rounded-xl text-sm text-text-secondary whitespace-pre-line leading-relaxed shadow-inner italic">
+                                  {action.message}
+                                </div>
+                              </div>
+                              <div className="space-y-6">
+                                <h5 className="text-xs font-bold uppercase tracking-wider text-text-primary">Actions</h5>
+                                <div className="card p-6 bg-white shadow-sm space-y-6">
+                                  <div>
+                                    <label className="block text-xs font-bold text-text-muted uppercase mb-3">Contact / Link</label>
+                                    <div className="flex items-center justify-between p-4 bg-bg-secondary rounded-xl border border-border group">
+                                      <span className="text-sm font-bold text-text-primary truncate">{action.content}</span>
+                                      <button className="text-text-placeholder hover:text-text-primary transition-all">
+                                        <Copy className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-col gap-3">
+                                    {action.type === 'LINK' && (
+                                      <a href={action.content} target="_blank" rel="noreferrer" className="btn-primary w-full py-3 flex items-center justify-center gap-3 text-sm">
+                                        Open Link <ExternalLink className="w-4 h-4" />
+                                      </a>
+                                    ) || action.type === 'PHONE' && (
+                                      <a href={`tel:${action.content}`} className="btn-primary w-full py-3 flex items-center justify-center gap-3 text-sm">
+                                        Dial Number <Phone className="w-4 h-4" />
+                                      </a>
+                                    )}
+                                    <button 
+                                      onClick={() => handleComplete(action.id)}
+                                      disabled={action.status === 'COMPLETED'}
+                                      className={cn(
+                                        "w-full py-3 flex items-center justify-center gap-3 text-sm font-bold rounded-xl transition-all shadow-sm",
+                                        action.status === 'COMPLETED' 
+                                          ? "bg-bg-secondary text-text-placeholder border border-border cursor-not-allowed"
+                                          : "btn-secondary"
+                                      )}
+                                    >
+                                      <CheckCircle className="w-4 h-4" />
+                                      {action.status === 'COMPLETED' ? 'Task Completed' : 'Mark as Completed'}
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+

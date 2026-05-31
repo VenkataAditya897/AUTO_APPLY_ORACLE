@@ -1,20 +1,12 @@
 @echo off
 
-
-:: ================= WSL =================
-echo Starting WSL...
-
-start "" wsl
-
-timeout /t 5 >nul
-
 echo Starting AutoApply AI...
 
 :: Activate venv
 call venv\Scripts\activate
 
 :: ================= BACKEND =================
-cd backend
+cd backend-server
 
 start /B uvicorn app.main:app
 start /B python worker_email.py
@@ -24,7 +16,7 @@ start /B python worker_linkedin.py
 
 :: ================= FRONTEND =================
 cd ..
-cd frontend
+cd frontend-server
 
 start /B npm run dev
 

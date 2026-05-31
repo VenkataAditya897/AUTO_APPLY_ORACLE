@@ -1,0 +1,6 @@
+{
+  "name": "AutoApply.ai",
+  "description": "Automate your job applications with AI. Monitor Telegram channels and send personalized emails automatically.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

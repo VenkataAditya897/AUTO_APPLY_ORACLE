@@ -16,12 +16,27 @@ const PROFILE = {
   }
 };
 let GENERATED = [];
+const QUICK_COPY = {
+  linkedin: "https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a",
+  github: "https://github.com/VenkataAditya897",
+  phone: "8978057144",
+  email: "venkataaditya897@gmail.com",
+  college: "Sreenidhi Institute of Science and Technology",
+
+  job1_name: "Tekisho Infotech Pvt Ltd",
+  job1_role: "AI Innovation Associate Intern",
+  job1_desc: `Engineered multi-agent AI workflows using LangChain, enabling autonomous task decomposition and parallel agent execution for enterprise use cases. Built and integrated end-to-end AI applications with backend APIs, connecting RAG pipelines and vector database retrieval to production services. Recognised as Best Performer Intern and awarded a cash performance bonus within 2 months of joining out of the full intern cohort. Optimised prompt engineering strategies across multiple LLM models, improving output consistency and reducing iteration cycles significantly.`,
+
+  job2_name: "Smart Ecom Tech",
+  job2_role: "Software Developer – AI Intern",
+  job2_desc: `Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, computer vision workflows, and e-commerce content creation reducing manual product-listing effort by ~70%. Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled web scraping, data processing, and Linux production deployments end-to-end. Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency on high-volume image processing tasks. Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, fast learning, and impactful delivery of AI automation solutions.`
+};
 
 // 🔥 LOAD FROM STORAGE WHEN POPUP OPENS
 document.addEventListener("DOMContentLoaded", async () => {
+  renderQuickCopy();
   const data = await chrome.storage.local.get("generated_results");
   GENERATED = data.generated_results || [];
-  renderGenerated();
 });
 
 // 🔥 LISTEN + SAVE
@@ -33,9 +48,51 @@ chrome.runtime.onMessage.addListener(async (msg) => {
       generated_results: GENERATED
     });
 
-    renderGenerated();
   }
 });
+function renderQuickCopy() {
+  const box = document.getElementById("dataBox");
+
+  const items = [
+    ["LinkedIn", QUICK_COPY.linkedin],
+    ["GitHub", QUICK_COPY.github],
+    ["Phone", QUICK_COPY.phone],
+    ["Email", QUICK_COPY.email],
+    ["College", QUICK_COPY.college],
+
+    ["Tekisho Name", QUICK_COPY.job1_name],
+    ["Tekisho Role", QUICK_COPY.job1_role],
+    ["Tekisho Desc", QUICK_COPY.job1_desc],
+
+    ["Smart Ecom Name", QUICK_COPY.job2_name],
+    ["Smart Ecom Role", QUICK_COPY.job2_role],
+    ["Smart Ecom Desc", QUICK_COPY.job2_desc]
+  ];
+
+  box.innerHTML = "";
+
+  items.forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.justifyContent = "space-between";
+    row.style.alignItems = "center";
+    row.style.marginBottom = "8px";
+
+    const text = document.createElement("span");
+    text.textContent = label;
+
+    const btn = document.createElement("button");
+    btn.textContent = "Copy";
+
+    btn.onclick = () => {
+      navigator.clipboard.writeText(value);
+    };
+
+    row.appendChild(text);
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
 function renderGenerated() {
   const box = document.getElementById("dataBox");
   box.innerHTML = "<h3>Generated Answers</h3>";
