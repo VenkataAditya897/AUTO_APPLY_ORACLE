@@ -76,7 +76,7 @@ Subject: {subject}
     }
 
     res = requests.post(url, headers=headers, json={"raw": raw_message})
-
+    print("GMAIL RESPONSE:", res.text, res.status_code)
     return res.status_code == 200
 
 

@@ -35,18 +35,18 @@ def process_email_job(db, job, user_id):
         # Enforce limits
         can_send = True
         if user.plan == 'TRIAL':
-            if user.total_trial_applications_sent >= 100:
+            if (user.total_trial_applications_sent or 0) >= 100:
                 print(f"🚫 User {user.id} trial quota exceeded (100). Downgrading to FREE.")
                 user.plan = 'FREE'
                 can_send = False
         
         if user.plan == 'FREE':
-            if user.applications_sent_this_month >= 5:
+            if (user.applications_sent_this_month or 0) >= 5:
                 print(f"🚫 User {user.id} FREE monthly quota exceeded (5).")
                 can_send = False
                 
         if user.plan == 'PRO':
-            if user.applications_sent_this_month >= 150:
+            if (user.applications_sent_this_month or 0) >= 150:
                 print(f"🚫 User {user.id} PRO monthly quota exceeded (150).")
                 can_send = False
 
@@ -77,8 +77,8 @@ def process_email_job(db, job, user_id):
         if success:
             job.status = "sent"
             # Update user quotas
-            user.total_trial_applications_sent += 1
-            user.applications_sent_this_month += 1
+            user.total_trial_applications_sent = (user.total_trial_applications_sent or 0) + 1
+            user.applications_sent_this_month = (user.applications_sent_this_month or 0) + 1
         else:
             job.status = "pending"
 

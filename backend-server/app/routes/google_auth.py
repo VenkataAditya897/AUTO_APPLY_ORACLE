@@ -58,7 +58,8 @@ def google_callback(
 
     if acc:
         acc.access_token = access_token
-        acc.refresh_token = refresh_token
+        if refresh_token:
+            acc.refresh_token = refresh_token
         acc.email = email
     else:
         acc = GoogleAccount(
