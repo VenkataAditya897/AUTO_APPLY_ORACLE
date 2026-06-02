@@ -33,3 +33,5 @@ pytest
 pytest-asyncio
 httpx
 razorpay
+beautifulsoup4
+lxml

@@ -1,6 +1,6 @@
 import asyncio
 import subprocess
-
+import sys
 from telegram_scraper import scrape_channel
 
 
@@ -15,7 +15,7 @@ async def run():
     print("Resolving Links")
 
     subprocess.run(
-        ["python", "resolve_all.py"],
+        [sys.executable, "resolve_all.py"],
         check=True
     )
 
