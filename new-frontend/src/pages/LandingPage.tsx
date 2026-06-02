@@ -31,44 +31,32 @@ export default function LandingPage() {
 
   const features = [
     {
-      title: "Smart Detection",
-      description: "Reads job posts from Telegram channels and identifies application opportunities automatically.",
+      title: "Daily Job Delivery",
+      description: "Get new job opportunities delivered directly to your personal feed every single day.",
       icon: Zap,
       color: "bg-primary-light text-primary"
     },
     {
-      title: "AI Email Generation",
-      description: "Generates personalized, professional application emails tailored to each job description and your profile.",
+      title: "Auto-Generated Application Emails",
+      description: "We write professional application emails tailored to the job and your resume.",
       icon: MessageSquare,
       color: "bg-success-light text-success"
     },
     {
-      title: "Telegram Integration",
-      description: "Connect your Telegram account to monitor multiple job channels simultaneously.",
+      title: "Telegram Job Monitoring",
+      description: "We monitor multiple Telegram job channels so you never miss an opportunity.",
       icon: Send,
       color: "bg-primary-light text-primary"
     },
     {
-      title: "Exclusive Community",
-      description: "Join our private community where we share hand-picked, verified job postings daily.",
-      icon: Users,
-      color: "bg-indigo-100 text-indigo-600"
-    },
-    {
-      title: "Smart Autofill Extensions",
-      description: "Use our Chrome extensions to instantly fill out repetitive forms and job applications anywhere on the web.",
+      title: "Chrome Autofill Extension",
+      description: "Use our Chrome extension to instantly fill out repetitive forms anywhere on the web.",
       icon: LayoutGrid,
       color: "bg-warning-light text-warning"
     },
     {
-      title: "Multiple Channels",
-      description: "Handles phone, link, form, and LinkedIn outreach alongside email applications.",
-      icon: ShieldCheck,
-      color: "bg-danger-light text-danger"
-    },
-    {
       title: "Application Tracking",
-      description: "Track all sent applications, pending items, and outreach in one organized dashboard.",
+      description: "Track all sent applications and pending items in one organized dashboard.",
       icon: CheckCircle2,
       color: "bg-success-light text-success"
     }
@@ -300,16 +288,21 @@ export default function LandingPage() {
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {/* Free */}
-            <div className="card p-6 flex flex-col bg-white">
+            <div className="card p-6 flex flex-col bg-white hover:shadow-lg transition-all duration-300">
               <div className="mb-4">
-                <h3 className="text-base font-bold text-text-primary">Free</h3>
+                <h3 className="text-base font-bold text-text-primary">7-Day Free Trial</h3>
                 <div className="flex items-baseline gap-1 mt-1">
                   <span className="text-3xl font-extrabold text-text-primary">₹0</span>
-                  <span className="text-text-muted text-xs font-medium">/month</span>
+                  <span className="text-text-muted text-xs font-medium">/ 7 days</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6 flex-1">
-                {["10 outreach actions/month", "Email applications", "Basic profile"].map(item => (
+                {[
+                  "Jobs sent directly to your account",
+                  "5 job applications limit",
+                  "1 Telegram channel monitored", 
+                  "Auto-generated emails"
+                ].map(item => (
                   <li key={item} className="flex items-center gap-2 text-text-secondary text-[11px] font-medium">
                     <CheckCircle2 className="w-3.5 h-3.5 text-success" />
                     {item}
@@ -325,22 +318,24 @@ export default function LandingPage() {
             </div>
 
             {/* Pro */}
-            <div className="card p-6 border-2 border-primary relative flex flex-col shadow-lg bg-white">
+            <div className="card p-6 border-2 border-primary relative flex flex-col shadow-xl bg-white transform md:-translate-y-4 hover:-translate-y-6 transition-transform duration-300">
               <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-widest">
                 Popular
               </div>
               <div className="mb-4">
                 <h3 className="text-base font-bold text-text-primary">Pro</h3>
                 <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-extrabold text-text-primary">₹399</span>
+                  <span className="text-3xl font-extrabold text-text-primary">₹299</span>
                   <span className="text-text-muted text-xs font-medium">/month</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6 flex-1">
                 {[
-                  "Unlimited outreach", 
-                  "All channel types", 
-                  "Telegram integration"
+                  "Jobs sent directly to your account",
+                  "150 job applications / month", 
+                  "5 Telegram channels monitored", 
+                  "Auto-generated emails",
+                  "Chrome autofill extension"
                 ].map(item => (
                   <li key={item} className="flex items-center gap-2 text-text-secondary text-[11px] font-medium">
                     <CheckCircle2 className="w-3.5 h-3.5 text-success" />
@@ -350,26 +345,29 @@ export default function LandingPage() {
               </ul>
               <button 
                 onClick={() => navigate('/register')}
-                className="btn-primary w-full h-10 text-[10px] font-bold uppercase tracking-wider"
+                className="btn-primary w-full h-10 text-[10px] font-bold uppercase tracking-wider shadow-md shadow-primary/20"
               >
                 Get Started
               </button>
             </div>
 
             {/* Power */}
-            <div className="card p-6 flex flex-col bg-white">
+            <div className="card p-6 flex flex-col bg-white hover:shadow-lg transition-all duration-300">
               <div className="mb-4">
                 <h3 className="text-base font-bold text-text-primary">Power</h3>
                 <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-extrabold text-text-primary">₹799</span>
+                  <span className="text-3xl font-extrabold text-text-primary">₹999</span>
                   <span className="text-text-muted text-xs font-medium">/month</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6 flex-1">
                 {[
-                  "Priority processing", 
-                  "Advanced analytics",
-                  "Resume optimization"
+                  "Jobs sent directly to your account",
+                  "Unlimited job applications", 
+                  "Unlimited Telegram channels",
+                  "Auto-generated emails",
+                  "Chrome autofill extension",
+                  "Priority processing"
                 ].map(item => (
                   <li key={item} className="flex items-center gap-2 text-text-secondary text-[11px] font-medium">
                     <CheckCircle2 className="w-3.5 h-3.5 text-success" />
@@ -384,6 +382,15 @@ export default function LandingPage() {
                 Get Started
               </button>
             </div>
+          </div>
+
+          <div className="mt-16 text-center">
+            <button 
+              onClick={() => navigate('/pricing')}
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold bg-white border border-border shadow-sm hover:shadow-md hover:bg-gray-50 transition-all text-sm text-text-primary group"
+            >
+              See detailed view <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
           </div>
         </div>
       </section>

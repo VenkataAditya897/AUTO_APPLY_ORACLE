@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Star, Zap, Crown } from 'lucide-react';
+import { Check, Star, Zap, Crown, CheckCircle2, X, Info } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import API from '@/services/api';
@@ -103,10 +103,10 @@ export default function PricingPage() {
             <Star className="w-32 h-32 text-text-primary" />
           </div>
           <div className="relative z-10 flex-1">
-            <h3 className="text-2xl font-bold text-text-primary mb-2">Free</h3>
+            <h3 className="text-2xl font-bold text-text-primary mb-2">7-Day Free Trial</h3>
             <div className="flex items-baseline gap-1 mb-6">
               <span className="text-4xl font-extrabold text-text-primary">₹0</span>
-              <span className="text-text-muted font-bold">/ forever</span>
+              <span className="text-text-muted font-bold">/ 7 days</span>
             </div>
             <p className="text-sm text-text-muted font-medium mb-8">
               Perfect for dipping your toes and trying out the AI automation.
@@ -114,11 +114,10 @@ export default function PricingPage() {
 
             <ul className="space-y-4 mb-8">
               {[
-                "5 job applications per month",
-                "1 Telegram channel",
-                "Basic AI personalization",
-                "Standard resume variant",
-                "Chrome extension access"
+                "Jobs sent directly to your account",
+                "5 job applications limit",
+                "1 Telegram channel monitored",
+                "Auto-generated emails"
               ].map((feature, i) => (
                 <li key={i} className="flex items-center gap-3 text-sm font-bold text-text-secondary">
                   <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -139,7 +138,7 @@ export default function PricingPage() {
         </div>
 
         {/* Pro Plan */}
-        <div className="card bg-surface border-2 border-primary p-8 rounded-3xl shadow-2xl flex flex-col relative overflow-hidden group transform lg:-translate-y-4">
+        <div className="card bg-surface border-2 border-primary p-8 rounded-3xl shadow-2xl shadow-primary/20 flex flex-col relative overflow-hidden group transform md:-translate-y-4 hover:-translate-y-6 transition-transform duration-300">
           <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
             <Zap className="w-32 h-32 text-primary" />
           </div>
@@ -160,11 +159,11 @@ export default function PricingPage() {
 
             <ul className="space-y-4 mb-8">
               {[
+                "Jobs sent directly to your account",
                 "150 job applications / month",
-                "5 Telegram channels",
-                "Advanced AI personalization (GPT-4)",
-                "3 resume variants",
-                "Community access"
+                "5 Telegram channels monitored",
+                "Auto-generated emails",
+                "Chrome autofill extension"
               ].map((feature, i) => (
                 <li key={i} className="flex items-center gap-3 text-sm font-bold text-text-primary">
                   <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
@@ -192,7 +191,7 @@ export default function PricingPage() {
         </div>
 
         {/* Power Plan */}
-        <div className="card bg-[#111827] border border-gray-800 p-8 rounded-3xl shadow-xl flex flex-col relative overflow-hidden group">
+        <div className="card bg-[#111827] border border-gray-800 p-8 rounded-3xl shadow-xl flex flex-col relative overflow-hidden group hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-300">
           <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
             <Crown className="w-32 h-32 text-amber-500" />
           </div>
@@ -210,12 +209,12 @@ export default function PricingPage() {
 
             <ul className="space-y-4 mb-8">
               {[
+                "Jobs sent directly to your account",
                 "Unlimited job applications",
                 "Unlimited Telegram channels",
-                "Advanced AI personalization (GPT-4)",
-                "Unlimited resume variants",
-                "Priority queue processing",
-                "1-on-1 Profile review"
+                "Auto-generated emails",
+                "Chrome autofill extension",
+                "Priority queue processing"
               ].map((feature, i) => (
                 <li key={i} className="flex items-center gap-3 text-sm font-bold text-gray-300">
                   <div className="w-5 h-5 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 border border-amber-500/30">
@@ -240,6 +239,96 @@ export default function PricingPage() {
               'Upgrade to Power'
             )}
           </button>
+        </div>
+      </div>
+
+      {/* Feature Comparison Table */}
+      <div className="mt-32 max-w-5xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-extrabold text-text-primary tracking-tight">Compare Plans</h2>
+          <p className="text-text-muted mt-2 font-medium">Find the perfect set of features for your job search.</p>
+        </div>
+
+        <div className="card bg-white border border-border rounded-3xl overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-bg-secondary border-b border-border">
+                  <th className="p-6 text-sm font-bold text-text-primary w-1/3">Features</th>
+                  <th className="p-6 text-center text-sm font-bold text-text-primary w-1/5">Free</th>
+                  <th className="p-6 text-center text-sm font-bold text-primary w-1/5 bg-primary/5">Pro</th>
+                  <th className="p-6 text-center text-sm font-bold text-amber-600 w-1/5 bg-amber-500/5">Power</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {/* Core Features */}
+                <tr className="bg-gray-50/50">
+                  <td colSpan={4} className="p-4 text-xs font-bold text-text-muted uppercase tracking-widest">Core Capabilities</td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary flex items-center gap-2">
+                    Monthly Applications
+                    <Info className="w-3.5 h-3.5 text-text-placeholder" />
+                  </td>
+                  <td className="p-6 text-center text-sm font-bold text-text-primary">5</td>
+                  <td className="p-6 text-center text-sm font-bold text-primary bg-primary/5">150</td>
+                  <td className="p-6 text-center text-sm font-bold text-amber-600 bg-amber-500/5">Unlimited</td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Telegram Channels</td>
+                  <td className="p-6 text-center text-sm font-bold text-text-primary">1</td>
+                  <td className="p-6 text-center text-sm font-bold text-primary bg-primary/5">5</td>
+                  <td className="p-6 text-center text-sm font-bold text-amber-600 bg-amber-500/5">Unlimited</td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Auto-Generated Emails</td>
+                  <td className="p-6 text-center"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-primary/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-amber-500/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                </tr>
+
+                {/* Automation */}
+                <tr className="bg-gray-50/50">
+                  <td colSpan={4} className="p-4 text-xs font-bold text-text-muted uppercase tracking-widest">Automation & Tools</td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Jobs Sent Directly To You</td>
+                  <td className="p-6 text-center"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-primary/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-amber-500/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Chrome Extension</td>
+                  <td className="p-6 text-center"><X className="w-5 h-5 text-text-placeholder mx-auto" /></td>
+                  <td className="p-6 text-center bg-primary/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-amber-500/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Priority Queue Processing</td>
+                  <td className="p-6 text-center"><X className="w-5 h-5 text-text-placeholder mx-auto" /></td>
+                  <td className="p-6 text-center bg-primary/5"><X className="w-5 h-5 text-text-placeholder mx-auto" /></td>
+                  <td className="p-6 text-center bg-amber-500/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                </tr>
+
+                {/* Support */}
+                <tr className="bg-gray-50/50">
+                  <td colSpan={4} className="p-4 text-xs font-bold text-text-muted uppercase tracking-widest">Support & Perks</td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Daily Job Delivery</td>
+                  <td className="p-6 text-center"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-primary/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                  <td className="p-6 text-center bg-amber-500/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                </tr>
+                <tr className="hover:bg-bg-secondary transition-colors">
+                  <td className="p-6 text-sm font-medium text-text-secondary">Dedicated Support</td>
+                  <td className="p-6 text-center"><X className="w-5 h-5 text-text-placeholder mx-auto" /></td>
+                  <td className="p-6 text-center bg-primary/5"><X className="w-5 h-5 text-text-placeholder mx-auto" /></td>
+                  <td className="p-6 text-center bg-amber-500/5"><CheckCircle2 className="w-5 h-5 text-success mx-auto" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

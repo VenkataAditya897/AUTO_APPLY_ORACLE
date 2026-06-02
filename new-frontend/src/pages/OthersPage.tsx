@@ -39,12 +39,19 @@ export default function OthersPage() {
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const limit = 10;
+
   useEffect(() => {
     const fetchActions = async () => {
       setLoading(true);
       try {
-        const response = await API.get('/analytics/others');
-        let data = response.data.map((item: any) => {
+        const range = selectedTimeline.toLowerCase();
+        const skip = (currentPage - 1) * limit;
+        const response = await API.get(`/analytics/others?range=${range}&skip=${skip}&limit=${limit}`);
+        let data = response.data.items.map((item: any) => {
           let content = '';
           const typeUpper = item.type ? item.type.toUpperCase() : 'UNKNOWN';
           
@@ -64,15 +71,8 @@ export default function OthersPage() {
           };
         });
 
-        // Simulating timeline filtering
-        const sliceCount = 
-          selectedTimeline === 'TODAY' ? 1 : 
-          selectedTimeline === 'YESTERDAY' ? 2 : 
-          selectedTimeline === 'LAST_3_DAYS' ? 4 : 
-          selectedTimeline === 'LAST_7_DAYS' ? 6 : 
-          selectedTimeline === 'LAST_MONTH' ? 12 : 8;
-
-        setActions(data.slice(0, sliceCount));
+        setActions(data);
+        setTotalItems(response.data.total);
       } catch (error) {
         console.error('Failed to fetch others actions', error);
       } finally {
@@ -80,7 +80,7 @@ export default function OthersPage() {
       }
     };
     fetchActions();
-  }, [selectedTimeline, lastUpdate]);
+  }, [selectedTimeline, lastUpdate, currentPage]);
 
   const handleComplete = async (id: string) => {
     try {
@@ -137,7 +137,10 @@ export default function OthersPage() {
           {['ALL', 'PENDING', 'COMPLETED'].map((f) => (
             <button
               key={f}
-              onClick={() => setStatusFilter(f as any)}
+              onClick={() => {
+                setStatusFilter(f as any);
+                setCurrentPage(1);
+              }}
               className={cn(
                 "px-4 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider",
                 statusFilter === f ? "bg-white text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
@@ -151,7 +154,10 @@ export default function OthersPage() {
         <div className="flex items-center gap-2 w-full md:w-auto">
           <select 
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setTypeFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             className="input h-9 py-0 px-2 text-xs font-semibold max-w-[130px]"
           >
             <option value="ALL">All Types</option>
@@ -308,6 +314,34 @@ export default function OthersPage() {
             </tbody>
           </table>
         </div>
+      </div>
+      
+      <div className="flex items-center justify-center gap-1.5 pt-4">
+        <button 
+          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+          disabled={currentPage === 1}
+          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
+        >
+          <ChevronRight className="w-3.5 h-3.5 rotate-180" />
+        </button>
+        <button className="w-8 h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-md shadow-primary/20">
+          {currentPage}
+        </button>
+        {currentPage < Math.ceil(totalItems / limit) && (
+          <button 
+            onClick={() => setCurrentPage(prev => prev + 1)}
+            className="btn-secondary w-8 h-8 p-0 flex items-center justify-center text-xs font-bold"
+          >
+            {currentPage + 1}
+          </button>
+        )}
+        <button 
+          onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(totalItems / limit)))}
+          disabled={currentPage >= Math.ceil(totalItems / limit)}
+          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
+        >
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
       </div>
     </div>
   );

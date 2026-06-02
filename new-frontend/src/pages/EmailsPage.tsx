@@ -43,13 +43,22 @@ export default function EmailsPage() {
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'SENT'>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showAuthWarning, setShowAuthWarning] = useState(false);
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const limit = 10;
 
   useEffect(() => {
     const fetchEmails = async () => {
       setLoading(true);
       try {
-        const response = await API.get('/analytics/emails');
-        let data = response.data.map((item: any) => ({
+        const range = selectedTimeline.toLowerCase();
+        const skip = (currentPage - 1) * limit;
+        const statusFilter = filter.toLowerCase();
+        const response = await API.get(`/analytics/emails?range=${range}&skip=${skip}&limit=${limit}&status=${statusFilter}`);
+        
+        const data = response.data.items.map((item: any) => ({
           id: item.id.toString(),
           receiver: item.emails && item.emails.length > 0 ? item.emails[0] : 'No recipient',
           subject: item.subject || '',
@@ -61,15 +70,8 @@ export default function EmailsPage() {
           createdAt: item.created_at
         }));
         
-        // Simulating timeline filtering
-        const sliceCount = 
-          selectedTimeline === 'TODAY' ? 2 : 
-          selectedTimeline === 'YESTERDAY' ? 3 : 
-          selectedTimeline === 'LAST_3_DAYS' ? 5 : 
-          selectedTimeline === 'LAST_7_DAYS' ? 8 : 
-          selectedTimeline === 'LAST_MONTH' ? 15 : 10;
-        
-        setEmails(data.slice(0, sliceCount));
+        setEmails(data);
+        setTotalItems(response.data.total);
       } catch (error) {
         console.error('Failed to fetch emails', error);
       } finally {
@@ -77,7 +79,7 @@ export default function EmailsPage() {
       }
     };
     fetchEmails();
-  }, [selectedTimeline, lastUpdate]);
+  }, [selectedTimeline, lastUpdate, currentPage, filter]);
 
   const handleRegenerate = async (id: string) => {
     if (!user?.isGoogleConnected) {
@@ -114,6 +116,7 @@ export default function EmailsPage() {
 
   const pendingCount = emails.filter(e => e.status === 'PENDING').length;
   const sentCount = emails.filter(e => e.status === 'SENT').length;
+  const totalPages = Math.ceil(totalItems / limit);
 
   return (
     <div className="space-y-6 animate-fade-in pb-8 relative">
@@ -163,7 +166,10 @@ export default function EmailsPage() {
           {['ALL', 'PENDING', 'SENT'].map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f as any)}
+              onClick={() => {
+                setFilter(f as any);
+                setCurrentPage(1);
+              }}
               className={cn(
                 "px-4 py-1.5 text-xs font-bold rounded-lg transition-all",
                 filter === f ? "bg-primary text-white shadow-md shadow-primary/20" : "text-text-muted hover:text-text-primary"
@@ -308,12 +314,29 @@ export default function EmailsPage() {
       </div>
       
       <div className="flex items-center justify-center gap-1.5 pt-2">
-        <button className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30" disabled>
+        <button 
+          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+          disabled={currentPage === 1}
+          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
+        >
           <ChevronRight className="w-3.5 h-3.5 rotate-180" />
         </button>
-        <button className="w-8 h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-md shadow-primary/20">1</button>
-        <button className="btn-secondary w-8 h-8 p-0 flex items-center justify-center text-xs font-bold">2</button>
-        <button className="btn-secondary w-8 h-8 p-0 flex items-center justify-center">
+        <button className="w-8 h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-md shadow-primary/20">
+          {currentPage}
+        </button>
+        {currentPage < totalPages && (
+          <button 
+            onClick={() => setCurrentPage(prev => prev + 1)}
+            className="btn-secondary w-8 h-8 p-0 flex items-center justify-center text-xs font-bold"
+          >
+            {currentPage + 1}
+          </button>
+        )}
+        <button 
+          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+          disabled={currentPage >= totalPages}
+          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
+        >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>

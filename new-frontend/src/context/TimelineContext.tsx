@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-export type TimelineOption = 'TODAY' | 'YESTERDAY' | 'LAST_3_DAYS' | 'LAST_7_DAYS' | 'LAST_MONTH' | 'CUSTOM';
+export type TimelineOption = 'TODAY' | 'YESTERDAY' | 'LAST_3_DAYS' | 'LAST_7_DAYS' | 'LAST_MONTH' | 'ALL' | 'CUSTOM';
 
 interface DateRange {
   startDate: string | null;
@@ -17,7 +17,7 @@ interface TimelineContextType {
 const TimelineContext = createContext<TimelineContextType | undefined>(undefined);
 
 export function TimelineProvider({ children }: { children: ReactNode }) {
-  const [selectedTimeline, setSelectedTimeline] = useState<TimelineOption>('LAST_7_DAYS');
+  const [selectedTimeline, setSelectedTimeline] = useState<TimelineOption>('ALL');
   const [dateRange, setDateRange] = useState<DateRange>({ startDate: null, endDate: null });
 
   const setTimeline = (option: TimelineOption) => {

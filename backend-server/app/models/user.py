@@ -15,3 +15,20 @@ class User(Base):
     total_trial_applications_sent = Column(Integer, default=0)
     applications_sent_this_month = Column(Integer, default=0)
     last_reset_date = Column(DateTime(timezone=True), server_default=func.now())
+
+    @property
+    def is_eligible_for_jobs(self):
+        if self.plan in ["PRO", "POWER"]:
+            return True
+        if self.plan == "TRIAL":
+            import datetime
+            # Check if within 7 days of trial start
+            if self.trial_start_date:
+                now = datetime.datetime.now(datetime.timezone.utc)
+                # handle naive datetime safely
+                trial_start = self.trial_start_date
+                if trial_start.tzinfo is None:
+                    trial_start = trial_start.replace(tzinfo=datetime.timezone.utc)
+                return (now - trial_start).days <= 7
+            return True # If no trial start date set, grant access
+        return False

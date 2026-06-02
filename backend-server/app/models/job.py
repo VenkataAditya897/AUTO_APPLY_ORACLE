@@ -1,15 +1,18 @@
-from sqlalchemy import Column, Integer, String, DateTime, Text
+from sqlalchemy import Column, Integer, String, DateTime, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ARRAY
 from datetime import datetime
 from app.models.base import Base
 
 class Job(Base):
     __tablename__ = "jobs"
+    __table_args__ = (
+        UniqueConstraint('user_id', 'message_id', name='uix_user_message'),
+    )
 
     id = Column(Integer, primary_key=True)
 
     user_id = Column(Integer, nullable=True)
-    message_id = Column(Integer, unique=True)
+    message_id = Column(Integer)
 
     type = Column(String)
 

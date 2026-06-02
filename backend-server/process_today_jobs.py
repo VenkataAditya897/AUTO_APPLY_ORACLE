@@ -1,5 +1,10 @@
 import asyncio
 import os
+import sys
+
+# Ensure UTF-8 output on Windows
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
 from datetime import datetime, timedelta
 
 from telethon import TelegramClient
@@ -10,6 +15,7 @@ from app.models.user_channel import UserChannel
 from app.models.telegram_message import TelegramMessage
 from app.models.job import Job
 from app.models.classified_message import ClassifiedMessage
+from app.models.user import User
 
 from app.services.classifier import classify_message
 from app.services.router import route_message
@@ -77,6 +83,11 @@ async def fetch_and_process():
 
         print(f"📅 Fetching messages from {start_utc} → {now_utc}")
 
+        # Fetch eligible users
+        all_users = db.query(User).all()
+        eligible_users = [u for u in all_users if u.is_eligible_for_jobs]
+        print(f"👥 Found {len(eligible_users)} eligible users for job distribution")
+
         total = 0
         queued = 0
         # with open("debug_messages.txt", "w", encoding="utf-8") as f:
@@ -129,12 +140,9 @@ async def fetch_and_process():
                     db.refresh(db_msg)
 
                 # ---------- JOB CHECK ----------
-                existing_job = db.query(Job).filter(
-                    Job.message_id == db_msg.id
-                ).first()
-
-                if existing_job:
-                    continue
+                # We do not skip here based on message_id alone anymore, because
+                # we want to ensure *every* eligible user gets the job.
+                # `route_message` will handle skipping users who already have it.
 
                 # ---------- CLASSIFY ----------
                 result = classify_message(text)
@@ -150,15 +158,16 @@ async def fetch_and_process():
                 db.add(classified)
                 db.commit()
 
-                job = route_message(db, classified, db_msg)
+                jobs = route_message(db, classified, db_msg, eligible_users)
 
-                push_job({
-                    "job_id": job.id,
-                    "type": job.type
-                })
-                queued += 1
+                for job in jobs:
+                    push_job({
+                        "job_id": job.id,
+                        "type": job.type
+                    })
+                    queued += 1
 
-                print(f"✅ Job queued {job.id}")
+                print(f"✅ Jobs queued: {len(jobs)} for message {db_msg.id}")
 
         await client.disconnect()
 

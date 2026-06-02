@@ -10,6 +10,39 @@ from datetime import datetime, timedelta
 from app.models.profile import Profile  # ✅ ADD THIS
 from app.queue import push_job
 
+def get_ist_time_bounds(range_str: str):
+    now = datetime.utcnow()
+    ist_now = now + timedelta(hours=5, minutes=30)
+    
+    if range_str == "today":
+        ist_start = ist_now.replace(hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        return start, None
+    elif range_str == "yesterday":
+        ist_start = (ist_now - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        ist_end = ist_now.replace(hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        end = ist_end - timedelta(hours=5, minutes=30)
+        return start, end
+    elif range_str == "last_3_days":
+        ist_start = (ist_now - timedelta(days=3)).replace(hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        return start, None
+    elif range_str == "last_7_days":
+        ist_start = (ist_now - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        return start, None
+    elif range_str == "last_month":
+        ist_start = (ist_now - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        return start, None
+    elif range_str == "all":
+        return None, None
+    else:
+        ist_start = (ist_now - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        return start, None
+
 router = APIRouter()
 
 @router.get("/dashboard")
@@ -19,170 +52,151 @@ def dashboard(
     user_id: int = Depends(get_current_user)
 ):
     # -------- TIME FILTER --------
-    now = datetime.utcnow()
-
-    if range == "today":
-        start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    elif range == "yesterday":
-        start = (now - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
-    elif range == "last_3_days":
-        start = (now - timedelta(days=3)).replace(hour=0, minute=0, second=0, microsecond=0)
-    elif range == "last_7_days":
-        start = (now - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
-    elif range == "last_month":
-        start = (now - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)
-    else:
-        start = now - timedelta(days=7)
+    start, end = get_ist_time_bounds(range)
 
     # -------- TOTAL MESSAGES --------
-    total = db.query(TelegramMessage)\
-        .filter(TelegramMessage.user_id == user_id)\
-        .filter(TelegramMessage.created_at >= start)\
-        .count()
+    if start:
+        total_msg_query = db.query(TelegramMessage).filter(TelegramMessage.user_id == user_id).filter(TelegramMessage.created_at >= start)
+        if end:
+            total_msg_query = total_msg_query.filter(TelegramMessage.created_at < end)
+        total = total_msg_query.count()
 
-    # -------- BY SOURCE --------
-    sources = db.query(
-        TelegramMessage.source,
-        func.count().label("count")
-    ).filter(TelegramMessage.user_id == user_id)\
-    .filter(TelegramMessage.created_at >= start)\
-    .group_by(TelegramMessage.source).all()
+        sources_query = db.query(TelegramMessage.source, func.count().label("count")).filter(TelegramMessage.user_id == user_id).filter(TelegramMessage.created_at >= start)
+        if end:
+            sources_query = sources_query.filter(TelegramMessage.created_at < end)
+        sources = sources_query.group_by(TelegramMessage.source).all()
 
-    # -------- TYPES --------
-    types = db.query(
-        ClassifiedMessage.type,
-        func.count().label("count")
-    ).join(TelegramMessage, ClassifiedMessage.message_id == TelegramMessage.id)\
-    .filter(TelegramMessage.user_id == user_id)\
-    .filter(ClassifiedMessage.created_at >= start)\
-    .group_by(ClassifiedMessage.type).all()
+        types_query = db.query(ClassifiedMessage.type, func.count().label("count")).join(TelegramMessage, ClassifiedMessage.message_id == TelegramMessage.id).filter(TelegramMessage.user_id == user_id).filter(ClassifiedMessage.created_at >= start)
+        if end:
+            types_query = types_query.filter(ClassifiedMessage.created_at < end)
+        types = types_query.group_by(ClassifiedMessage.type).all()
 
-    # -------- LLM STATUS --------
-    llm = db.query(
-        Job.status,
-        func.count().label("count")
-    ).filter(Job.user_id == user_id)\
-    .filter(Job.created_at >= start)\
-    .group_by(Job.status).all()
+        llm_query = db.query(Job.status, func.count().label("count")).filter(Job.user_id == user_id).filter(Job.created_at >= start)
+        if end:
+            llm_query = llm_query.filter(Job.created_at < end)
+        llm = llm_query.group_by(Job.status).all()
+
+        sent_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.status == "sent").filter(Job.created_at >= start)
+        if end:
+            sent_query = sent_query.filter(Job.created_at < end)
+        sent = sent_query.count()
+
+        pending_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.status == "pending").filter(Job.created_at >= start)
+        if end:
+            pending_query = pending_query.filter(Job.created_at < end)
+        pending = pending_query.count()
+
+        # ---------------- EMAILS ----------------
+        email_sent_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "email").filter(Job.status == "sent").filter(Job.created_at >= start)
+        if end:
+            email_sent_query = email_sent_query.filter(Job.created_at < end)
+        email_sent = email_sent_query.count()
+
+        email_pending_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "email").filter(Job.status == "pending").filter(Job.created_at >= start)
+        if end:
+            email_pending_query = email_pending_query.filter(Job.created_at < end)
+        email_pending = email_pending_query.count()
+
+        # ---------------- LINKS ----------------
+        links_pending_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "link").filter(Job.created_at >= start)
+        if end:
+            links_pending_query = links_pending_query.filter(Job.created_at < end)
+        links_pending = links_pending_query.count()
+
+        links_sent_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "link").filter(Job.status == "sent").filter(Job.created_at >= start)
+        if end:
+            links_sent_query = links_sent_query.filter(Job.created_at < end)
+        links_sent = links_sent_query.count()
+
+        # ---------------- GOOGLE FORMS ----------------
+        forms_pending_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "google_form").filter(Job.created_at >= start)
+        if end:
+            forms_pending_query = forms_pending_query.filter(Job.created_at < end)
+        forms_pending = forms_pending_query.count()
+
+        forms_sent_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "google_form").filter(Job.status == "sent").filter(Job.created_at >= start)
+        if end:
+            forms_sent_query = forms_sent_query.filter(Job.created_at < end)
+        forms_sent = forms_sent_query.count()
+
+        # ---------------- PHONE ----------------
+        phones_pending_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "phone").filter(Job.created_at >= start)
+        if end:
+            phones_pending_query = phones_pending_query.filter(Job.created_at < end)
+        phones_pending = phones_pending_query.count()
+
+        phones_sent_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "phone").filter(Job.status == "sent").filter(Job.created_at >= start)
+        if end:
+            phones_sent_query = phones_sent_query.filter(Job.created_at < end)
+        phones_sent = phones_sent_query.count()
+
+        # ---------------- TOTAL ----------------
+        total_jobs_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.created_at >= start)
+        if end:
+            total_jobs_query = total_jobs_query.filter(Job.created_at < end)
+        total_jobs = total_jobs_query.count()
+
+        # ---------------- EMAIL TOTAL ----------------
+        email_total_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "email").filter(Job.created_at >= start)
+        if end:
+            email_total_query = email_total_query.filter(Job.created_at < end)
+        email_total = email_total_query.count()
+
+        # ---------------- LINKS TOTAL ----------------
+        links_total_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "link").filter(Job.created_at >= start)
+        if end:
+            links_total_query = links_total_query.filter(Job.created_at < end)
+        links_total = links_total_query.count()
+
+        # ---------------- FORMS TOTAL ----------------
+        forms_total_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "google_form").filter(Job.created_at >= start)
+        if end:
+            forms_total_query = forms_total_query.filter(Job.created_at < end)
+        forms_total = forms_total_query.count()
+
+        # ---------------- PHONES TOTAL ----------------
+        phones_total_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "phone").filter(Job.created_at >= start)
+        if end:
+            phones_total_query = phones_total_query.filter(Job.created_at < end)
+        phones_total = phones_total_query.count()
+
+        # ---------------- LINKEDIN ----------------
+        linkedin_sent_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "linkedin").filter(Job.status == "sent").filter(Job.created_at >= start)
+        if end:
+            linkedin_sent_query = linkedin_sent_query.filter(Job.created_at < end)
+        linkedin_sent = linkedin_sent_query.count()
+
+        linkedin_total_query = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "linkedin").filter(Job.created_at >= start)
+        if end:
+            linkedin_total_query = linkedin_total_query.filter(Job.created_at < end)
+        linkedin_total = linkedin_total_query.count()
+    else:
+        total = db.query(TelegramMessage).filter(TelegramMessage.user_id == user_id).count()
+        sources = db.query(TelegramMessage.source, func.count().label("count")).filter(TelegramMessage.user_id == user_id).group_by(TelegramMessage.source).all()
+        types = db.query(ClassifiedMessage.type, func.count().label("count")).join(TelegramMessage, ClassifiedMessage.message_id == TelegramMessage.id).filter(TelegramMessage.user_id == user_id).group_by(ClassifiedMessage.type).all()
+        llm = db.query(Job.status, func.count().label("count")).filter(Job.user_id == user_id).group_by(Job.status).all()
+        sent = db.query(Job).filter(Job.user_id == user_id).filter(Job.status == "sent").count()
+        pending = db.query(Job).filter(Job.user_id == user_id).filter(Job.status == "pending").count()
+        email_sent = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "email").filter(Job.status == "sent").count()
+        email_pending = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "email").filter(Job.status == "pending").count()
+        links_pending = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "link").count()
+        links_sent = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "link").filter(Job.status == "sent").count()
+        forms_pending = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "google_form").count()
+        forms_sent = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "google_form").filter(Job.status == "sent").count()
+        phones_pending = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "phone").count()
+        phones_sent = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "phone").filter(Job.status == "sent").count()
+        total_jobs = db.query(Job).filter(Job.user_id == user_id).count()
+        email_total = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "email").count()
+        links_total = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "link").count()
+        forms_total = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "google_form").count()
+        phones_total = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "phone").count()
+        linkedin_sent = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "linkedin").filter(Job.status == "sent").count()
+        linkedin_total = db.query(Job).filter(Job.user_id == user_id).filter(Job.type == "linkedin").count()
 
     # -------- LATEST MESSAGE --------
     latest = db.query(TelegramMessage)\
         .order_by(TelegramMessage.created_at.desc())\
         .first()
-
-    sent = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.status == "sent")\
-        .count()
-
-    pending = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.status == "pending")\
-        .count()
-
-    # ---------------- EMAILS ----------------
-    
-    email_sent = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "email")\
-        .filter(Job.status == "sent")\
-        .count()
-
-    email_pending = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "email")\
-        .filter(Job.status == "pending")\
-        .count()
-
-    # ---------------- LINKS ----------------
-    links_pending = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "link")\
-        .count()
-    
-    links_sent = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "link")\
-        .filter(Job.status == "sent")\
-        .count()
-
-    # ---------------- GOOGLE FORMS ----------------
-    forms_pending = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "google_form")\
-        .count()
-    forms_sent = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "google_form")\
-        .filter(Job.status == "sent")\
-        .count()
-
-    # ---------------- PHONE ----------------
-    phones_pending = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "phone")\
-        .count()
-
-    phones_sent = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "phone")\
-        .filter(Job.status == "sent")\
-        .count()
-    # ---------------- TOTAL ----------------
-    total_jobs = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .count()
-    # ---------------- EMAIL TOTAL ----------------
-    email_total = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "email")\
-        .count()
-
-    # ---------------- LINKS TOTAL ----------------
-    links_total = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "link")\
-        .count()
-
-    # ---------------- FORMS TOTAL ----------------
-    forms_total = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "google_form")\
-        .count()
-
-    # ---------------- PHONES TOTAL ----------------
-    phones_total = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "phone")\
-        .count()
-    # ---------------- LINKEDIN ----------------
-    linkedin_sent = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "linkedin")\
-        .filter(Job.status == "sent")\
-        .count()
-
-    linkedin_total = db.query(Job)\
-        .filter(Job.user_id == user_id)\
-        .filter(Job.created_at >= start)\
-        .filter(Job.type == "linkedin")\
-        .count()
 
     return {
         "total_jobs": total_jobs,
@@ -214,6 +228,9 @@ def dashboard(
 @router.get("/emails")
 def get_emails(
     status: str = "all",
+    range: str = "all",
+    skip: int = 0,
+    limit: int = 10,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user)
 ):
@@ -221,17 +238,24 @@ def get_emails(
         .filter(Job.user_id == user_id)\
         .filter(Job.type == "email")   # ✅ ADD THIS
 
+    start, end = get_ist_time_bounds(range)
+    if start:
+        query = query.filter(Job.created_at >= start)
+    if end:
+        query = query.filter(Job.created_at < end)
+
     if status == "sent":
         query = query.filter(Job.status == "sent")
     elif status == "pending":
         query = query.filter(Job.status == "pending")
 
-    jobs = query.order_by(Job.created_at.desc()).all()
+    total_count = query.count()
+    jobs = query.order_by(Job.created_at.desc()).offset(skip).limit(limit).all()
      # ✅ GET USER RESUME ONCE
     profile = db.query(Profile).filter(Profile.user_id == user_id).first()
     resume = profile.resume_url if profile else None
 
-    return [
+    items = [
         {
             "id": j.id,
             "message": j.message_text,
@@ -244,18 +268,33 @@ def get_emails(
         }
         for j in jobs
     ]
+
+    return {
+        "items": items,
+        "total": total_count
+    }
 @router.get("/others")
 def get_others(
+    range: str = "all",
+    skip: int = 0,
+    limit: int = 10,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user)
 ):
-    jobs = db.query(Job)\
+    query = db.query(Job)\
         .filter(Job.user_id == user_id)\
-        .filter(Job.type != "email")\
-        .order_by(Job.created_at.desc())\
-        .all()
+        .filter(Job.type != "email")
+        
+    start, end = get_ist_time_bounds(range)
+    if start:
+        query = query.filter(Job.created_at >= start)
+    if end:
+        query = query.filter(Job.created_at < end)
 
-    return [
+    total_count = query.count()
+    jobs = query.order_by(Job.created_at.desc()).offset(skip).limit(limit).all()
+
+    items = [
         {
             "id": j.id,
             "type": j.type,              # ✅ IMPORTANT
@@ -268,6 +307,11 @@ def get_others(
         }
         for j in jobs
     ]
+
+    return {
+        "items": items,
+        "total": total_count
+    }
 
 @router.post("/complete/{job_id}")
 def mark_complete(

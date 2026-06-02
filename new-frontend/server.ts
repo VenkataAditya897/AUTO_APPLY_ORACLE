@@ -162,11 +162,17 @@ async function startServer() {
   });
 
   app.get('/api/analytics/emails', (req, res) => {
-    res.json(mockAnalytics.emails);
+    res.json({
+      items: mockAnalytics.emails,
+      total: mockAnalytics.emails.length
+    });
   });
 
   app.get('/api/analytics/others', (req, res) => {
-    res.json(mockAnalytics.others);
+    res.json({
+      items: mockAnalytics.others,
+      total: mockAnalytics.others.length
+    });
   });
 
   // Telegram
