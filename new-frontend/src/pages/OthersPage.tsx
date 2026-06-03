@@ -173,7 +173,7 @@ export default function OthersPage() {
                   statusFilter === f ? "bg-white text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
                 )}
               >
-                {f} {counts.all > 0 && `(${countMap[f]})`}
+                {f} ({countMap[f]})
               </button>
             );
           })}

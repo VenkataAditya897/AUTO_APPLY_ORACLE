@@ -197,7 +197,7 @@ export default function EmailsPage() {
                   filter === f ? "bg-primary text-white shadow-md shadow-primary/20" : "text-text-muted hover:text-text-primary"
                 )}
               >
-                {f.charAt(0) + f.slice(1).toLowerCase()} {counts.all > 0 && `(${countMap[f]})`}
+                {f.charAt(0) + f.slice(1).toLowerCase()} ({countMap[f]})
               </button>
             );
           })}
