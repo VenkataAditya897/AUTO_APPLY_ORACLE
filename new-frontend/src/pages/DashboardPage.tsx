@@ -9,6 +9,7 @@ import {
   Activity,
   BarChart3,
   ArrowUpRight,
+  RefreshCw,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTimeline } from "@/context/TimelineContext";
@@ -33,6 +34,7 @@ export default function DashboardPage() {
     linkedin: { done: 0, total: 0 },
   });
   const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -81,7 +83,11 @@ export default function DashboardPage() {
       }
     };
     fetchStats();
-  }, [selectedTimeline, lastUpdate]);
+  }, [selectedTimeline, lastUpdate, refreshTrigger]);
+
+  const refreshData = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
 
   const statCards = [
     {
@@ -196,6 +202,13 @@ export default function DashboardPage() {
         </div>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <TimelineFilter />
+          <button 
+            onClick={refreshData}
+            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer"
+            title="Refresh Dashboard"
+          >
+            <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
+          </button>
         </div>
       </header>
 

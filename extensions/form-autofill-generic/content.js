@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:8000/autofill";
+const BASE_URL = "http://autoapply-ai.duckdns.org/autofill";
 
 if (!window.__GENERIC__) {
   window.__GENERIC__ = true;
@@ -34,18 +34,18 @@ async function handleFill() {
 
   const data = await res.json();
 
-// 🔥 STORE RESULTS GLOBALLY
-window.__LAST_RESULTS__ = data.results || [];
-window.__LAST_FIELDS__ = fields;
+  // 🔥 STORE RESULTS GLOBALLY
+  window.__LAST_RESULTS__ = data.results || [];
+  window.__LAST_FIELDS__ = fields;
 
-// 🔥 SEND TO POPUP
-chrome.runtime.sendMessage({
-  action: "STORE_RESULTS",
-  results: window.__LAST_RESULTS__,
-  fields: fields
-});
+  // 🔥 SEND TO POPUP
+  chrome.runtime.sendMessage({
+    action: "STORE_RESULTS",
+    results: window.__LAST_RESULTS__,
+    fields: fields
+  });
 
-fillFields(window.__LAST_RESULTS__, fields);
+  fillFields(window.__LAST_RESULTS__, fields);
 }
 
 async function retryField(fieldId, customHint) {
@@ -266,7 +266,7 @@ function fillFields(results, fields) {
       return;
     }
 
-    
+
 
     setNativeValue(el, value);
   });
@@ -333,9 +333,9 @@ function fillCheckboxGroup(field, value) {
   const values = Array.isArray(value)
     ? value.map((v) => String(v).toLowerCase().trim())
     : String(value ?? "")
-        .split(",")
-        .map((v) => v.trim().toLowerCase())
-        .filter(Boolean);
+      .split(",")
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean);
 
   const checkboxes = Array.from(document.querySelectorAll(`input[type="checkbox"]`)).filter((c) =>
     field.name ? c.name === field.name : getLabelText(c) === field.label
@@ -365,7 +365,7 @@ function getProfile() {
     gender: "Male",
     linkedin: "https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a",
     github: "https://github.com/VenkataAditya897",
-    resume_url: "https://drive.google.com/file/d/1onE5vKiQRFBXkZcaa1JvkxfxjeR_LrkO/view?usp=sharing",
+    resume_url: "https://drive.google.com/file/d/1zWe_A_6LVlltKqd-56RAvVknMYIfgDAK/view?usp=sharing",
     education: [
       {
         college: "Sreenidhi Institute of Science and Technology",

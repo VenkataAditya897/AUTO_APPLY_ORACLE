@@ -1,5 +1,5 @@
 // Prevent multiple injections
-const BASE_URL = "http://localhost:8000/google-form-autofill";
+const BASE_URL = "https://autoapply-ai.duckdns.org/google-form-autofill";
 if (window.__FORM_AUTOFILL_LOADED__) {
   console.log("⚠️ Already loaded, skipping...");
 } else {
@@ -36,7 +36,7 @@ async function handleFill() {
           location: "Hyderabad",
           linkedin: "https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a",
           github: "https://github.com/VenkataAditya897",
-          resume_url: "https://drive.google.com/file/d/1onE5vKiQRFBXkZcaa1JvkxfxjeR_LrkO/view?usp=sharing",
+          resume_url: "https://drive.google.com/file/d/1zWe_A_6LVlltKqd-56RAvVknMYIfgDAK/view?usp=sharing",
 
           education: [
             {
@@ -50,56 +50,56 @@ async function handleFill() {
 
           experience: [
             {
-    company: "Tekisho Infotech Pvt Ltd",
-    role: "AI Innovation Associate Intern",
-    start: "2026-03",
-    end: "present",
-    description: "Working on Generative AI and Agentic AI systems, exploring multi-agent workflows using CrewAI and LangChain. Assisting in developing end-to-end AI applications, including backend APIs and integrations for real-world use cases. Learning and contributing to RAG pipelines, prompt engineering, and vector database-based solutions."
-  },
-  {
+              company: "Tekisho Infotech Pvt Ltd",
+              role: "AI Innovation Associate Intern",
+              start: "2026-03",
+              end: "present",
+              description: "Working on Generative AI and Agentic AI systems, exploring multi-agent workflows using CrewAI and LangChain. Assisting in developing end-to-end AI applications, including backend APIs and integrations for real-world use cases. Learning and contributing to RAG pipelines, prompt engineering, and vector database-based solutions."
+            },
+            {
 
-    company: "Smart Ecom Tech",
-    role: "Software Developer AI Intern",
-    start: "2025-09",
-    end: "2026-01",
-    description: "Built AI backend systems, automation pipelines, APIs, Shopify integrations"
-  },
-  
-],
+              company: "Smart Ecom Tech",
+              role: "Software Developer AI Intern",
+              start: "2025-09",
+              end: "2026-01",
+              description: "Built AI backend systems, automation pipelines, APIs, Shopify integrations"
+            },
+
+          ],
           projects: [
-  {
-  name: "AutoApply AI – Telegram Job Outreach Agent",
-  description: "Built an AI system that monitors Telegram channels, extracts job data, and generates personalized outreach emails using LLMs. Implemented async pipelines with Telethon. Added a Chrome extension to assist in filling job application forms with AI-generated responses under user supervision.",
-},
-  {
-    name: "Multi-Agent CRM Intake Automation",
-    description: "Developed a multi-agent system using LangChain to process emails, PDFs, and structured data for automated CRM workflows and routing.",
-  },
-  {
-    name: "AI E-commerce Automation Pipeline",
-    description: "Built a multi-service backend system to generate product content, images, and publish listings to Shopify using AI APIs and automation pipelines.",
-  }
-],
+            {
+              name: "AutoApply AI – Telegram Job Outreach Agent",
+              description: "Built an AI system that monitors Telegram channels, extracts job data, and generates personalized outreach emails using LLMs. Implemented async pipelines with Telethon. Added a Chrome extension to assist in filling job application forms with AI-generated responses under user supervision.",
+            },
+            {
+              name: "Multi-Agent CRM Intake Automation",
+              description: "Developed a multi-agent system using LangChain to process emails, PDFs, and structured data for automated CRM workflows and routing.",
+            },
+            {
+              name: "AI E-commerce Automation Pipeline",
+              description: "Built a multi-service backend system to generate product content, images, and publish listings to Shopify using AI APIs and automation pipelines.",
+            }
+          ],
 
           skills: [
-  "Python","Java","C++","JavaScript","SQL","HTML","CSS",
-  "FastAPI","Flask","React","Node.js","Express.js","Laravel",
-  "MySQL","PostgreSQL","MongoDB",
-  "Docker","Linux","Git","GitHub",
-  "RAG","LangChain","CrewAI","Prompt Engineering","Vector Databases",
-  "Pandas","TensorFlow","OpenCV",
-  "REST APIs","Microservices","Automation","OOP","DSA"
-],
- preferences: {
-  ctc_lpa: 4,
-  expected_lpa: 8,
-  stipend_per_month: 50000,
-  notice_period: "Immediate",
-  relocate: true,
-  work_from_office: true
-}
+            "Python", "Java", "C++", "JavaScript", "SQL", "HTML", "CSS",
+            "FastAPI", "Flask", "React", "Node.js", "Express.js", "Laravel",
+            "MySQL", "PostgreSQL", "MongoDB",
+            "Docker", "Linux", "Git", "GitHub",
+            "RAG", "LangChain", "CrewAI", "Prompt Engineering", "Vector Databases",
+            "Pandas", "TensorFlow", "OpenCV",
+            "REST APIs", "Microservices", "Automation", "OOP", "DSA"
+          ],
+          preferences: {
+            ctc_lpa: 4,
+            expected_lpa: 8,
+            stipend_per_month: 50000,
+            notice_period: "Immediate",
+            relocate: true,
+            work_from_office: true
+          }
 
-          
+
         }
       })
     });
@@ -168,8 +168,8 @@ function extractFields() {
     if (radios.length > 0) {
       type = "radio";
       options = Array.from(radios).map(r => {
-  return r.innerText.trim() || r.getAttribute("aria-label") || "";
-});
+        return r.innerText.trim() || r.getAttribute("aria-label") || "";
+      });
     }
 
     if (checkboxes.length > 0) {
@@ -188,7 +188,7 @@ function extractFields() {
 
 function fillFields(results) {
   const questions = document.querySelectorAll("div[role='listitem']");
-  
+
 
   results.forEach((res) => {
     const index = parseInt(res.field_id.split("_")[1]);
@@ -198,20 +198,20 @@ function fillFields(results) {
     const value = res.value;
 
     // 📄 FILE UPLOAD (CV)
-const fileInput = q.querySelector("input[type='file']");
-const label = q.innerText.toLowerCase();
+    const fileInput = q.querySelector("input[type='file']");
+    const label = q.innerText.toLowerCase();
 
-if (
-  fileInput &&
-  value &&
-  (label.includes("cv") ||
-   label.includes("resume") ||
-   label.includes("upload"))
-) {
-  uploadResume(q, value);
-  return;
-}
-    
+    if (
+      fileInput &&
+      value &&
+      (label.includes("cv") ||
+        label.includes("resume") ||
+        label.includes("upload"))
+    ) {
+      uploadResume(q, value);
+      return;
+    }
+
 
     // TEXT INPUT
     const input = q.querySelector("input.whsOnd");
@@ -230,36 +230,36 @@ if (
     // RADIO
     const radios = q.querySelectorAll("div[role='radio']");
 
-if (radios.length > 0) {
-  const val = value.toLowerCase().trim();
+    if (radios.length > 0) {
+      const val = value.toLowerCase().trim();
 
-  Array.from(radios).forEach(r => {
-    const text =
-      (r.innerText || r.getAttribute("aria-label") || "")
-        .toLowerCase()
-        .trim();
+      Array.from(radios).forEach(r => {
+        const text =
+          (r.innerText || r.getAttribute("aria-label") || "")
+            .toLowerCase()
+            .trim();
 
-    // 🔥 flexible match
-    if (
-      text === val ||
-      text.includes(val) ||
-      val.includes(text)
-    ) {
-      console.log("✅ Clicking radio:", text);
+        // 🔥 flexible match
+        if (
+          text === val ||
+          text.includes(val) ||
+          val.includes(text)
+        ) {
+          console.log("✅ Clicking radio:", text);
 
-      // 🔥 click parent container (important for Google Forms)
-      r.click();
+          // 🔥 click parent container (important for Google Forms)
+          r.click();
 
-      // 🔥 ensure event triggers
-      r.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+          // 🔥 ensure event triggers
+          r.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
-      // 🔥 scroll into view (sometimes required)
-      r.scrollIntoView({ block: "center" });
+          // 🔥 scroll into view (sometimes required)
+          r.scrollIntoView({ block: "center" });
+        }
+      });
+
+      return;
     }
-  });
-
-  return;
-}
 
     // CHECKBOX
     const checkboxes = q.querySelectorAll("div[role='checkbox']");

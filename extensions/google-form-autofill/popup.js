@@ -1,4 +1,26 @@
-const BASE_URL = "http://localhost:8000/google-form-autofill";
+const BASE_URL = "http://autoapply-ai.duckdns.org/google-form-autofill";
+
+const QUICK_COPY = {
+  linkedin: "https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a",
+  github: "https://github.com/VenkataAditya897",
+  phone: "8978057144",
+  email: "venkataaditya897@gmail.com",
+  college: "Sreenidhi Institute of Science and Technology",
+  graduation_year: "2025",
+
+  job1_name: "Tekisho Infotech Pvt Ltd",
+  job1_role: "AI Innovation Associate Intern",
+  job1_desc: `Engineered multi-agent AI workflows using LangChain, enabling autonomous task decomposition and parallel agent execution for enterprise use cases. Built and integrated end-to-end AI applications with backend APIs, connecting RAG pipelines and vector database retrieval to production services. Recognised as Best Performer Intern and awarded a cash performance bonus within 2 months of joining out of the full intern cohort. Optimised prompt engineering strategies across multiple LLM models, improving output consistency and reducing iteration cycles significantly.`,
+
+  job2_name: "Smart Ecom Tech",
+  job2_role: "Software Developer AI Intern",
+  job2_desc: `Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, computer vision workflows, and ecommerce content creation reducing manual product listing effort by 70%. Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled web scraping, data processing, and Linux production deployments end-to-end. Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency on high-volume image processing tasks. Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, fast learning, and impactful delivery of AI automation solutions.`
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderQuickCopy();
+});
+
 document.getElementById("fillBtn").addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({
     active: true,
@@ -14,71 +36,59 @@ document.getElementById("fillBtn").addEventListener("click", async () => {
   chrome.tabs.sendMessage(tab.id, {
     action: "FILL_FORM"
   });
-
-  // 🔥 ALSO fetch data for display
-  loadProfileData();
 });
 
-async function loadProfileData() {
-  const response = await fetch(`${BASE_URL}/analyze`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      fields: [], // not needed here
-      profile: getProfile()
-    })
-  });
-
-  const data = await response.json();
-
-  renderData(data.profile);
-}
-
-function getProfile() {
-  return {
-    name: "Venkata Aditya Gopalapuram",
-    email: "venkataaditya897@gmail.com",
-    phone: "8978057144",
-    location: "Hyderabad",
-    linkedin: "https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a",
-    github: "https://github.com/VenkataAditya897",
-    preferences: {
-      ctc_lpa: 4,
-      expected_lpa: 8
-    }
-  };
-}
-
-function renderData(profile) {
+function renderQuickCopy() {
   const box = document.getElementById("dataBox");
+
+  const items = [
+    ["LinkedIn", QUICK_COPY.linkedin],
+    ["GitHub", QUICK_COPY.github],
+    ["Phone", QUICK_COPY.phone],
+    ["Email", QUICK_COPY.email],
+    ["College", QUICK_COPY.college],
+
+    ["Tekisho Name", QUICK_COPY.job1_name],
+    ["Tekisho Role", QUICK_COPY.job1_role],
+    ["Tekisho Desc", QUICK_COPY.job1_desc],
+
+    ["Smart Ecom Name", QUICK_COPY.job2_name],
+    ["Smart Ecom Role", QUICK_COPY.job2_role],
+    ["Smart Ecom Desc", QUICK_COPY.job2_desc]
+  ];
 
   box.innerHTML = "";
 
-  const entries = [
-    ["Name", profile.name],
-    ["Email", profile.email],
-    ["Phone", profile.phone],
-    ["Location", profile.location],
-    ["LinkedIn", profile.linkedin],
-    ["GitHub", profile.github],
-    ["CTC", profile.preferences?.ctc_lpa + " LPA"],
-    ["Expected", profile.preferences?.expected_lpa + " LPA"]
-  ];
+  items.forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "copy-item";
+    row.title = "Click to copy";
 
-  entries.forEach(([label, value]) => {
-    const div = document.createElement("div");
+    const content = document.createElement("div");
 
-    div.innerHTML = `
-      <b>${label}:</b> ${value}
-      <button data-value="${value}">Copy</button>
-    `;
+    const title = document.createElement("div");
+    title.className = "copy-label";
+    title.textContent = label;
 
-    div.querySelector("button").onclick = () => {
+    const val = document.createElement("div");
+    val.className = "copy-value";
+    val.textContent = value;
+
+    content.appendChild(title);
+    content.appendChild(val);
+
+    const toast = document.createElement("div");
+    toast.className = "copy-toast";
+    toast.textContent = "Copied!";
+
+    row.onclick = () => {
       navigator.clipboard.writeText(value);
+      row.classList.add("copied");
+      setTimeout(() => row.classList.remove("copied"), 1500);
     };
 
-    box.appendChild(div);
+    row.appendChild(content);
+    row.appendChild(toast);
+    box.appendChild(row);
   });
 }

@@ -244,6 +244,10 @@ def get_emails(
     if end:
         query = query.filter(Job.created_at < end)
 
+    total_all = query.count()
+    total_pending = query.filter(Job.status == "pending").count()
+    total_sent = query.filter(Job.status == "sent").count()
+
     if status == "sent":
         query = query.filter(Job.status == "sent")
     elif status == "pending":
@@ -271,25 +275,47 @@ def get_emails(
 
     return {
         "items": items,
-        "total": total_count
+        "total": total_count,
+        "counts": {
+            "all": total_all,
+            "pending": total_pending,
+            "completed": total_sent
+        }
     }
 @router.get("/others")
 def get_others(
+    status: str = "all",
+    type: str = "all",
     range: str = "all",
     skip: int = 0,
     limit: int = 10,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user)
 ):
-    query = db.query(Job)\
+    query_base = db.query(Job)\
         .filter(Job.user_id == user_id)\
         .filter(Job.type != "email")
         
+    if type != "all":
+        # Handle 'FORM' which maps to 'google_form' in the backend, and other types
+        type_lower = type.lower()
+        if type_lower == "form":
+            type_lower = "google_form"
+        query_base = query_base.filter(Job.type == type_lower)
+        
     start, end = get_ist_time_bounds(range)
     if start:
-        query = query.filter(Job.created_at >= start)
+        query_base = query_base.filter(Job.created_at >= start)
     if end:
-        query = query.filter(Job.created_at < end)
+        query_base = query_base.filter(Job.created_at < end)
+
+    total_all = query_base.count()
+    total_pending = query_base.filter(Job.status == "pending").count()
+    total_sent = query_base.filter(Job.status == "sent").count()
+
+    query = query_base
+    if status != "all":
+        query = query.filter(Job.status == status.lower())
 
     total_count = query.count()
     jobs = query.order_by(Job.created_at.desc()).offset(skip).limit(limit).all()
@@ -303,14 +329,20 @@ def get_others(
             "links": j.links,
             "emails": j.emails,
             "status": j.status,
-            "linkedin_message": j.linkedin_message
+            "linkedin_message": j.linkedin_message,
+            "created_at": j.created_at
         }
         for j in jobs
     ]
 
     return {
         "items": items,
-        "total": total_count
+        "total": total_count,
+        "counts": {
+            "all": total_all,
+            "pending": total_pending,
+            "completed": total_sent
+        }
     }
 
 @router.post("/complete/{job_id}")

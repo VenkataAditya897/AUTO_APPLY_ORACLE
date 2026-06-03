@@ -18,6 +18,7 @@ import { useTimeline } from '@/context/TimelineContext';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import TimelineFilter from '@/components/TimelineFilter';
+import Pagination from '@/components/Pagination';
 import { useWebSocket } from '@/context/WebSocketContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -43,10 +44,12 @@ export default function EmailsPage() {
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'SENT'>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showAuthWarning, setShowAuthWarning] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
+  const [counts, setCounts] = useState({ all: 0, pending: 0, completed: 0 });
   const limit = 10;
 
   useEffect(() => {
@@ -72,6 +75,9 @@ export default function EmailsPage() {
         
         setEmails(data);
         setTotalItems(response.data.total);
+        if (response.data.counts) {
+          setCounts(response.data.counts);
+        }
       } catch (error) {
         console.error('Failed to fetch emails', error);
       } finally {
@@ -79,7 +85,12 @@ export default function EmailsPage() {
       }
     };
     fetchEmails();
-  }, [selectedTimeline, lastUpdate, currentPage, filter]);
+  }, [selectedTimeline, lastUpdate, currentPage, filter, refreshTrigger]);
+
+  const refreshData = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
+
 
   const handleRegenerate = async (id: string) => {
     if (!user?.isGoogleConnected) {
@@ -109,13 +120,9 @@ export default function EmailsPage() {
     }
   };
 
-  const filteredEmails = emails.filter(email => {
-    if (filter === 'ALL') return true;
-    return email.status === filter;
-  });
+  // API already filters by status, so we don't need local filtering
+  const filteredEmails = emails;
 
-  const pendingCount = emails.filter(e => e.status === 'PENDING').length;
-  const sentCount = emails.filter(e => e.status === 'SENT').length;
   const totalPages = Math.ceil(totalItems / limit);
 
   return (
@@ -144,17 +151,26 @@ export default function EmailsPage() {
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-border rounded-lg shadow-sm">
             <Clock className="w-3.5 h-3.5 text-warning" />
-            <span className="text-xs font-bold text-text-secondary">{pendingCount} Pending</span>
+            <span className="text-xs font-bold text-text-secondary">{counts.pending} Pending</span>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-border rounded-lg shadow-sm">
             <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-            <span className="text-xs font-bold text-text-secondary">{sentCount} Sent</span>
+            <span className="text-xs font-bold text-text-secondary">{counts.completed} Sent</span>
           </div>
         </div>
       </header>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <TimelineFilter />
+        <div className="flex items-center gap-3">
+          <TimelineFilter />
+          <button 
+            onClick={refreshData}
+            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer"
+            title="Refresh Data"
+          >
+            <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
+          </button>
+        </div>
         <div className="flex items-center gap-2 text-[9px] font-bold text-text-muted uppercase tracking-widest bg-white/50 px-3 py-1.5 rounded-lg border border-border shadow-sm">
           <Clock className="w-3 h-3" />
           Sync: Active
@@ -163,21 +179,28 @@ export default function EmailsPage() {
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex bg-white p-1 rounded-xl border border-border shadow-sm">
-          {['ALL', 'PENDING', 'SENT'].map((f) => (
-            <button
-              key={f}
-              onClick={() => {
-                setFilter(f as any);
-                setCurrentPage(1);
-              }}
-              className={cn(
-                "px-4 py-1.5 text-xs font-bold rounded-lg transition-all",
-                filter === f ? "bg-primary text-white shadow-md shadow-primary/20" : "text-text-muted hover:text-text-primary"
-              )}
-            >
-              {f.charAt(0) + f.slice(1).toLowerCase()}
-            </button>
-          ))}
+          {['ALL', 'PENDING', 'SENT'].map((f) => {
+            const countMap: Record<string, number> = {
+              'ALL': counts.all,
+              'PENDING': counts.pending,
+              'SENT': counts.completed
+            };
+            return (
+              <button
+                key={f}
+                onClick={() => {
+                  setFilter(f as any);
+                  setCurrentPage(1);
+                }}
+                className={cn(
+                  "px-4 py-1.5 text-xs font-bold rounded-lg transition-all",
+                  filter === f ? "bg-primary text-white shadow-md shadow-primary/20" : "text-text-muted hover:text-text-primary"
+                )}
+              >
+                {f.charAt(0) + f.slice(1).toLowerCase()} {counts.all > 0 && `(${countMap[f]})`}
+              </button>
+            );
+          })}
         </div>
         <div className="relative w-full md:w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
@@ -313,33 +336,11 @@ export default function EmailsPage() {
         </div>
       </div>
       
-      <div className="flex items-center justify-center gap-1.5 pt-2">
-        <button 
-          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-          disabled={currentPage === 1}
-          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
-        >
-          <ChevronRight className="w-3.5 h-3.5 rotate-180" />
-        </button>
-        <button className="w-8 h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-md shadow-primary/20">
-          {currentPage}
-        </button>
-        {currentPage < totalPages && (
-          <button 
-            onClick={() => setCurrentPage(prev => prev + 1)}
-            className="btn-secondary w-8 h-8 p-0 flex items-center justify-center text-xs font-bold"
-          >
-            {currentPage + 1}
-          </button>
-        )}
-        <button 
-          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-          disabled={currentPage >= totalPages}
-          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
-        >
-          <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      <Pagination 
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }

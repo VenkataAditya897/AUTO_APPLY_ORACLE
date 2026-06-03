@@ -11,13 +11,15 @@ import {
   Search,
   CheckCircle,
   Copy,
-  LayoutGrid
+  LayoutGrid,
+  RefreshCw
 } from 'lucide-react';
 import API from '@/services/api';
 import { useTimeline } from '@/context/TimelineContext';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import TimelineFilter from '@/components/TimelineFilter';
+import Pagination from '@/components/Pagination';
 import { useWebSocket } from '@/context/WebSocketContext';
 
 interface OtherAction {
@@ -38,10 +40,13 @@ export default function OthersPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
+  const [counts, setCounts] = useState({ all: 0, pending: 0, completed: 0 });
   const limit = 10;
 
   useEffect(() => {
@@ -50,7 +55,10 @@ export default function OthersPage() {
       try {
         const range = selectedTimeline.toLowerCase();
         const skip = (currentPage - 1) * limit;
-        const response = await API.get(`/analytics/others?range=${range}&skip=${skip}&limit=${limit}`);
+        let statusStr = statusFilter.toLowerCase();
+        if (statusStr === 'completed') statusStr = 'sent';
+        const typeStr = typeFilter.toLowerCase();
+        const response = await API.get(`/analytics/others?range=${range}&skip=${skip}&limit=${limit}&status=${statusStr}&type=${typeStr}`);
         let data = response.data.items.map((item: any) => {
           let content = '';
           const typeUpper = item.type ? item.type.toUpperCase() : 'UNKNOWN';
@@ -67,12 +75,15 @@ export default function OthersPage() {
             content: content || 'No specific target',
             status: item.status ? (item.status.toUpperCase() === 'SENT' ? 'COMPLETED' : item.status.toUpperCase()) : 'PENDING',
             message: item.message || '',
-            createdAt: item.created_at || new Date().toISOString()
+            createdAt: item.created_at || item.createdAt || ''
           };
         });
 
         setActions(data);
         setTotalItems(response.data.total);
+        if (response.data.counts) {
+          setCounts(response.data.counts);
+        }
       } catch (error) {
         console.error('Failed to fetch others actions', error);
       } finally {
@@ -80,7 +91,11 @@ export default function OthersPage() {
       }
     };
     fetchActions();
-  }, [selectedTimeline, lastUpdate, currentPage]);
+  }, [selectedTimeline, lastUpdate, currentPage, statusFilter, typeFilter, refreshTrigger]);
+
+  const refreshData = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
 
   const handleComplete = async (id: string) => {
     try {
@@ -91,11 +106,8 @@ export default function OthersPage() {
     }
   };
 
-  const filteredActions = actions.filter(a => {
-    const sMatch = statusFilter === 'ALL' || a.status === statusFilter;
-    const tMatch = typeFilter === 'ALL' || a.type === typeFilter;
-    return sMatch && tMatch;
-  });
+  // Filtering is now handled on the backend
+  const filteredActions = actions;
 
   const getBadgeType = (type: string) => {
     switch (type) {
@@ -125,7 +137,16 @@ export default function OthersPage() {
       </header>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <TimelineFilter />
+        <div className="flex items-center gap-3">
+          <TimelineFilter />
+          <button 
+            onClick={refreshData}
+            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer"
+            title="Refresh Data"
+          >
+            <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
+          </button>
+        </div>
         <div className="flex items-center gap-2 text-[9px] font-bold text-text-muted uppercase tracking-widest bg-white/50 px-3 py-1.5 rounded-lg border border-border shadow-sm">
           <Info className="w-3 h-3" />
           Data Source: Active
@@ -134,21 +155,28 @@ export default function OthersPage() {
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-3 rounded-xl border border-border shadow-sm">
         <div className="flex bg-bg-secondary p-1 rounded-lg border border-border">
-          {['ALL', 'PENDING', 'COMPLETED'].map((f) => (
-            <button
-              key={f}
-              onClick={() => {
-                setStatusFilter(f as any);
-                setCurrentPage(1);
-              }}
-              className={cn(
-                "px-4 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider",
-                statusFilter === f ? "bg-white text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
-              )}
-            >
-              {f}
-            </button>
-          ))}
+          {['ALL', 'PENDING', 'COMPLETED'].map((f) => {
+            const countMap: Record<string, number> = {
+              'ALL': counts.all,
+              'PENDING': counts.pending,
+              'COMPLETED': counts.completed
+            };
+            return (
+              <button
+                key={f}
+                onClick={() => {
+                  setStatusFilter(f as any);
+                  setCurrentPage(1);
+                }}
+                className={cn(
+                  "px-4 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider",
+                  statusFilter === f ? "bg-white text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+                )}
+              >
+                {f} {counts.all > 0 && `(${countMap[f]})`}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto">
@@ -165,6 +193,7 @@ export default function OthersPage() {
             <option value="LINK">Link</option>
             <option value="FORM">Form</option>
             <option value="LINKEDIN">LinkedIn</option>
+            <option value="UNKNOWN">Unknown</option>
           </select>
           <div className="relative flex-1 md:w-56">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
@@ -243,8 +272,14 @@ export default function OthersPage() {
                         )}
                       </td>
                       <td className="px-6 py-4 font-semibold text-xs text-text-muted">
-                        <div>{new Date(action.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
-                        <div className="text-[10px] opacity-60">{new Date(action.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                        {action.createdAt ? (
+                          <>
+                            <div>{new Date(action.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
+                            <div className="text-[10px] opacity-60">{new Date(action.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                          </>
+                        ) : (
+                          <div>-</div>
+                        )}
                       </td>
                     </tr>
                     {expandedId === action.id && (
@@ -272,17 +307,26 @@ export default function OthersPage() {
                                     <label className="block text-xs font-bold text-text-muted uppercase mb-3">Contact / Link</label>
                                     <div className="flex items-center justify-between p-4 bg-bg-secondary rounded-xl border border-border group">
                                       <span className="text-sm font-bold text-text-primary truncate">{action.content}</span>
-                                      <button className="text-text-placeholder hover:text-text-primary transition-all">
-                                        <Copy className="w-4 h-4" />
+                                      <button 
+                                        onClick={() => {
+                                          navigator.clipboard.writeText(action.content);
+                                          setCopiedId(action.id);
+                                          setTimeout(() => setCopiedId(null), 2000);
+                                        }}
+                                        className="text-text-placeholder hover:text-text-primary transition-all active:scale-95"
+                                        title={copiedId === action.id ? "Copied!" : "Copy to clipboard"}
+                                      >
+                                        {copiedId === action.id ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                                       </button>
                                     </div>
                                   </div>
                                   <div className="flex flex-col gap-3">
-                                    {action.type === 'LINK' && (
+                                    {(action.type === 'LINK' || action.type === 'FORM') && (
                                       <a href={action.content} target="_blank" rel="noreferrer" className="btn-primary w-full py-3 flex items-center justify-center gap-3 text-sm">
-                                        Open Link <ExternalLink className="w-4 h-4" />
+                                        Open {action.type === 'FORM' ? 'Form' : 'Link'} <ExternalLink className="w-4 h-4" />
                                       </a>
-                                    ) || action.type === 'PHONE' && (
+                                    )}
+                                    {action.type === 'PHONE' && (
                                       <a href={`tel:${action.content}`} className="btn-primary w-full py-3 flex items-center justify-center gap-3 text-sm">
                                         Dial Number <Phone className="w-4 h-4" />
                                       </a>
@@ -316,33 +360,11 @@ export default function OthersPage() {
         </div>
       </div>
       
-      <div className="flex items-center justify-center gap-1.5 pt-4">
-        <button 
-          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-          disabled={currentPage === 1}
-          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
-        >
-          <ChevronRight className="w-3.5 h-3.5 rotate-180" />
-        </button>
-        <button className="w-8 h-8 rounded-lg bg-primary text-white font-bold text-xs shadow-md shadow-primary/20">
-          {currentPage}
-        </button>
-        {currentPage < Math.ceil(totalItems / limit) && (
-          <button 
-            onClick={() => setCurrentPage(prev => prev + 1)}
-            className="btn-secondary w-8 h-8 p-0 flex items-center justify-center text-xs font-bold"
-          >
-            {currentPage + 1}
-          </button>
-        )}
-        <button 
-          onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(totalItems / limit)))}
-          disabled={currentPage >= Math.ceil(totalItems / limit)}
-          className="btn-secondary w-8 h-8 p-0 flex items-center justify-center disabled:opacity-30"
-        >
-          <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      <Pagination 
+        currentPage={currentPage}
+        totalPages={Math.ceil(totalItems / limit)}
+        onPageChange={setCurrentPage}
+      />
     </div>
   );
 }

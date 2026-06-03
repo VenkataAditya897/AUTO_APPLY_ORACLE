@@ -41,6 +41,7 @@ export default function TelegramPage() {
   const [showAuthWarning, setShowAuthWarning] = useState(false);
   
   const fetchStatus = async () => {
+    setLoading(true);
     try {
       const response = await API.get('/telegram/status');
       setStatus({
@@ -122,9 +123,18 @@ export default function TelegramPage() {
         )}
       </AnimatePresence>
 
-      <header>
-        <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Telegram Job Alerts</h1>
-        <p className="text-xs text-text-muted mt-1 font-medium">Connect your Telegram account to automatically fetch and apply to jobs from your favorite channels.</p>
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Telegram Job Alerts</h1>
+          <p className="text-xs text-text-muted mt-1 font-medium">Connect your Telegram account to automatically fetch and apply to jobs from your favorite channels.</p>
+        </div>
+        <button 
+          onClick={fetchStatus}
+          className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer self-start sm:self-auto"
+          title="Refresh Data"
+        >
+          <RefreshCcw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
+        </button>
       </header>
 
       <div className="grid lg:grid-cols-3 gap-6">

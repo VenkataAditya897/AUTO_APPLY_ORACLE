@@ -6,7 +6,8 @@ const PROFILE = {
   gender: "Male",
   linkedin: "https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a",
   github: "https://github.com/VenkataAditya897",
-  resume_url: "https://drive.google.com/file/d/1onE5vKiQRFBXkZcaa1JvkxfxjeR_LrkO/view?usp=sharing",
+  resume_url: "https://drive.google.com/file/d/1zWe_A_6LVlltKqd-56RAvVknMYIfgDAK/view?usp=sharing",
+  graduation_year: "2025",
   preferences: {
     ctc_lpa: 4,
     expected_lpa: 8,
@@ -22,14 +23,15 @@ const QUICK_COPY = {
   phone: "8978057144",
   email: "venkataaditya897@gmail.com",
   college: "Sreenidhi Institute of Science and Technology",
+  graduation_year: "2025",
 
   job1_name: "Tekisho Infotech Pvt Ltd",
   job1_role: "AI Innovation Associate Intern",
   job1_desc: `Engineered multi-agent AI workflows using LangChain, enabling autonomous task decomposition and parallel agent execution for enterprise use cases. Built and integrated end-to-end AI applications with backend APIs, connecting RAG pipelines and vector database retrieval to production services. Recognised as Best Performer Intern and awarded a cash performance bonus within 2 months of joining out of the full intern cohort. Optimised prompt engineering strategies across multiple LLM models, improving output consistency and reducing iteration cycles significantly.`,
 
   job2_name: "Smart Ecom Tech",
-  job2_role: "Software Developer – AI Intern",
-  job2_desc: `Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, computer vision workflows, and e-commerce content creation reducing manual product-listing effort by ~70%. Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled web scraping, data processing, and Linux production deployments end-to-end. Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency on high-volume image processing tasks. Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, fast learning, and impactful delivery of AI automation solutions.`
+  job2_role: "Software Developer AI Intern",
+  job2_desc: `Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, computer vision workflows, and ecommerce content creation reducing manual product listing effort by 70%. Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled web scraping, data processing, and Linux production deployments end-to-end. Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency on high-volume image processing tasks. Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, fast learning, and impactful delivery of AI automation solutions.`
 };
 
 // 🔥 LOAD FROM STORAGE WHEN POPUP OPENS
@@ -73,23 +75,34 @@ function renderQuickCopy() {
 
   items.forEach(([label, value]) => {
     const row = document.createElement("div");
-    row.style.display = "flex";
-    row.style.justifyContent = "space-between";
-    row.style.alignItems = "center";
-    row.style.marginBottom = "8px";
+    row.className = "copy-item";
+    row.title = "Click to copy";
 
-    const text = document.createElement("span");
-    text.textContent = label;
+    const content = document.createElement("div");
 
-    const btn = document.createElement("button");
-    btn.textContent = "Copy";
+    const title = document.createElement("div");
+    title.className = "copy-label";
+    title.textContent = label;
 
-    btn.onclick = () => {
+    const val = document.createElement("div");
+    val.className = "copy-value";
+    val.textContent = value;
+
+    content.appendChild(title);
+    content.appendChild(val);
+
+    const toast = document.createElement("div");
+    toast.className = "copy-toast";
+    toast.textContent = "Copied!";
+
+    row.onclick = () => {
       navigator.clipboard.writeText(value);
+      row.classList.add("copied");
+      setTimeout(() => row.classList.remove("copied"), 1500);
     };
 
-    row.appendChild(text);
-    row.appendChild(btn);
+    row.appendChild(content);
+    row.appendChild(toast);
     box.appendChild(row);
   });
 }
@@ -104,27 +117,23 @@ function renderGenerated() {
     if (item.value.length < 40) return;
 
     const wrapper = document.createElement("div");
-    wrapper.style.border = "1px solid #ddd";
-    wrapper.style.padding = "8px";
-    wrapper.style.marginBottom = "10px";
+    wrapper.className = "gen-wrapper";
 
     const title = document.createElement("div");
+    title.className = "gen-title";
     title.innerHTML = `<b>${item.field_id}</b>`;
-    title.style.marginBottom = "4px";
 
     const textarea = document.createElement("textarea");
+    textarea.className = "gen-textarea";
     textarea.value = item.value;
-    textarea.style.width = "100%";
-    textarea.style.height = "80px";
 
     const input = document.createElement("input");
+    input.className = "gen-input";
     input.placeholder = "Tell AI what to change...";
-    input.style.width = "100%";
-    input.style.marginTop = "6px";
 
     const btn = document.createElement("button");
+    btn.className = "gen-btn";
     btn.textContent = "Regenerate";
-    btn.style.marginTop = "6px";
 
     btn.onclick = async () => {
       const [tab] = await chrome.tabs.query({
@@ -188,23 +197,34 @@ function renderData(profile) {
 
   entries.forEach(([label, value]) => {
     const row = document.createElement("div");
-    row.style.display = "flex";
-    row.style.justifyContent = "space-between";
-    row.style.gap = "8px";
-    row.style.alignItems = "center";
-    row.style.marginBottom = "8px";
+    row.className = "copy-item";
+    row.title = "Click to copy";
 
-    const text = document.createElement("div");
-    text.style.flex = "1";
-    text.innerHTML = `<b>${label}:</b> ${value}`;
+    const content = document.createElement("div");
 
-    const btn = document.createElement("button");
-    btn.textContent = "Copy";
-    btn.style.padding = "4px 8px";
-    btn.onclick = () => navigator.clipboard.writeText(String(value));
+    const title = document.createElement("div");
+    title.className = "copy-label";
+    title.textContent = label;
 
-    row.appendChild(text);
-    row.appendChild(btn);
+    const val = document.createElement("div");
+    val.className = "copy-value";
+    val.textContent = value;
+
+    content.appendChild(title);
+    content.appendChild(val);
+
+    const toast = document.createElement("div");
+    toast.className = "copy-toast";
+    toast.textContent = "Copied!";
+
+    row.onclick = () => {
+      navigator.clipboard.writeText(String(value));
+      row.classList.add("copied");
+      setTimeout(() => row.classList.remove("copied"), 1500);
+    };
+
+    row.appendChild(content);
+    row.appendChild(toast);
     box.appendChild(row);
   });
 }

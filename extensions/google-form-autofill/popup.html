@@ -1,10 +1,139 @@
 <!DOCTYPE html>
 <html>
-  <body>
-    <button id="fillBtn">Autofill Form</button>
 
-    <h3>📋 Quick Copy</h3>
+<head>
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --primary-hover: #7C3AED;
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --accent: #10B981;
+    }
 
-    <script src="popup.js"></script>
-  </body>
+    body {
+      min-width: 350px;
+      margin: 0;
+      padding: 16px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button#fillBtn {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--primary), #A78BFA);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.4);
+    }
+
+    button#fillBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 8px -1px rgba(139, 92, 246, 0.5);
+    }
+
+    button#fillBtn:active {
+      transform: translateY(1px);
+    }
+
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .copy-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .copy-item:hover {
+      border-color: var(--primary);
+      background: #273447;
+    }
+
+    .copy-item.copied {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .copy-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+
+    .copy-value {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 250px;
+    }
+
+    .copy-toast {
+      position: absolute;
+      right: 12px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copied .copy-toast {
+      opacity: 1;
+    }
+
+    #dataBox {
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    #dataBox::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #dataBox::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <button id="fillBtn">Autofill Form</button>
+
+  <h3>Quick Copy</h3>
+  <div id="dataBox"></div>
+
+  <script src="popup.js"></script>
+</body>
+
 </html>
