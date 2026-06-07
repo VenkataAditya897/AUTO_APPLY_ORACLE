@@ -33,7 +33,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
   const visiblePages = getVisiblePages();
 
   return (
-    <div className="flex items-center justify-center gap-1.5 pt-4">
+    <div className="flex flex-wrap items-center justify-center gap-1.5 pt-4">
       <button 
         onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
         disabled={currentPage === 1}

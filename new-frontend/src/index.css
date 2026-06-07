@@ -108,6 +108,14 @@
     @apply bg-danger-light text-danger border-danger-border;
   }
 
+  .badge-gray {
+    @apply bg-gray-100 text-gray-600 border-gray-200;
+  }
+
+  .badge-purple {
+    @apply bg-violet-50 text-violet-600 border-violet-200;
+  }
+
   .gradient-text {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-600;
   }
@@ -131,6 +139,10 @@
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 0.4s ease-out forwards;
 }
 
 .animate-fade-in-up {

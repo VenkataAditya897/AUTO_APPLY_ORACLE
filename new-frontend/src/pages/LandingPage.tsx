@@ -1,16 +1,18 @@
 import { useNavigate } from 'react-router-dom';
-import { 
-  Send, 
-  CheckCircle2, 
-  Zap, 
-  MessageSquare, 
-  Users, 
-  ShieldCheck, 
+import {
+  Send,
+  CheckCircle2,
+  Zap,
+  MessageSquare,
+  ShieldCheck,
   ArrowRight,
   Menu,
   X,
-  PlayCircle,
-  LayoutGrid
+  Key,
+  Mail,
+  Linkedin,
+  UserCircle,
+  Bot,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
@@ -29,37 +31,78 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const steps = [
+    {
+      step: "1",
+      icon: Send,
+      title: "Connect Telegram",
+      description: "Link your Telegram account and add the job channels you want to monitor. AutoApply watches them 24/7 so you don't have to.",
+      color: "from-blue-500 to-indigo-600",
+      bg: "bg-blue-50 text-blue-600"
+    },
+    {
+      step: "2",
+      icon: UserCircle,
+      title: "Add your profile & resume",
+      description: "Fill in your skills, work experience, and upload your resume once. AutoApply uses this to personalize every application it sends.",
+      color: "from-violet-500 to-purple-600",
+      bg: "bg-violet-50 text-violet-600"
+    },
+    {
+      step: "3",
+      icon: Key,
+      title: "Add your free GROQ API key",
+      description: "Get a free AI key from GROQ (takes 60 seconds). This powers the email and message generation — no monthly subscription from us.",
+      color: "from-amber-500 to-orange-500",
+      bg: "bg-amber-50 text-amber-600"
+    },
+    {
+      step: "4",
+      icon: Bot,
+      title: "AutoApply does the rest",
+      description: "Every time a job is posted, AutoApply reads it, generates a tailored application email using your profile, and sends it from your Gmail — automatically.",
+      color: "from-emerald-500 to-teal-600",
+      bg: "bg-emerald-50 text-emerald-600"
+    },
+  ];
+
   const features = [
     {
-      title: "Daily Job Delivery",
-      description: "Get new job opportunities delivered directly to your personal feed every single day.",
+      title: "Monitors Job Channels",
+      description: "Watches multiple Telegram job groups around the clock and extracts every relevant opportunity.",
       icon: Zap,
-      color: "bg-primary-light text-primary"
+      color: "bg-primary/10 text-primary"
     },
     {
-      title: "Auto-Generated Application Emails",
-      description: "We write professional application emails tailored to the job and your resume.",
+      title: "Writes Your Emails",
+      description: "Uses AI to write a professional application email for each job, tailored to your resume and experience.",
       icon: MessageSquare,
-      color: "bg-success-light text-success"
+      color: "bg-success/10 text-success"
     },
     {
-      title: "Telegram Job Monitoring",
-      description: "We monitor multiple Telegram job channels so you never miss an opportunity.",
-      icon: Send,
-      color: "bg-primary-light text-primary"
+      title: "Sends From Your Gmail",
+      description: "Sends applications directly from your own Gmail account so replies come straight to your inbox.",
+      icon: Mail,
+      color: "bg-indigo-100 text-indigo-600"
     },
     {
-      title: "Chrome Autofill Extension",
-      description: "Use our Chrome extension to instantly fill out repetitive forms anywhere on the web.",
-      icon: LayoutGrid,
-      color: "bg-warning-light text-warning"
+      title: "LinkedIn Outreach",
+      description: "Generates personalized LinkedIn messages for job contacts so you can reach out in one click.",
+      icon: Linkedin,
+      color: "bg-blue-100 text-blue-600"
     },
     {
-      title: "Application Tracking",
-      description: "Track all sent applications and pending items in one organized dashboard.",
-      icon: CheckCircle2,
-      color: "bg-success-light text-success"
-    }
+      title: "Your Key, Your AI",
+      description: "Uses your own free GROQ API key for AI — no subscription fees from us, ever.",
+      icon: Key,
+      color: "bg-amber-100 text-amber-600"
+    },
+    {
+      title: "Secure by Design",
+      description: "Your API key is encrypted before storage. We never expose keys in logs, APIs, or admin panels.",
+      icon: ShieldCheck,
+      color: "bg-emerald-100 text-emerald-600"
+    },
   ];
 
   return (
@@ -69,7 +112,7 @@ export default function LandingPage() {
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         isScrolled ? "bg-white/95 backdrop-blur-md border-b border-border py-4 shadow-sm" : "bg-transparent py-6"
       )}>
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4 text-white" />
@@ -78,76 +121,101 @@ export default function LandingPage() {
           </div>
 
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Features</a>
             <a href="#how-it-works" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">How it works</a>
-            <a href="#pricing" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Pricing</a>
-            <button onClick={() => navigate('/coming-soon')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Coming Soon</button>
+            <a href="#features" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Features</a>
+            <button onClick={() => navigate('/about')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">About</button>
             <div className="w-px h-4 bg-border mx-2" />
             <button onClick={() => navigate('/login')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Login</button>
-            <button onClick={() => navigate('/register')} className="btn-primary">Get Started</button>
+            <button onClick={() => navigate('/register')} className="btn-primary">Get Started Free</button>
           </div>
 
           <button className="md:hidden text-text-primary" onClick={() => setIsMenuOpen(!isMenuOpen)}>
             {isMenuOpen ? <X /> : <Menu />}
           </button>
         </div>
+
+        {/* Mobile menu */}
+        {isMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 right-0 bg-white border-b border-border shadow-lg py-4 px-6 space-y-4">
+            <a href="#how-it-works" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>How it works</a>
+            <a href="#features" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>Features</a>
+            <button onClick={() => { navigate('/about'); setIsMenuOpen(false); }} className="block text-sm font-medium text-text-secondary">About</button>
+            <div className="flex gap-3 pt-2">
+              <button onClick={() => navigate('/login')} className="btn-secondary flex-1 h-10 text-sm">Login</button>
+              <button onClick={() => navigate('/register')} className="btn-primary flex-1 h-10 text-sm">Get Started</button>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden bg-gradient-to-b from-blue-50/50 via-white to-indigo-50/30">
         <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:24px_24px] opacity-60" />
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/10 blur-[100px] rounded-full pointer-events-none" />
-        
-        <div className="max-w-5xl mx-auto px-6 flex flex-col items-center relative z-10 w-full">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-full max-w-[800px] h-[400px] bg-primary/10 blur-[100px] rounded-full pointer-events-none" />
+
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center relative z-10 w-full">
           <div className="text-center flex flex-col items-center w-full">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold mb-8 uppercase tracking-wider"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-success/20 bg-success/5 text-success text-xs font-bold mb-8 uppercase tracking-wider"
             >
-              <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span>Job Application Automation</span>
+              <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+              <span>Free for everyone — no subscription</span>
             </motion.div>
-            
-            <motion.h1 
+
+            <motion.h1
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-text-primary tracking-tight leading-[1.1] mb-6 max-w-4xl"
+              className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold text-text-primary tracking-tight leading-[1.1] mb-6 max-w-4xl px-2 sm:px-0"
             >
-              Apply to Jobs <br className="hidden sm:block" />
+              Apply to Jobs<br />
               <span className="gradient-text">Automatically</span> with AI
             </motion.h1>
-            
-            <motion.p 
+
+            <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-base sm:text-lg md:text-xl text-text-muted mb-10 max-w-2xl leading-relaxed"
+              className="text-base sm:text-lg md:text-xl text-text-muted mb-4 max-w-2xl leading-relaxed"
             >
-              AutoApply monitors Telegram job channels, reads job posts, and sends personalized email applications on your behalf.
+              AutoApply AI watches Telegram job channels, reads job posts, and sends personalized application emails from your Gmail — all automatically, while you sleep.
             </motion.p>
-            
-            <motion.div 
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="text-sm text-text-muted font-medium mb-10"
+            >
+              100% free platform · Uses your own free GROQ AI key · No credit card needed
+            </motion.p>
+
+            <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 w-full sm:w-auto"
             >
-              <button 
+              <button
                 onClick={() => navigate('/register')}
-                className="w-full sm:w-auto btn-primary px-8 h-12 md:h-14 md:text-lg shadow-lg shadow-primary/25"
+                className="w-full sm:w-auto btn-primary px-8 h-14 md:text-lg shadow-lg shadow-primary/25 flex items-center gap-2"
               >
-                Get Started Free
+                Get Started Free <ArrowRight className="w-4 h-4" />
               </button>
-              <button className="w-full sm:w-auto btn-secondary px-8 h-12 md:h-14 md:text-lg bg-white border-gray-200">
-                See How It Works
-              </button>
+              <a
+                href="#how-it-works"
+                className="w-full sm:w-auto btn-secondary px-8 h-14 md:text-lg bg-white border-gray-200 text-center flex items-center justify-center"
+              >
+                See how it works
+              </a>
             </motion.div>
           </div>
 
-          <motion.div 
+          {/* Demo card */}
+          <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.4 }}
@@ -162,46 +230,42 @@ export default function LandingPage() {
                     <div className="w-3 h-3 rounded-full bg-amber-400" />
                     <div className="w-3 h-3 rounded-full bg-green-400" />
                   </div>
-                  <div className="text-[0.65rem] font-bold uppercase tracking-wider text-text-muted pr-2">Preview Terminal</div>
+                  <div className="text-[0.65rem] font-bold uppercase tracking-wider text-text-muted pr-2">AutoApply Dashboard</div>
                 </div>
-                <div className="p-6 md:p-8 space-y-6">
-                  <div className="flex gap-4 items-start">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center p-3 shadow-lg shrink-0">
-                      <Send className="text-white w-full h-full" />
+                <div className="p-5 sm:p-6 md:p-8 space-y-5">
+                  {/* Telegram job detected */}
+                  <div className="flex gap-3 sm:gap-4 items-start">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0">
+                      <Send className="text-white w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </div>
-                    <div className="flex-1 bg-white p-5 rounded-2xl rounded-tl-none border border-gray-100 shadow-sm">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-bold text-primary uppercase tracking-wider">New Message Detected</span>
-                        <span className="text-[0.65rem] font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded-full">Just now</span>
+                    <div className="flex-1 bg-blue-50 p-3 sm:p-4 rounded-xl rounded-tl-none border border-blue-100 overflow-hidden">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
+                        <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">New job detected</span>
+                        <span className="text-[0.65rem] font-bold text-gray-400 bg-white px-2 py-0.5 rounded-full">Just now</span>
                       </div>
-                      <p className="text-base font-bold text-text-primary">React Developer Needed (Remote)</p>
-                      <p className="text-sm text-text-muted mt-1">Found in @global_tech_jobs</p>
+                      <p className="text-sm font-bold text-text-primary">Backend Developer (Python) — Remote</p>
+                      <p className="text-xs text-text-muted mt-0.5">Found in @python_jobs_india</p>
                     </div>
-                  </div>
-                  
-                  <div className="flex justify-center py-2 relative">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-px h-full bg-gradient-to-b from-gray-200 to-transparent" />
-                    </div>
-                    <ArrowRight className="w-5 h-5 text-gray-400 rotate-90 relative z-10 bg-white/80 rounded-full" />
                   </div>
 
-                  <div className="card p-5 border-gray-100 bg-white shadow-md relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-1 h-full bg-success" />
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-5 h-5 text-success" />
-                        <span className="text-sm font-bold text-text-primary">Application Sent Successfully</span>
-                      </div>
-                      <PlayCircle className="w-5 h-5 text-primary opacity-50" />
+                  <div className="flex justify-center py-1">
+                    <ArrowRight className="w-5 h-5 text-gray-300 rotate-90" />
+                  </div>
+
+                  {/* Email generated and sent */}
+                  <div className="bg-white border border-emerald-200 rounded-xl p-3 sm:p-4 relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500" />
+                    <div className="flex items-center gap-2 mb-3 flex-wrap sm:flex-nowrap">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span className="text-sm font-bold text-text-primary truncate">Application email sent</span>
+                      <span className="sm:ml-auto text-[0.65rem] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full shrink-0 mt-1 sm:mt-0">Automated</span>
                     </div>
-                    <div className="space-y-3">
-                      <div className="w-full h-2.5 bg-gray-50 rounded-full overflow-hidden">
-                         <div className="w-full h-full bg-success/20 rounded-full" />
-                      </div>
-                      <div className="w-[85%] h-2.5 bg-gray-50 rounded-full overflow-hidden">
-                         <div className="w-full h-full bg-success/20 rounded-full" />
-                      </div>
+                    <p className="text-[11px] sm:text-xs text-text-muted font-medium truncate">To: hiring@techcompany.com</p>
+                    <p className="text-[11px] sm:text-xs font-semibold text-text-primary mt-1 line-clamp-1">Subject: Application for Backend Developer (Python)</p>
+                    <div className="mt-3 space-y-1.5">
+                      <div className="h-2 bg-gray-100 rounded-full w-full" />
+                      <div className="h-2 bg-gray-100 rounded-full w-5/6" />
+                      <div className="h-2 bg-gray-100 rounded-full w-4/5" />
                     </div>
                   </div>
                 </div>
@@ -211,239 +275,209 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-20 md:py-32 bg-bg-secondary relative">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-16 md:mb-24">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 uppercase">Complete Job Automation</h2>
-            <p className="text-text-muted text-base md:text-lg font-medium">Our AI handles the entire process from discovery to delivery.</p>
+      {/* How It Works */}
+      <section id="how-it-works" className="py-20 md:py-32 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-4">How it works</h2>
+            <p className="text-text-muted text-base md:text-lg font-medium">Four simple steps to get started. You're up and running in under 10 minutes.</p>
           </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {steps.map((step, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                className="relative"
+              >
+                {/* Connector */}
+                {idx < steps.length - 1 && (
+                  <div className="hidden lg:block absolute top-8 left-full w-full h-px bg-gradient-to-r from-border to-transparent z-0 -translate-y-1/2" />
+                )}
+                <div className="card p-6 bg-white border border-border shadow-sm hover:shadow-md transition-all hover:-translate-y-1 relative z-10">
+                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center mb-4 shadow-md`}>
+                    <step.icon className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-xs font-bold text-text-placeholder uppercase tracking-widest mb-2">Step {step.step}</div>
+                  <h3 className="text-base font-bold text-text-primary mb-2 leading-snug">{step.title}</h3>
+                  <p className="text-sm text-text-muted leading-relaxed font-medium">{step.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="text-center mt-12">
+            <button
+              onClick={() => navigate('/register')}
+              className="btn-primary px-10 h-14 text-base shadow-lg shadow-primary/20 inline-flex items-center gap-2"
+            >
+              Start now — it's free <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="py-20 md:py-32 bg-bg-secondary relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-4 px-2">Everything you need to apply faster</h2>
+            <p className="text-text-muted text-base md:text-lg font-medium">
+              AutoApply handles the repetitive parts so you can focus on preparing for interviews.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {features.map((feature, idx) => (
-              <motion.div 
+              <motion.div
                 key={idx}
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="card p-6 border-border shadow-sm hover:translate-y-[-4px] transition-all bg-white"
+                transition={{ duration: 0.5, delay: idx * 0.07 }}
+                className="card p-6 border-border shadow-sm hover:shadow-md hover:-translate-y-1 transition-all bg-white"
               >
                 <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-4 shadow-sm", feature.color)}>
                   <feature.icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold mb-2 tracking-tight uppercase">{feature.title}</h3>
-                <p className="text-text-muted leading-relaxed text-[11px] font-medium">{feature.description}</p>
+                <h3 className="text-base font-bold mb-2 tracking-tight">{feature.title}</h3>
+                <p className="text-text-muted leading-relaxed text-sm font-medium">{feature.description}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works Section */}
-      <section id="how-it-works" className="py-24 md:py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-20">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight uppercase">Simple Setup</h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-12 md:gap-16 relative">
-            {[
-              {
-                step: "1",
-                title: "Connect",
-                description: "Link your Telegram and add job channels to monitor."
-              },
-              {
-                step: "2",
-                title: "Profile",
-                description: "Fill in skills, experience, and upload your resume."
-              },
-              {
-                step: "3",
-                title: "Automate",
-                description: "AutoApply monitors, generates, and sends applications."
-              }
-            ].map((step, idx) => (
-              <div key={idx} className="flex flex-col items-center text-center">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white text-base font-bold mb-4 shadow-lg">
-                  {step.step}
-                </div>
-                <h3 className="text-base font-bold mb-2 tracking-tight uppercase">{step.title}</h3>
-                <div className="card p-4 bg-bg-secondary w-full border border-border">
-                  <p className="text-text-muted text-[11px] font-medium leading-relaxed">{step.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section id="pricing" className="py-24 md:py-32 bg-bg-secondary border-t border-border">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-20">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight uppercase">Transparent Pricing</h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {/* Free */}
-            <div className="card p-6 flex flex-col bg-white hover:shadow-lg transition-all duration-300">
-              <div className="mb-4">
-                <h3 className="text-base font-bold text-text-primary">7-Day Free Trial</h3>
-                <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-extrabold text-text-primary">₹0</span>
-                  <span className="text-text-muted text-xs font-medium">/ 7 days</span>
-                </div>
-              </div>
-              <ul className="space-y-3 mb-6 flex-1">
-                {[
-                  "Jobs sent directly to your account",
-                  "5 job applications limit",
-                  "1 Telegram channel monitored", 
-                  "Auto-generated emails"
-                ].map(item => (
-                  <li key={item} className="flex items-center gap-2 text-text-secondary text-[11px] font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <button 
-                onClick={() => navigate('/register')}
-                className="btn-secondary w-full h-10 text-[10px] font-bold uppercase tracking-wider"
-              >
-                Get Started
-              </button>
+      {/* Free Forever CTA */}
+      <section className="py-20 md:py-32 bg-white border-t border-border">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-6"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-success/20 bg-success/5 text-success text-xs font-bold uppercase tracking-wider">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Free forever</span>
             </div>
-
-            {/* Pro */}
-            <div className="card p-6 border-2 border-primary relative flex flex-col shadow-xl bg-white transform md:-translate-y-4 hover:-translate-y-6 transition-transform duration-300">
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] font-bold px-3 py-0.5 rounded-full uppercase tracking-widest">
-                Popular
-              </div>
-              <div className="mb-4">
-                <h3 className="text-base font-bold text-text-primary">Pro</h3>
-                <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-extrabold text-text-primary">₹299</span>
-                  <span className="text-text-muted text-xs font-medium">/month</span>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight px-2">
+              Zero subscriptions.<br className="hidden sm:block" />
+              <span className="gradient-text">Unlimited applications.</span>
+            </h2>
+            <p className="text-text-muted text-base md:text-lg font-medium max-w-2xl mx-auto leading-relaxed">
+              AutoApply AI is completely free. You only need a free GROQ API key (get one in 60 seconds at <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline underline-offset-2">console.groq.com</a>) to unlock all AI-powered features.
+            </p>
+            <div className="grid sm:grid-cols-3 gap-4 mt-8 text-left max-w-2xl mx-auto">
+              {[
+                { label: "Platform cost", value: "₹0 forever", emoji: "🎉" },
+                { label: "GROQ API key", value: "Free — no card", emoji: "🔑" },
+                { label: "Applications", value: "Unlimited", emoji: "🚀" },
+              ].map((item) => (
+                <div key={item.label} className="card p-5 bg-bg-secondary border border-border text-center">
+                  <div className="text-2xl mb-2">{item.emoji}</div>
+                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">{item.label}</p>
+                  <p className="text-sm font-bold text-text-primary">{item.value}</p>
                 </div>
-              </div>
-              <ul className="space-y-3 mb-6 flex-1">
-                {[
-                  "Jobs sent directly to your account",
-                  "150 job applications / month", 
-                  "5 Telegram channels monitored", 
-                  "Auto-generated emails",
-                  "Chrome autofill extension"
-                ].map(item => (
-                  <li key={item} className="flex items-center gap-2 text-text-secondary text-[11px] font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <button 
-                onClick={() => navigate('/register')}
-                className="btn-primary w-full h-10 text-[10px] font-bold uppercase tracking-wider shadow-md shadow-primary/20"
-              >
-                Get Started
-              </button>
+              ))}
             </div>
-
-            {/* Power */}
-            <div className="card p-6 flex flex-col bg-white hover:shadow-lg transition-all duration-300">
-              <div className="mb-4">
-                <h3 className="text-base font-bold text-text-primary">Power</h3>
-                <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-3xl font-extrabold text-text-primary">₹999</span>
-                  <span className="text-text-muted text-xs font-medium">/month</span>
-                </div>
-              </div>
-              <ul className="space-y-3 mb-6 flex-1">
-                {[
-                  "Jobs sent directly to your account",
-                  "Unlimited job applications", 
-                  "Unlimited Telegram channels",
-                  "Auto-generated emails",
-                  "Chrome autofill extension",
-                  "Priority processing"
-                ].map(item => (
-                  <li key={item} className="flex items-center gap-2 text-text-secondary text-[11px] font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <button 
-                onClick={() => navigate('/register')}
-                className="btn-secondary w-full h-10 text-[10px] font-bold uppercase tracking-wider"
-              >
-                Get Started
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-16 text-center">
-            <button 
-              onClick={() => navigate('/pricing')}
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold bg-white border border-border shadow-sm hover:shadow-md hover:bg-gray-50 transition-all text-sm text-text-primary group"
+            <button
+              onClick={() => navigate('/register')}
+              className="btn-primary px-10 h-14 text-base shadow-lg shadow-primary/25 mt-4 inline-flex items-center gap-2"
             >
-              See detailed view <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              Get started — no credit card needed <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-border pt-20 pb-12">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col lg:flex-row justify-between gap-12 mb-16">
+      <footer className="bg-gray-950 text-white pt-16 pb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col lg:flex-row justify-between gap-12 mb-12">
+            {/* Brand */}
             <div className="max-w-sm">
-              <div className="flex items-center gap-2 mb-6">
-                <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center">
-                  <Send className="w-3 h-3 text-white" />
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-indigo-500 flex items-center justify-center">
+                  <Send className="w-3.5 h-3.5 text-white" />
                 </div>
-                <span className="font-bold text-lg text-text-primary tracking-tight">AutoApply.ai</span>
+                <span className="font-bold text-lg text-white tracking-tight">AutoApply.ai</span>
               </div>
-              <p className="text-text-muted text-sm leading-relaxed font-medium">
-                Automate your job search with the world's most powerful AI-driven application platform.
+              <p className="text-gray-400 text-sm leading-relaxed font-medium">
+                Automated job applications powered by AI. Connect your Telegram, add your profile, and let AutoApply do the rest.
               </p>
+              <div className="flex items-center gap-4 mt-6">
+                <a
+                  href="https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#0A66C2] flex items-center justify-center transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-4 h-4 text-white" />
+                </a>
+                <a
+                  href="mailto:venkataaditya897@gmail.com"
+                  className="w-9 h-9 rounded-lg bg-white/10 hover:bg-primary flex items-center justify-center transition-colors"
+                  aria-label="Email"
+                >
+                  <Mail className="w-4 h-4 text-white" />
+                </a>
+              </div>
             </div>
-            
+
+            {/* Links */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-x-12 gap-y-10">
-              {[
-                { title: "Product", links: [{ name: "Features", path: "#features" }, { name: "Pricing", path: "#pricing" }, { name: "Coming Soon", path: "/coming-soon" }] },
-                { title: "Company", links: [{ name: "About", path: "#" }, { name: "Terms", path: "#" }, { name: "Privacy", path: "#" }] },
-                { title: "Connect", links: [{ name: "Twitter", path: "#" }, { name: "LinkedIn", path: "#" }, { name: "GitHub", path: "#" }] }
-              ].map(group => (
-                <div key={group.title}>
-                  <h4 className="text-xs font-bold text-text-primary uppercase tracking-widest mb-4">{group.title}</h4>
-                  <ul className="space-y-3">
-                    {group.links.map(link => (
-                      <li key={link.name}>
-                        <a 
-                          href={link.path.startsWith('#') ? link.path : undefined} 
-                          onClick={link.path.startsWith('/') ? (e) => { e.preventDefault(); navigate(link.path); } : undefined}
-                          className="text-text-muted text-sm hover:text-primary transition-colors cursor-pointer"
-                        >
-                          {link.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <div>
+                <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Product</h4>
+                <ul className="space-y-3">
+                  <li><a href="#how-it-works" className="text-gray-400 text-sm hover:text-white transition-colors font-medium">How it works</a></li>
+                  <li><a href="#features" className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Features</a></li>
+                  <li><button onClick={() => navigate('/register')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Sign up free</button></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Company</h4>
+                <ul className="space-y-3">
+                  <li><button onClick={() => navigate('/about')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">About</button></li>
+                  <li>
+                    <a
+                      href="mailto:venkataaditya897@gmail.com"
+                      className="text-gray-400 text-sm hover:text-white transition-colors font-medium"
+                    >
+                      Contact
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Legal</h4>
+                <ul className="space-y-3">
+                  <li><button onClick={() => navigate('/privacy')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Privacy Policy</button></li>
+                  <li><button onClick={() => navigate('/terms')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Terms & Conditions</button></li>
+                </ul>
+              </div>
             </div>
           </div>
-          
-          <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-text-muted text-xs">
+
+          <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-gray-500 text-xs">
               © 2026 AutoApply.ai · All rights reserved.
             </p>
-            <div className="flex items-center gap-6">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-text-placeholder italic">Professional Edition</span>
-            </div>
+            <p className="text-gray-600 text-xs">
+              Built with ❤️ by{' '}
+              <a
+                href="https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                Venkata Aditya
+              </a>
+            </p>
           </div>
         </div>
       </footer>

@@ -22,14 +22,19 @@ def google_login(user_id: int = Depends(get_current_user)):
     url = f"https://accounts.google.com/o/oauth2/v2/auth?client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}&response_type=code&scope=https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email&access_type=offline&prompt=consent&state={user_id}"
     
     return {"url": url}
+# ---------------- SSO LOGIN ----------------
+@router.get("/google/sso-login")
+def google_sso_login():
+    url = f"https://accounts.google.com/o/oauth2/v2/auth?client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}&response_type=code&scope=openid email profile&access_type=online&prompt=consent&state=sso"
+    return {"url": url}
+
 # ---------------- CALLBACK ----------------
 @router.get("/google/callback")
 def google_callback(
     code: str,
-    state: str,   # 👈 THIS
+    state: str,
     db: Session = Depends(get_db)
 ):
-    user_id = int(state) 
     # exchange code
     token_url = "https://oauth2.googleapis.com/token"
 
@@ -45,6 +50,9 @@ def google_callback(
 
     access_token = token_res.get("access_token")
     refresh_token = token_res.get("refresh_token")
+    
+    if not access_token:
+        return RedirectResponse(f"{FRONTEND_URL}/auth?error=google_failed")
 
     # get user email
     user_info = requests.get(
@@ -53,27 +61,64 @@ def google_callback(
     ).json()
 
     email = user_info.get("email")
+    if not email:
+        return RedirectResponse(f"{FRONTEND_URL}/auth?error=no_email")
 
-    acc = db.query(GoogleAccount).filter_by(user_id=user_id).first()
+    if state == "sso":
+        from app.models.user import User
+        from app.core.security import create_access_token, hash_password
+        import random, string
+        
+        user = db.query(User).filter_by(email=email).first()
+        if not user:
+            # Create new user
+            random_pwd = ''.join(random.choices(string.ascii_letters + string.digits, k=16))
+            user = User(
+                email=email,
+                password=hash_password(random_pwd),
+                is_active=True,
+                is_verified=True,
+                plan="FREE"
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        else:
+            if not user.is_verified:
+                user.is_verified = True
+                db.commit()
 
-    if acc:
-        acc.access_token = access_token
-        if refresh_token:
-            acc.refresh_token = refresh_token
-        acc.email = email
+        if not user.is_active:
+            return RedirectResponse(f"{FRONTEND_URL}/auth?error=suspended")
+
+        # Generate JWT
+        token = create_access_token({"user_id": user.id})
+        return RedirectResponse(f"{FRONTEND_URL}/auth?token={token}")
     else:
-        acc = GoogleAccount(
-            user_id=user_id,
-            email=email,
-            access_token=access_token,
-            refresh_token=refresh_token
-        )
-        db.add(acc)
+        # Standard Gmail connection for existing user
+        try:
+            user_id = int(state)
+        except ValueError:
+            return RedirectResponse(f"{FRONTEND_URL}/dashboard?error=invalid_state")
+            
+        acc = db.query(GoogleAccount).filter_by(user_id=user_id).first()
 
-    db.commit()
-    
+        if acc:
+            acc.access_token = access_token
+            if refresh_token:
+                acc.refresh_token = refresh_token
+            acc.email = email
+        else:
+            acc = GoogleAccount(
+                user_id=user_id,
+                email=email,
+                access_token=access_token,
+                refresh_token=refresh_token
+            )
+            db.add(acc)
 
-    return RedirectResponse(f"{FRONTEND_URL}/dashboard")
+        db.commit()
+        return RedirectResponse(f"{FRONTEND_URL}/dashboard")
 
 @router.get("/google/status")
 def gmail_status(

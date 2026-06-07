@@ -27,5 +27,6 @@ class Job(Base):
     linkedin_message = Column(Text, nullable=True)
 
     status = Column(String, default="pending")
+    error_message = Column(Text, nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow)

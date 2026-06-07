@@ -1,18 +1,13 @@
 from groq import Groq
-import os
-from dotenv import load_dotenv
 from app.services.context_builder import build_context
 
-load_dotenv()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+def generate_linkedin_message(context, job_text, groq_api_key: str, name=None):
+    """
+    Generate a LinkedIn outreach message using the user's own GROQ API key.
+    """
+    client = Groq(api_key=groq_api_key)
 
-if not GROQ_API_KEY:
-    raise ValueError("GROQ_API_KEY not found in environment")
-
-client = Groq(api_key=GROQ_API_KEY)
-
-def generate_linkedin_message(context, job_text, name=None):
     prompt = f"""
 Write a concise LinkedIn outreach message for a job opportunity.
 
@@ -61,7 +56,7 @@ Only the final message text. No explanation.
 """
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
+        model="llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": "You write structured LinkedIn outreach messages."},
             {"role": "user", "content": prompt}

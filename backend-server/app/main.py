@@ -23,10 +23,10 @@ from app.routes import process
 from app.routes import autofill
 from app.routes import google_form_autofill
 from app.routes import ws
-from app.routes import admin
+from app.routes import admin, admin_logs, admin_broadcast
 from app.models import feedback as feedback_model
 from app.routes import feedback
-from app.routes import payments
+from app.routes import settings
 
 app = FastAPI()
 app.add_middleware(
@@ -38,6 +38,8 @@ app.add_middleware(
 )
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 # 👇 CREATE ALL TABLES HERE
+
+from app.routes import webhooks
 
 app.include_router(auth.router, prefix="/auth")
 app.include_router(profile.router, prefix="/profile")
@@ -55,8 +57,11 @@ app.include_router(
 )
 app.include_router(ws.router, prefix="/ws")
 app.include_router(admin.router, prefix="/admin")
+app.include_router(admin_logs.router, prefix="/admin/logs")
+app.include_router(admin_broadcast.router, prefix="/admin/broadcast")
 app.include_router(feedback.router, prefix="/feedback")
-app.include_router(payments.router, prefix="/payments")
+app.include_router(settings.router, prefix="/settings")
+app.include_router(webhooks.router, prefix="/webhooks")
 
 @app.get("/health")
 def health_check():

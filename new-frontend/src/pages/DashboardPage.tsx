@@ -10,6 +10,8 @@ import {
   BarChart3,
   ArrowUpRight,
   RefreshCw,
+  Key,
+  AlertTriangle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTimeline } from "@/context/TimelineContext";
@@ -19,11 +21,13 @@ import { motion } from "motion/react";
 import ManualInput from "@/components/ManualInput";
 import TimelineFilter from "@/components/TimelineFilter";
 import { useWebSocket } from "@/context/WebSocketContext";
+import { useNavigate } from "react-router-dom";
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { selectedTimeline } = useTimeline();
   const { lastUpdate } = useWebSocket();
+  const navigate = useNavigate();
   const [error, setError] = useState("");
   const [stats, setStats] = useState({
     totalJobs: 0,
@@ -211,6 +215,34 @@ export default function DashboardPage() {
           </button>
         </div>
       </header>
+
+      {/* GROQ API Key Banner — shows if user hasn't configured their key */}
+      {user && !user.hasGroqKey && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 shadow-sm"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-amber-900">GROQ API Key Required</p>
+              <p className="text-xs text-amber-700 mt-0.5 font-medium">
+                AI email and LinkedIn generation is disabled. Add your free GROQ API key in Settings to activate all features.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => navigate('/settings#groq')}
+            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition-colors flex-shrink-0"
+          >
+            <Key className="w-3.5 h-3.5" />
+            Add GROQ Key
+          </button>
+        </motion.div>
+      )}
 
       {/* Main Stats Overview - Premium Glassmorphic Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

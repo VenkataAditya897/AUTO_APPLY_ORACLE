@@ -49,7 +49,17 @@ def add_manual_message(
     db.commit()
 
     # ---------- ROUTE ----------
-    job = route_message(db, classified, db_msg)
+    from app.models.user import User
+    user = db.get(User, user_id)
+    if not user:
+        return {"error": "User not found"}
+
+    jobs = route_message(db, classified, db_msg, [user])
+    
+    if not jobs:
+        return {"error": "Failed to create job"}
+        
+    job = jobs[0]
 
     # ---------- QUEUE ----------
     push_job({

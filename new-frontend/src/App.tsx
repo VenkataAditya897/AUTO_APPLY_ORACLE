@@ -16,7 +16,7 @@ import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import OnboardingPage from '@/pages/OnboardingPage';
-import ComingSoonPage from '@/pages/ComingSoonPage';
+import SSOCallbackPage from '@/pages/SSOCallbackPage';
 import DashboardPage from '@/pages/DashboardPage';
 import EmailsPage from '@/pages/EmailsPage';
 import OthersPage from '@/pages/OthersPage';
@@ -24,7 +24,9 @@ import TelegramPage from '@/pages/TelegramPage';
 import ProfilePage from '@/pages/ProfilePage';
 import AdminPage from '@/pages/AdminPage';
 import SettingsPage from '@/pages/SettingsPage';
-import PricingPage from '@/pages/PricingPage';
+import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
+import TermsPage from '@/pages/TermsPage';
+import AboutPage from '@/pages/AboutPage';
 
 export default function App() {
   return (
@@ -35,112 +37,104 @@ export default function App() {
           <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
-          <Route 
-            path="/login" 
+          <Route
+            path="/login"
             element={
               <AuthGuard requireAuth={false}>
                 <LoginPage />
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/register" 
+          <Route
+            path="/register"
             element={
               <AuthGuard requireAuth={false}>
                 <RegisterPage />
               </AuthGuard>
-            } 
+            }
           />
 
-          {/* New Coming Soon Route */}
-          <Route 
-            path="/coming-soon" 
-            element={<ComingSoonPage />} 
-          />
+          <Route path="/sso-callback" element={<SSOCallbackPage />} />
+
+          {/* Static/legal pages */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
 
           {/* Onboarding */}
-          <Route 
-            path="/onboarding" 
+          <Route
+            path="/onboarding"
             element={
               <AuthGuard>
                 <OnboardingPage />
               </AuthGuard>
-            } 
+            }
           />
 
           {/* Dashboard Protected Routes */}
-          <Route 
-            path="/dashboard" 
+          <Route
+            path="/dashboard"
             element={
               <AuthGuard>
                 <DashboardLayout>
                   <DashboardPage />
                 </DashboardLayout>
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/emails" 
+          <Route
+            path="/emails"
             element={
               <AuthGuard>
                 <DashboardLayout>
                   <EmailsPage />
                 </DashboardLayout>
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/others" 
+          <Route
+            path="/others"
             element={
               <AuthGuard>
                 <DashboardLayout>
                   <OthersPage />
                 </DashboardLayout>
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/telegram" 
+          <Route
+            path="/telegram"
             element={
               <AuthGuard>
                 <DashboardLayout>
                   <TelegramPage />
                 </DashboardLayout>
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/profile" 
+          <Route
+            path="/profile"
             element={
               <AuthGuard>
                 <DashboardLayout>
                   <ProfilePage />
                 </DashboardLayout>
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/settings" 
+          <Route
+            path="/settings"
             element={
               <AuthGuard>
                 <DashboardLayout>
                   <SettingsPage />
                 </DashboardLayout>
               </AuthGuard>
-            } 
+            }
           />
-          <Route 
-            path="/pricing" 
-            element={
-              <AuthGuard>
-                <DashboardLayout>
-                  <PricingPage />
-                </DashboardLayout>
-              </AuthGuard>
-            } 
-          />
-          <Route 
-            path="/admin" 
+
+          <Route
+            path="/admin"
             element={
               <AuthGuard>
                 <AdminGuard>
@@ -149,7 +143,7 @@ export default function App() {
                   </DashboardLayout>
                 </AdminGuard>
               </AuthGuard>
-            } 
+            }
           />
 
           {/* Catch-all */}
@@ -159,5 +153,5 @@ export default function App() {
       </AuthProvider>
     </TimelineProvider>
   </Router>
-);
+  );
 }

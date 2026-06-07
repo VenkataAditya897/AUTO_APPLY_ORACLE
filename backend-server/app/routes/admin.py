@@ -7,14 +7,15 @@ from app.models.profile import Profile
 from app.models.job import Job
 from app.models.telegram_account import TelegramAccount
 from app.models.payment import Payment
-from sqlalchemy import func
 from pydantic import BaseModel
 import os
 
 router = APIRouter()
 
-class PlanUpdate(BaseModel):
-    plan: str
+
+class StatusUpdate(BaseModel):
+    is_active: bool
+
 
 def check_admin(user_id: int, db: Session):
     user = db.get(User, user_id)
@@ -23,69 +24,194 @@ def check_admin(user_id: int, db: Session):
         raise HTTPException(status_code=403, detail="Not authorized")
     return user
 
+
 @router.get("/stats")
 def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
     check_admin(user_id, db)
-    
+
     total_users = db.query(User).count()
-    active_subs = db.query(TelegramAccount).filter(TelegramAccount.is_running == True).count()
-    
-    # Calculate real revenue from payments
-    total_revenue_paise = db.query(func.sum(Payment.amount)).scalar() or 0
-    total_revenue = total_revenue_paise / 100
-    
-    conv_rate = f"{round((active_subs / total_users * 100), 1)}%" if total_users > 0 else "0%"
-    
+    active_bots = db.query(TelegramAccount).filter(TelegramAccount.is_running == True).count()
+
+    active_users = db.query(User).filter(User.is_active == True).count()
+    suspended_users = db.query(User).filter(User.is_active == False).count()
+    users_with_groq = db.query(User).filter(User.groq_api_key != None, User.groq_api_key != '').count()
+
+    # Processed today
+    import datetime
+    today = datetime.datetime.now(datetime.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    jobs_today = db.query(Job).filter(Job.created_at >= today).count()
+
+    from app.models.telegram_message import TelegramMessage
+    broadcasts_today = db.query(TelegramMessage).filter(
+        TelegramMessage.created_at >= today,
+        TelegramMessage.source == 'Admin Broadcast'
+    ).count()
+
+    # Emails sent today
+    emails_today = db.query(Job).filter(
+        Job.created_at >= today,
+        Job.type == 'email',
+        Job.status == 'sent'
+    ).count()
+
+    # Generate past 7 days stats for charts
+    from sqlalchemy import func
+    chart_data = []
+    for i in range(6, -1, -1):
+        day_start = today - datetime.timedelta(days=i)
+        day_end = day_start + datetime.timedelta(days=1)
+
+        daily_jobs = db.query(Job).filter(
+            Job.created_at >= day_start,
+            Job.created_at < day_end
+        ).count()
+
+        chart_data.append({
+            "name": day_start.strftime("%a"),
+            "date": day_start.strftime("%Y-%m-%d"),
+            "jobs": daily_jobs,
+        })
+
     return {
-        "totalRevenue": total_revenue,
         "totalUsers": total_users,
-        "activeSubscriptions": active_subs,
-        "conversionRate": conv_rate
+        "activeUsers": active_users,
+        "suspendedUsers": suspended_users,
+        "usersWithGroqKey": users_with_groq,
+        "jobsToday": jobs_today,
+        "emailsToday": emails_today,
+        "broadcastsToday": broadcasts_today,
+        "activeBots": active_bots,
+        "chartData": chart_data
     }
+
 
 @router.get("/users")
 def get_users(db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
     check_admin(user_id, db)
-    
+
+    # Fetch last_sign_in_at from Clerk API
+    import httpx
+    clerk_users_map = {}
+    clerk_secret = os.getenv("CLERK_SECRET_KEY")
+    if clerk_secret:
+        try:
+            with httpx.Client() as client:
+                res = client.get(
+                    "https://api.clerk.com/v1/users?limit=100",
+                    headers={"Authorization": f"Bearer {clerk_secret}"}
+                )
+                if res.status_code == 200:
+                    for cu in res.json():
+                        clerk_users_map[cu["id"]] = cu.get("last_sign_in_at")
+        except Exception as e:
+            print("Failed to fetch clerk users", e)
+
+    import datetime
+    def format_last_active(epoch_ms):
+        if not epoch_ms:
+            return "Never"
+        dt = datetime.datetime.fromtimestamp(epoch_ms / 1000, datetime.timezone.utc)
+        ist_dt = dt + datetime.timedelta(hours=5, minutes=30)
+        return ist_dt.strftime("%b %d, %Y %I:%M %p IST")
+
     users = db.query(User).all()
     result = []
-    
+
     for u in users:
         profile = db.query(Profile).filter(Profile.user_id == u.id).first()
         tg = db.query(TelegramAccount).filter(TelegramAccount.user_id == u.id).first()
-        
-        # Calculate real revenue per user
-        user_revenue_paise = db.query(func.sum(Payment.amount)).filter(Payment.user_id == u.id).scalar() or 0
-        user_revenue = user_revenue_paise / 100
-        
+
+        # Usage stats
+        total_jobs = db.query(Job).filter(Job.user_id == u.id).count()
+        completed_jobs = db.query(Job).filter(Job.user_id == u.id, Job.status == 'sent').count()
+
         name = "Unknown"
-        if profile and profile.first_name:
+        phone = ""
+        location = ""
+        linkedin = ""
+        github = ""
+        skills = []
+
+        if profile:
             name = f"{profile.first_name} {profile.last_name or ''}".strip()
-            
-        status = "ACTIVE" if tg and tg.is_running else "INACTIVE"
-        joined_str = u.trial_start_date.strftime("%b %Y").upper() if getattr(u, 'trial_start_date', None) else "UNKNOWN"
-        
+            phone = profile.phone or ""
+            location = profile.location or ""
+            linkedin = profile.linkedin or ""
+            github = profile.github or ""
+
+            from app.models.skill import Skill
+            skill_objs = db.query(Skill).filter(Skill.user_id == u.id).all()
+            skills = [s.name for s in skill_objs]
+
+        bot_status = "ACTIVE" if tg and tg.is_running else "INACTIVE"
+        is_admin = u.email == os.getenv("ADMIN_USERNAME")
+
+        last_login = "Unknown"
+        if u.clerk_id and u.clerk_id in clerk_users_map:
+            last_login = format_last_active(clerk_users_map[u.clerk_id])
+        elif is_admin:
+            last_login = "Admin Override"
+
         result.append({
             "id": str(u.id),
             "name": name,
             "email": u.email,
-            "status": status,
-            "plan": getattr(u, 'plan', "TRIAL") or "TRIAL",
-            "joined": joined_str,
-            "revenue": user_revenue
+            "status": "ADMIN" if is_admin else ("ACTIVE" if getattr(u, 'is_active', True) else "SUSPENDED"),
+            "bot_status": bot_status,
+            "is_active": getattr(u, 'is_active', True),
+            "is_admin": is_admin,
+            "has_groq_key": bool(u.groq_api_key),
+            # Extended Info
+            "phone": phone,
+            "location": location,
+            "linkedin": linkedin,
+            "github": github,
+            "skills": skills,
+            "total_jobs": total_jobs,
+            "completed_jobs": completed_jobs,
+            "last_login": last_login
         })
-        
+
     return result
 
-@router.put("/users/{target_user_id}/plan")
-def update_user_plan(target_user_id: int, data: PlanUpdate, db: Session = Depends(get_db), current_user_id: int = Depends(get_current_user)):
+
+@router.put("/users/{target_user_id}/status")
+def update_user_status(target_user_id: int, data: StatusUpdate, db: Session = Depends(get_db), current_user_id: int = Depends(get_current_user)):
     check_admin(current_user_id, db)
-    
+
     user = db.get(User, target_user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-        
-    user.plan = data.plan.upper()
+
+    user.is_active = data.is_active
     db.commit()
-    
-    return {"status": "success", "new_plan": user.plan}
+
+    return {"status": "success", "is_active": user.is_active}
+
+
+@router.delete("/users/{target_user_id}")
+def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user_id: int = Depends(get_current_user)):
+    check_admin(current_user_id, db)
+
+    user = db.get(User, target_user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if user.email == os.getenv("ADMIN_USERNAME"):
+        raise HTTPException(status_code=403, detail="Cannot delete admin user")
+
+    # Delete related records to respect foreign keys
+    db.query(Job).filter(Job.user_id == user.id).delete(synchronize_session=False)
+    db.query(Payment).filter(Payment.user_id == user.id).delete(synchronize_session=False)
+    db.query(TelegramAccount).filter(TelegramAccount.user_id == user.id).delete(synchronize_session=False)
+
+    from app.models.skill import Skill
+    db.query(Skill).filter(Skill.user_id == user.id).delete(synchronize_session=False)
+
+    profile = db.query(Profile).filter(Profile.user_id == user.id).first()
+    if profile:
+        db.delete(profile)
+
+    db.delete(user)
+    db.commit()
+
+    return {"status": "success", "message": "User permanently deleted from system"}

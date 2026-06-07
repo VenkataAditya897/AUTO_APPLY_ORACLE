@@ -72,6 +72,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   key={item.path}
                   to={item.path}
                   onClick={(e) => {
+                    setIsOpen(false);
                     if (isTelegram && !user?.isTelegramConnected) {
                       e.preventDefault();
                       navigate('/settings#telegram');
@@ -100,41 +101,6 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
         </div>
   
         <div className="mt-auto p-4 space-y-2 border-t border-border">
-          {/* Sidebar Quota Tracker */}
-          {user && user.plan !== 'POWER' && (
-            <div className="px-3 mb-4">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                  {user.plan === 'TRIAL' ? 'Trial' : user.plan === 'PRO' ? 'Pro' : 'Free'} Quota
-                </span>
-                <span className="text-[10px] font-bold text-text-primary">
-                  {user.plan === 'TRIAL' 
-                    ? `${100 - user.totalTrialApplicationsSent} left`
-                    : user.plan === 'PRO'
-                    ? `${150 - user.applicationsSentThisMonth} left`
-                    : `${5 - user.applicationsSentThisMonth} left`}
-                </span>
-              </div>
-              <div className="h-1.5 w-full bg-border rounded-full overflow-hidden mb-2">
-                <div 
-                  className="h-full bg-primary transition-all duration-500 rounded-full"
-                  style={{ 
-                    width: user.plan === 'TRIAL' 
-                      ? `${((100 - user.totalTrialApplicationsSent) / 100) * 100}%` 
-                      : user.plan === 'PRO'
-                      ? `${((150 - user.applicationsSentThisMonth) / 150) * 100}%`
-                      : `${((5 - user.applicationsSentThisMonth) / 5) * 100}%` 
-                  }}
-                />
-              </div>
-              <button 
-                onClick={() => navigate('/pricing')}
-                className="text-[10px] font-bold text-primary hover:text-primary-hover transition-colors"
-              >
-                Upgrade Plan →
-              </button>
-            </div>
-          )}
 
           <button
             onClick={() => setIsFeedbackOpen(true)}

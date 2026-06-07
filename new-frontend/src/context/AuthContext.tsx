@@ -1,11 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  ReactNode,
-} from "react";
-
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { useAuth as useClerkAuth, useUser as useClerkUser } from "@clerk/clerk-react";
 import API from "@/services/api";
 
 interface User {
@@ -17,20 +11,13 @@ interface User {
   isGoogleConnected: boolean;
   isTelegramConnected: boolean;
   isAdmin?: boolean;
-  plan: 'TRIAL' | 'FREE' | 'PRO' | 'POWER';
-  trialStartDate?: string;
-  totalTrialApplicationsSent: number;
-  applicationsSentThisMonth: number;
+  hasGroqKey: boolean;
 }
 
 interface AuthContextType {
   token: string | null;
   user: User | null;
   loading: boolean;
-
-  login: (email: string, password: string) => Promise<User>;
-  register: (email: string, password: string) => Promise<void>;
-
   logout: () => void;
   refreshUser: () => Promise<User | null>;
 }
@@ -38,22 +25,47 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { getToken, signOut, isLoaded, isSignedIn } = useClerkAuth();
+  const { user: clerkUser } = useClerkUser();
+
   const [token, setToken] = useState<string | null>(null);
-
   const [user, setUser] = useState<User | null>(null);
-
   const [loading, setLoading] = useState(true);
 
+  // Sync Clerk token with Axios API
   useEffect(() => {
-    const saved = localStorage.getItem("token");
-
-    if (saved) {
-      setToken(saved);
-      refreshUser(saved);
-    } else {
-      setLoading(false);
-    }
-  }, []);
+    let isMounted = true;
+    
+    const syncToken = async () => {
+      if (!isLoaded) return;
+      
+      if (isSignedIn) {
+        try {
+          const t = await getToken();
+          if (isMounted) {
+            setToken(t);
+            if (t) {
+              API.defaults.headers.common["Authorization"] = `Bearer ${t}`;
+              await refreshUser();
+            }
+          }
+        } catch (e) {
+          console.error("Failed to get clerk token", e);
+          if (isMounted) setLoading(false);
+        }
+      } else {
+        if (isMounted) {
+          setToken(null);
+          setUser(null);
+          delete API.defaults.headers.common["Authorization"];
+          setLoading(false);
+        }
+      }
+    };
+    
+    syncToken();
+    return () => { isMounted = false; };
+  }, [isLoaded, isSignedIn, getToken]);
 
   const buildUser = (
     meData: any,
@@ -61,8 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     telegramData: any,
     googleData: any,
   ): User => {
-    const profile = profileData?.profile;
-
     return {
       id: String(meData.id),
       email: meData.email,
@@ -72,22 +82,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isGoogleConnected: googleData?.connected === true || meData.is_google_connected === true,
       isTelegramConnected: telegramData?.connected === true || meData.is_telegram_connected === true,
       isAdmin: meData.is_admin === true,
-      plan: meData.plan || 'TRIAL',
-      trialStartDate: meData.trial_start_date,
-      totalTrialApplicationsSent: meData.total_trial_applications_sent || 0,
-      applicationsSentThisMonth: meData.applications_sent_this_month || 0,
+      hasGroqKey: meData.has_groq_key === true,
     };
   };
 
-  const refreshUser = async (customToken?: string): Promise<User | null> => {
+  const refreshUser = async (): Promise<User | null> => {
     try {
-      const currentToken = customToken || token;
-
-      if (!currentToken) {
-        setUser(null);
-        return null;
-      }
-
       const [meRes, profileRes, telegramRes, googleRes] =
         await Promise.allSettled([
           API.get("/auth/me"),
@@ -97,85 +97,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ]);
 
       if (meRes.status !== "fulfilled") {
-        logout();
         return null;
       }
 
       const meData = meRes.value.data;
+      const profileData = profileRes.status === "fulfilled" ? profileRes.value.data : null;
+      const telegramData = telegramRes.status === "fulfilled" ? telegramRes.value.data : null;
+      const googleData = googleRes.status === "fulfilled" ? googleRes.value.data : null;
 
-      const profileData =
-        profileRes.status === "fulfilled" ? profileRes.value.data : null;
-
-      const telegramData =
-        telegramRes.status === "fulfilled" ? telegramRes.value.data : null;
-
-      const googleData =
-        googleRes.status === "fulfilled" ? googleRes.value.data : null;
-
-      const builtUser = buildUser(
-        meData,
-        profileData,
-        telegramData,
-        googleData,
-      );
-
+      const builtUser = buildUser(meData, profileData, telegramData, googleData);
       setUser(builtUser);
-
       return builtUser;
     } catch (error) {
-      logout();
       return null;
     } finally {
       setLoading(false);
     }
   };
 
-  const login = async (email: string, password: string): Promise<User> => {
-    try {
-      const res = await API.post("/auth/login", {
-        email,
-        password,
-      });
-
-      const newToken = res.data.access_token;
-
-      localStorage.setItem("token", newToken);
-
-      setToken(newToken);
-      API.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
-
-      const loggedInUser = await refreshUser(newToken);
-
-      if (!loggedInUser) {
-        throw new Error("Failed to fetch user");
-      }
-
-      return loggedInUser;
-    } catch (err: any) {
-      throw new Error(err.response?.data?.detail || "Login failed");
-    }
-  };
-
-  const register = async (email: string, password: string) => {
-    try {
-      await API.post("/auth/register", {
-        email,
-        password,
-      });
-    } catch (err: any) {
-      throw new Error(err.response?.data?.detail || "Registration failed");
-    }
-  };
-
   const logout = () => {
-    localStorage.removeItem("token");
-    delete API.defaults.headers.common["Authorization"];
-
-    setToken(null);
-
-    setUser(null);
-
-    setLoading(false);
+    signOut();
   };
 
   return (
@@ -183,9 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         token,
         user,
-        loading,
-        login,
-        register,
+        loading: loading || !isLoaded,
         logout,
         refreshUser,
       }}
@@ -197,10 +136,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-
   if (!context) {
     throw new Error("useAuth must be used inside AuthProvider");
   }
-
   return context;
 }

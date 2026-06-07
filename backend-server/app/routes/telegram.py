@@ -18,9 +18,8 @@ SESSION_DIR = "sessions"
 os.makedirs(SESSION_DIR, exist_ok=True)
 
 router = APIRouter()
-from upstash_redis import Redis
-r = Redis(url=os.getenv("UPSTASH_REDIS_REST_URL"), token=os.getenv("UPSTASH_REDIS_REST_TOKEN"))
-print("REDIS URL:", os.getenv("REDIS_URL"))
+import redis
+r = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379"), decode_responses=True)
 # ---------------- SEND OTP ----------------
 @router.post("/send-otp")
 async def send_otp(phone: str, user_id: int = Depends(get_current_user)):
@@ -34,7 +33,7 @@ async def send_otp(phone: str, user_id: int = Depends(get_current_user)):
     flood_key = f"flood:{phone}"
     flood_wait = r.get(flood_key)
     if flood_wait:
-        seconds_left = int(flood_wait) if not isinstance(flood_wait, bytes) else int(flood_wait.decode())
+        seconds_left = int(flood_wait)
 
         raise HTTPException(
             status_code=429,
@@ -162,6 +161,8 @@ async def verify(
     if not phone_code_hash:
         raise HTTPException(status_code=400, detail="OTP expired or not requested")
 
+    # Since decode_responses=True, it's already a string, no need to decode
+    # But just in case:
     if isinstance(phone_code_hash, bytes):
         phone_code_hash = phone_code_hash.decode()
 
@@ -210,17 +211,6 @@ def add_channel(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user)
 ):
-    from app.models.user import User
-    user = db.query(User).filter_by(id=user_id).first()
-    channel_count = db.query(UserChannel).filter_by(user_id=user_id).count()
-    
-    plan = getattr(user, 'plan', 'FREE') or 'FREE'
-    
-    if plan == 'FREE' and channel_count >= 1:
-        raise HTTPException(403, "Free plan is limited to 1 Telegram channel. Please upgrade your plan.")
-    elif plan == 'PRO' and channel_count >= 5:
-        raise HTTPException(403, "Pro plan is limited to 5 Telegram channels. Please upgrade your plan.")
-
     db.add(UserChannel(user_id=user_id, channel_name=channel))
     db.commit()
 

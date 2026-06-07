@@ -1,17 +1,13 @@
 from groq import Groq
-import os
 import json
-from dotenv import load_dotenv
-load_dotenv()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-if not GROQ_API_KEY:
-    raise ValueError("GROQ_API_KEY not found in environment")
+def generate_email(context, job_text, groq_api_key: str):
+    """
+    Generate a job application email using the user's own GROQ API key.
+    """
+    client = Groq(api_key=groq_api_key)
 
-client = Groq(api_key=GROQ_API_KEY)
-
-def generate_email(context, job_text):
     prompt = f"""
 Write a professional job application email.
 
@@ -61,9 +57,9 @@ SUBJECT:
 FORMAT:
 
 Dear Hiring Manager,\\n\\n
-I’m Venkata Aditya Gopalapuram, currently working as an AI Innovation Associate Intern with hands-on experience in Python and Generative AI systems.\\n\\n
-During my internships at Tekisho Infotech and Smart Ecom Tech, I’ve worked on RAG pipelines using LangChain and built scalable backend APIs with FastAPI, Node.js, and Laravel. I’ve also developed automation pipelines and AI-driven systems using OpenAI and Gemini for real-world applications.\\n\\n
-I’m interested in this role as it focuses on practical AI development, which aligns closely with the work I’ve been doing and want to continue growing in.\\n\\n
+I'm {context['name']}, currently working with hands-on experience in relevant technologies.\\n\\n
+[2-3 lines about relevant experience and skills]\\n\\n
+I'm interested in this role as it aligns with my background.\\n\\n
 Thank you for your time and consideration.\\n\\n
 Regards,\\n
 {context['name']}
@@ -73,26 +69,20 @@ Only JSON. No explanation.
 """
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
+        model="llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": "You generate professional job emails in JSON only."},
             {"role": "user", "content": prompt}
         ],
-        temperature=0.4,   # 🔥 more natural
+        temperature=0.4,
         top_p=0.9
     )
 
     content = response.choices[0].message.content
-    
-    # print(f"""Name: {context['name']}
-    #     Skills: {context['skills']}
-    #     Projects: {context['projects']}
-    #     Total Experience: {context['total_experience']}
-    #     Experience: {context['experience']}""")
 
     try:
         return json.loads(content)
-    except:
+    except Exception:
         return {
             "subject": "Application for Opportunity",
             "body": content

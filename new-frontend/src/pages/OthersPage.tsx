@@ -100,7 +100,7 @@ export default function OthersPage() {
   const handleComplete = async (id: string) => {
     try {
       await API.post(`/analytics/complete/${id}`);
-      setActions(actions.map(a => a.id === id ? { ...a, status: 'COMPLETED' } : a));
+      refreshData();
     } catch (error) {
       console.error('Failed to complete action', error);
     }
@@ -153,8 +153,8 @@ export default function OthersPage() {
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-3 rounded-xl border border-border shadow-sm">
-        <div className="flex bg-bg-secondary p-1 rounded-lg border border-border">
+      <div className="flex flex-col md:flex-row items-start sm:items-center justify-between gap-4 bg-white p-3 rounded-xl border border-border shadow-sm">
+        <div className="flex flex-wrap bg-bg-secondary p-1 rounded-lg border border-border w-full sm:w-auto">
           {['ALL', 'PENDING', 'COMPLETED'].map((f) => {
             const countMap: Record<string, number> = {
               'ALL': counts.all,
@@ -179,14 +179,14 @@ export default function OthersPage() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
           <select 
             value={typeFilter}
             onChange={(e) => {
               setTypeFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="input h-9 py-0 px-2 text-xs font-semibold max-w-[130px]"
+            className="input h-9 py-0 px-2 text-xs font-semibold w-full sm:w-auto sm:max-w-[130px]"
           >
             <option value="ALL">All Types</option>
             <option value="PHONE">Phone</option>
@@ -210,12 +210,12 @@ export default function OthersPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-bg-secondary border-b border-border">
-                <th className="px-6 py-4 w-10"></th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Type</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Source</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Content</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider text-center">Status</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Created</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 w-8 sm:w-10"></th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Type</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Source</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Content</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider text-center">Status</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Created</th>
               </tr>
             </thead>
             <tbody>
@@ -241,41 +241,41 @@ export default function OthersPage() {
                         expandedId === action.id ? "bg-bg-secondary" : ""
                       )}
                     >
-                      <td className="px-6 py-4">
+                      <td className="px-3 sm:px-6 py-3 sm:py-4">
                         {expandedId === action.id ? 
                           <ChevronDown className="w-3.5 h-3.5 text-primary" /> : 
                           <ChevronRight className="w-3.5 h-3.5 text-text-placeholder group-hover:text-text-secondary" />
                         }
                       </td>
-                      <td className="px-6 py-4">
-                        <div className={cn("badge h-6 gap-1 px-2.5", getBadgeType(action.type))}>
+                      <td className="px-3 sm:px-6 py-3 sm:py-4">
+                        <div className={cn("badge h-6 gap-1 px-2 sm:px-2.5", getBadgeType(action.type))}>
                           {getTypeIcon(action.type)}
-                          <span className="text-[9px] uppercase tracking-wider font-bold">{action.type}</span>
+                          <span className="text-[9px] uppercase tracking-wider font-bold hidden sm:inline">{action.type}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-bold text-text-primary mb-0.5">{action.source}</div>
-                        <div className="text-[10px] text-text-muted italic">Source</div>
+                      <td className="px-3 sm:px-6 py-3 sm:py-4">
+                        <div className="text-xs sm:text-sm font-bold text-text-primary mb-0.5 max-w-[80px] sm:max-w-none truncate">{action.source}</div>
+                        <div className="text-[9px] sm:text-[10px] text-text-muted italic">Source</div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-text-secondary truncate max-w-[200px]">{action.content}</div>
+                      <td className="px-3 sm:px-6 py-3 sm:py-4">
+                        <div className="text-xs sm:text-sm font-medium text-text-secondary truncate max-w-[120px] sm:max-w-[200px]">{action.content}</div>
                       </td>
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-3 sm:px-6 py-3 sm:py-4 text-center">
                         {action.status === 'COMPLETED' ? (
                           <span className="badge badge-green gap-1.5 font-bold text-[9px] px-2 py-0.5">
-                            <CheckCircle className="w-3 h-3" /> COMPLETED
+                            <CheckCircle className="w-3 h-3 hidden sm:block" /> COMPLETED
                           </span>
                         ) : (
                           <span className="badge badge-amber gap-1.5 font-bold text-[9px] px-2 py-0.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" /> PENDING
+                            <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse hidden sm:block" /> PENDING
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-xs text-text-muted">
+                      <td className="px-3 sm:px-6 py-3 sm:py-4 font-semibold text-[10px] sm:text-xs text-text-muted">
                         {action.createdAt ? (
                           <>
                             <div>{new Date(action.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
-                            <div className="text-[10px] opacity-60">{new Date(action.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                            <div className="text-[9px] sm:text-[10px] opacity-60">{new Date(action.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                           </>
                         ) : (
                           <div>-</div>
@@ -291,7 +291,7 @@ export default function OthersPage() {
                             exit={{ opacity: 0, height: 0 }}
                             className="overflow-hidden"
                           >
-                            <div className="p-8 grid md:grid-cols-2 gap-12 bg-gray-50/50 border-b border-border">
+                            <div className="p-4 sm:p-6 lg:p-8 grid md:grid-cols-2 gap-6 lg:gap-12 bg-gray-50/50 border-b border-border">
                               <div className="space-y-4">
                                 <h5 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-2">
                                   <Info className="w-4 h-4 text-text-placeholder" /> Details

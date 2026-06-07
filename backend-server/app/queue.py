@@ -1,15 +1,20 @@
 import json
 import os
 import time
-from upstash_redis import Redis
+import redis
 from dotenv import load_dotenv
 
 load_dotenv()
 
-r = Redis(
-    url=os.getenv("UPSTASH_REDIS_REST_URL"),
-    token=os.getenv("UPSTASH_REDIS_REST_TOKEN")
-)
+# Initialize standard local Redis
+try:
+    r = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379"), decode_responses=True)
+    r.ping()
+    print("✅ Successfully connected to local Redis")
+except Exception as e:
+    print(f"⚠️ Redis connection warning: {e}. Ensure Redis is running locally.")
+    # Initialize anyway so the app doesn't crash, it will fail gracefully on push/pop
+    r = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379"), decode_responses=True)
 
 def push_job(job):
     queue_name = f"jobs:{job['type']}"

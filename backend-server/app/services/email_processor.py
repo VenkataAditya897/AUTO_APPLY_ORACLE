@@ -3,59 +3,66 @@ from app.services.context_builder import build_context
 from app.services.email_generator import generate_email
 from app.services.email_sender import send_email
 
+
 def process_email_job(db, job, user_id):
     try:
-        user_data = get_user_data(db, user_id)
-
-        context = build_context(user_data, job.message_text)
-
-        email = generate_email(context, job.message_text)
-
-        subject = email.get("subject")
-        body = email.get("body")
-        
-        # ✅ QUOTA CHECK
         from app.models.user import User
-        from datetime import datetime, timezone
-        import calendar
+        from app.models.google_account import GoogleAccount
+        from app.core.encryption import decrypt_value
 
         user = db.get(User, user_id)
         if not user:
             return False
 
-        # Reset monthly count if a new month has started
-        now = datetime.now(timezone.utc)
-        if user.last_reset_date:
-            # simple check: if month/year are different
-            if user.last_reset_date.month != now.month or user.last_reset_date.year != now.year:
-                user.applications_sent_this_month = 0
-                user.last_reset_date = now
-                db.commit()
-
-        # Enforce limits
-        can_send = True
-        if user.plan == 'TRIAL':
-            if (user.total_trial_applications_sent or 0) >= 100:
-                print(f"🚫 User {user.id} trial quota exceeded (100). Downgrading to FREE.")
-                user.plan = 'FREE'
-                can_send = False
-        
-        if user.plan == 'FREE':
-            if (user.applications_sent_this_month or 0) >= 5:
-                print(f"🚫 User {user.id} FREE monthly quota exceeded (5).")
-                can_send = False
-                
-        if user.plan == 'PRO':
-            if (user.applications_sent_this_month or 0) >= 150:
-                print(f"🚫 User {user.id} PRO monthly quota exceeded (150).")
-                can_send = False
-
-        if not can_send:
+        # ✅ CHECK: User must have a GROQ API key configured
+        if not user.groq_api_key:
+            print(f"🚫 User {user.id} has no GROQ API key configured.")
             job.status = "failed"
-            job.generated_subject = "Quota Exceeded"
-            job.generated_body = "You have reached the limit of your current plan. Please upgrade to Pro to send more applications."
+            job.generated_subject = "GROQ API Key Required"
+            job.generated_body = (
+                "You haven't added your GROQ API key yet. "
+                "Go to Settings → GROQ API Key, visit https://console.groq.com/keys to get a free key, "
+                "then paste it in AutoApply AI to enable AI-powered email generation."
+            )
             db.commit()
             return False
+
+        # Decrypt the key — never log or expose this value
+        try:
+            groq_api_key = decrypt_value(user.groq_api_key)
+        except Exception:
+            print(f"🚫 User {user.id} GROQ key decryption failed.")
+            job.status = "failed"
+            job.generated_subject = "API Key Error"
+            job.generated_body = (
+                "Your GROQ API key could not be read. Please re-enter it in Settings → GROQ API Key."
+            )
+            db.commit()
+            return False
+
+        # ✅ CHECK: Gmail must be connected to send
+        google = db.query(GoogleAccount).filter(GoogleAccount.user_id == user_id).first()
+        if not google or not google.access_token:
+            print(f"🚫 User {user.id} has no Gmail connected. Skipping email generation.")
+            job.status = "failed"
+            job.generated_subject = "Gmail Connection Required"
+            job.generated_body = (
+                "Gmail connection is required to generate and send emails. "
+                "Please connect your Gmail account in Settings."
+            )
+            db.commit()
+            return False
+
+        # ✅ GENERATE EMAIL using user's own (decrypted) GROQ key
+        user_data = get_user_data(db, user_id)
+        context = build_context(user_data, job.message_text)
+        email = generate_email(context, job.message_text, groq_api_key)
+
+        # Immediately clear from memory after use
+        del groq_api_key
+
+        subject = email.get("subject")
+        body = email.get("body")
 
         # ✅ SEND EMAIL
         if job.emails and len(job.emails) > 0:
@@ -73,12 +80,9 @@ def process_email_job(db, job, user_id):
         else:
             success = False
 
-        # ✅ UPDATE STATUS & USAGE
+        # ✅ UPDATE STATUS
         if success:
             job.status = "sent"
-            # Update user quotas
-            user.total_trial_applications_sent = (user.total_trial_applications_sent or 0) + 1
-            user.applications_sent_this_month = (user.applications_sent_this_month or 0) + 1
         else:
             job.status = "pending"
 

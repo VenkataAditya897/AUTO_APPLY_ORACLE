@@ -173,14 +173,16 @@ export default function ProfilePage() {
             <p className="text-[10px] font-semibold text-text-muted">{profile.email}</p>
             <div className="mt-6 flex flex-col items-center gap-2 w-full">
                <span className={cn(
-                 "badge px-4 py-1.5 font-bold text-[10px] tracking-wider uppercase", 
-                 user?.plan === 'PRO' ? "badge-blue" : user?.plan === 'POWER' ? "bg-amber-100 text-amber-800" : user?.plan === 'TRIAL' ? "badge-green" : "badge-gray"
+                 "badge px-4 py-1.5 font-bold text-[10px] tracking-wider uppercase flex items-center gap-1.5",
+                 user?.hasGroqKey ? "badge-green" : "badge-amber"
                )}>
-                 PLAN: {user?.plan || 'FREE'}
+                 {user?.hasGroqKey ? "🔑 GROQ Key Active" : "⚠️ No GROQ Key"}
                </span>
-               <button onClick={() => navigate('/pricing')} className="w-full mt-3 text-[10px] font-bold text-primary hover:text-primary-hover border border-primary/20 rounded-xl py-2.5 hover:bg-primary/5 transition-all uppercase tracking-widest">
-                 Upgrade Plan
-               </button>
+               {!user?.hasGroqKey && (
+                 <button onClick={() => navigate('/settings')} className="w-full mt-3 text-[10px] font-bold text-amber-600 hover:text-amber-700 border border-amber-200 rounded-xl py-2.5 hover:bg-amber-50 transition-all uppercase tracking-widest">
+                   Add GROQ Key →
+                 </button>
+               )}
             </div>
           </div>
 
@@ -486,7 +488,7 @@ export default function ProfilePage() {
                       <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
                         <div className="p-4 bg-gray-50/50 space-y-4">
                           {profile.certifications.map((cert: any, i: number) => (
-                            <div key={i} className="p-4 bg-white border border-border rounded-xl space-y-4 shadow-sm relative group flex items-center gap-4">
+                            <div key={i} className="p-4 bg-white border border-border rounded-xl space-y-4 shadow-sm relative group flex flex-col sm:flex-row sm:items-center gap-4">
                               <div className="flex-1 grid sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                   <label className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Certification Name</label>
@@ -497,7 +499,7 @@ export default function ProfilePage() {
                                   <input type="text" value={cert.year || ''} onChange={e => handleArrayChange('certifications', i, 'year', e.target.value)} className="input h-9 text-xs" />
                                 </div>
                               </div>
-                              <button onClick={() => removeArrayItem('certifications', i)} className="text-text-placeholder hover:text-error transition-colors mt-5 shrink-0">
+                              <button onClick={() => removeArrayItem('certifications', i)} className="absolute sm:relative top-3 sm:top-0 right-3 sm:right-0 text-text-placeholder hover:text-error transition-colors sm:mt-5 shrink-0">
                                 <X className="w-4 h-4" />
                               </button>
                             </div>

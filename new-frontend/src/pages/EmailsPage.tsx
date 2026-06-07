@@ -93,6 +93,11 @@ export default function EmailsPage() {
 
 
   const handleRegenerate = async (id: string) => {
+    if (!user?.hasGroqKey) {
+      alert("Please add your GROQ API key in Settings → GROQ API Key before generating emails.");
+      navigate('/settings');
+      return;
+    }
     if (!user?.isGoogleConnected) {
       setShowAuthWarning(true);
       setTimeout(() => navigate('/settings#google'), 2500);
@@ -100,13 +105,18 @@ export default function EmailsPage() {
     }
     try {
       await API.post(`/analytics/emails/regenerate/${id}`);
-      // Refresh logic
+      refreshData();
     } catch (error) {
       console.error('Failed to regenerate email', error);
     }
   };
 
   const handleSend = async (id: string) => {
+    if (!user?.hasGroqKey) {
+      alert("Please add your GROQ API key in Settings → GROQ API Key before sending emails.");
+      navigate('/settings');
+      return;
+    }
     if (!user?.isGoogleConnected) {
       setShowAuthWarning(true);
       setTimeout(() => navigate('/settings#google'), 2500);
@@ -114,7 +124,7 @@ export default function EmailsPage() {
     }
     try {
       await API.post(`/analytics/emails/send/${id}`);
-      // Refresh logic
+      refreshData();
     } catch (error) {
       console.error('Failed to send email', error);
     }
@@ -177,8 +187,8 @@ export default function EmailsPage() {
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex bg-white p-1 rounded-xl border border-border shadow-sm">
+      <div className="flex flex-col md:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap bg-white p-1 rounded-xl border border-border shadow-sm w-full sm:w-auto">
           {['ALL', 'PENDING', 'SENT'].map((f) => {
             const countMap: Record<string, number> = {
               'ALL': counts.all,
@@ -216,12 +226,12 @@ export default function EmailsPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-bg-secondary border-b border-border">
-                <th className="px-6 py-4 w-10"></th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Recipient</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Subject</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider text-center">Status</th>
-                <th className="px-6 py-4 text-xs font-bold text-text-muted uppercase tracking-wider">Date</th>
-                <th className="px-6 py-4 w-10"></th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 w-8 sm:w-10"></th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Recipient</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Subject</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider text-center">Status</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Date</th>
+                <th className="px-3 sm:px-6 py-3 sm:py-4 w-8 sm:w-10"></th>
               </tr>
             </thead>
             <tbody>
@@ -248,35 +258,35 @@ export default function EmailsPage() {
                             expandedId === email.id ? "bg-bg-secondary" : ""
                           )}
                         >
-                          <td className="px-6 py-4">
+                          <td className="px-3 sm:px-6 py-3 sm:py-4">
                             {expandedId === email.id ? 
                               <ChevronDown className="w-3.5 h-3.5 text-primary" /> : 
                               <ChevronRight className="w-3.5 h-3.5 text-text-placeholder group-hover:text-text-secondary" />
                             }
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="font-bold text-text-primary text-sm mb-0.5 truncate max-w-[200px]">{email.receiver}</div>
-                            <div className="text-[10px] text-text-muted truncate max-w-[200px]">{email.receiver.split('@')[0]}</div>
+                          <td className="px-3 sm:px-6 py-3 sm:py-4">
+                            <div className="font-bold text-text-primary text-xs sm:text-sm mb-0.5 truncate max-w-[120px] sm:max-w-[200px]">{email.receiver}</div>
+                            <div className="text-[9px] sm:text-[10px] text-text-muted truncate max-w-[120px] sm:max-w-[200px]">{email.receiver.split('@')[0]}</div>
                           </td>
-                          <td className="px-6 py-4">
-                            <div className="font-semibold text-text-secondary text-sm truncate max-w-[250px] mb-0.5">{email.subject}</div>
-                            <div className="text-[10px] text-text-muted truncate max-w-[250px] italic">{email.preview}...</div>
+                          <td className="px-3 sm:px-6 py-3 sm:py-4">
+                            <div className="font-semibold text-text-secondary text-xs sm:text-sm truncate max-w-[150px] sm:max-w-[250px] mb-0.5">{email.subject}</div>
+                            <div className="text-[9px] sm:text-[10px] text-text-muted truncate max-w-[150px] sm:max-w-[250px] italic">{email.preview}...</div>
                           </td>
-                          <td className="px-6 py-4 text-center">
+                          <td className="px-3 sm:px-6 py-3 sm:py-4 text-center">
                             {email.status === 'SENT' ? (
-                              <span className="badge badge-green px-2 py-0.5 text-[10px]">Sent</span>
+                              <span className="badge badge-green px-2 py-0.5 text-[9px] sm:text-[10px]">Sent</span>
                             ) : email.status === 'PENDING' ? (
-                              <span className="badge badge-amber px-2 py-0.5 text-[10px]">Pending</span>
+                              <span className="badge badge-amber px-2 py-0.5 text-[9px] sm:text-[10px]">Pending</span>
                             ) : (
-                              <span className="badge badge-red px-2 py-0.5 text-[10px]">Failed</span>
+                              <span className="badge badge-red px-2 py-0.5 text-[9px] sm:text-[10px]">Failed</span>
                             )}
                           </td>
-                          <td className="px-6 py-4">
-                             <div className="text-xs font-semibold text-text-primary">{new Date(email.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
-                             <div className="text-[10px] text-text-muted">{new Date(email.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                          <td className="px-3 sm:px-6 py-3 sm:py-4">
+                             <div className="text-[10px] sm:text-xs font-semibold text-text-primary">{new Date(email.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
+                             <div className="text-[9px] sm:text-[10px] text-text-muted">{new Date(email.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                           </td>
-                          <td className="px-6 py-4 text-right">
-                            {email.hasAttachment && <Paperclip className="w-3.5 h-3.5 text-text-placeholder" />}
+                          <td className="px-3 sm:px-6 py-3 sm:py-4 text-right">
+                            {email.hasAttachment && <Paperclip className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-text-placeholder" />}
                           </td>
                         </tr>
                       {expandedId === email.id && (
@@ -288,7 +298,7 @@ export default function EmailsPage() {
                               exit={{ opacity: 0, height: 0 }}
                               className="overflow-hidden"
                             >
-                              <div className="p-8 grid lg:grid-cols-2 gap-8 border-b border-border bg-gray-50/50">
+                              <div className="p-4 sm:p-6 lg:p-8 grid lg:grid-cols-2 gap-6 lg:gap-8 border-b border-border bg-gray-50/50">
                                 <div className="space-y-4">
                                   <div className="flex items-center gap-2 mb-2">
                                     <div className="w-1.5 h-4 bg-primary rounded-full" />

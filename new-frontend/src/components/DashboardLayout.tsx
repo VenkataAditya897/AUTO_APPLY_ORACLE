@@ -3,6 +3,7 @@ import Sidebar from './Sidebar';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import GoogleConnectModal from './GoogleConnectModal';
+import TrialBanner from './TrialBanner';
 import { useAuth } from '@/context/AuthContext';
 import { Send, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,7 @@ export default function Layout({ children }: LayoutProps) {
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       
       <main className="flex-1 lg:ml-[240px] min-h-screen flex flex-col">
+        <TrialBanner />
         <header className="lg:hidden h-16 bg-surface border-b border-border flex items-center justify-between px-4 sticky top-0 z-40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center">

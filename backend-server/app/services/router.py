@@ -1,9 +1,9 @@
 from app.models.job import Job
-from app.services.linkedin_generator import generate_linkedin_message
+
 
 def route_message(db, classified, telegram_msg, eligible_users):
     jobs = []
-    
+
     for user in eligible_users:
         existing = db.query(Job).filter_by(
             message_id=telegram_msg.id,
@@ -12,7 +12,7 @@ def route_message(db, classified, telegram_msg, eligible_users):
 
         if existing:
             continue
-            
+
         job = Job(
             user_id=user.id,
             message_id=telegram_msg.id,

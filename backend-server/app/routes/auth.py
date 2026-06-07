@@ -1,109 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
 from app.core.db import get_db
 from app.models.user import User
-from app.schemas.auth import (
-    RegisterRequest,
-    LoginRequest,
-    AuthResponse
-)
-
-from app.core.security import (
-    hash_password,
-    verify_password,
-    create_access_token
-)
 
 router = APIRouter(tags=["Auth"])
 
-
-# ================= REGISTER =================
-
-@router.post("/register", response_model=AuthResponse)
-def register(
-    payload: RegisterRequest,
-    db: Session = Depends(get_db)
-):
-
-    existing_user = (
-        db.query(User)
-        .filter(User.email == payload.email)
-        .first()
-    )
-
-    if existing_user:
-        raise HTTPException(
-            status_code=400,
-            detail="Email already exists"
-        )
-
-    user = User(
-        email=payload.email,
-        password=hash_password(payload.password)
-    )
-
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-
-    token = create_access_token({
-        "user_id": user.id
-    })
-
-    return {
-        "access_token": token,
-        "token_type": "bearer",
-        "user": {
-            "id": user.id,
-            "email": user.email
-        }
-    }
-
-
-# ================= LOGIN =================
-
-@router.post("/login", response_model=AuthResponse)
-def login(
-    payload: LoginRequest,
-    db: Session = Depends(get_db)
-):
-
-    user = (
-        db.query(User)
-        .filter(User.email == payload.email)
-        .first()
-    )
-
-    if not user:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid credentials"
-        )
-
-    valid_password = verify_password(
-        payload.password,
-        user.password
-    )
-
-    if not valid_password:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid credentials"
-        )
-
-    token = create_access_token({
-        "user_id": user.id
-    })
-
-    return {
-        "access_token": token,
-        "token_type": "bearer",
-        "user": {
-            "id": user.id,
-            "email": user.email
-        }
-    }
+# ================= CLERK AUTHENTICATION =================
+# Registration, Login, OTP Verification, and Password Management
+# are now handled entirely by Clerk on the frontend.
+#
+# Webhooks (in webhooks.py) automatically sync new users to this database.
 
 
 # ================= ME =================
@@ -166,9 +72,7 @@ def get_me(
             telegram and telegram.is_connected
         ),
         "is_admin": user.email == __import__("os").getenv("ADMIN_USERNAME"),
-        
-        "plan": user.plan,
-        "trial_start_date": user.trial_start_date.isoformat() if user.trial_start_date else None,
-        "total_trial_applications_sent": user.total_trial_applications_sent,
-        "applications_sent_this_month": user.applications_sent_this_month
+
+        # GROQ API key status (never return the actual key)
+        "has_groq_key": bool(user.groq_api_key),
     }

@@ -9,6 +9,12 @@ import {
   Smartphone,
   AlertCircle,
   Loader2,
+  Key,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Trash2,
+  Info,
 } from "lucide-react";
 import API from "@/services/api";
 
@@ -20,7 +26,9 @@ import { motion } from "motion/react";
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState<"google" | "telegram">("google");
+  const [activeTab, setActiveTab] = useState<"groq" | "google" | "telegram">(
+    "groq"
+  );
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -29,15 +37,75 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  // GROQ key state
+  const [groqKey, setGroqKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
+  const [maskedKey, setMaskedKey] = useState<string | null>(null);
+  const [groqLoading, setGroqLoading] = useState(false);
+
   useEffect(() => {
     if (location.hash === "#telegram") {
       setActiveTab("telegram");
-      const element = document.getElementById("telegram-section");
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+    } else if (location.hash === "#groq") {
+      setActiveTab("groq");
+    } else if (location.hash === "#google") {
+      setActiveTab("google");
     }
   }, [location.hash]);
+
+  // Load existing GROQ key status
+  useEffect(() => {
+    const fetchGroqStatus = async () => {
+      try {
+        const res = await API.get("/settings/groq-key");
+        setMaskedKey(res.data.masked_key);
+      } catch {
+        // ignore
+      }
+    };
+    fetchGroqStatus();
+  }, []);
+
+  const handleSaveGroqKey = async () => {
+    if (!groqKey.trim()) {
+      setError("Please enter a GROQ API key.");
+      return;
+    }
+    setGroqLoading(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = await API.post("/settings/groq-key", {
+        groq_api_key: groqKey.trim(),
+      });
+      setSuccess("GROQ API key saved! AI features are now enabled.");
+      setGroqKey("");
+      setShowKey(false);
+      // Refresh to get masked key and update user hasGroqKey
+      const statusRes = await API.get("/settings/groq-key");
+      setMaskedKey(statusRes.data.masked_key);
+      await refreshUser();
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "Failed to save GROQ API key.");
+    } finally {
+      setGroqLoading(false);
+    }
+  };
+
+  const handleDeleteGroqKey = async () => {
+    setGroqLoading(true);
+    setError(null);
+    try {
+      await API.delete("/settings/groq-key");
+      setMaskedKey(null);
+      setSuccess("GROQ API key removed.");
+      await refreshUser();
+    } catch {
+      setError("Failed to remove GROQ API key.");
+    } finally {
+      setGroqLoading(false);
+    }
+  };
 
   const handleGoogleConnect = async () => {
     setLoading(true);
@@ -61,7 +129,7 @@ export default function SettingsPage() {
     setError(null);
     try {
       const res = await API.post(
-        `/telegram/send-otp?phone=${encodeURIComponent(phone)}`,
+        `/telegram/send-otp?phone=${encodeURIComponent(phone)}`
       );
       if (res.data.already_authorized) {
         setSuccess("Already connected! Refreshing...");
@@ -83,7 +151,7 @@ export default function SettingsPage() {
     setError(null);
     try {
       await API.post(
-        `/telegram/verify?phone=${encodeURIComponent(phone)}&code=${otp}`,
+        `/telegram/verify?phone=${encodeURIComponent(phone)}&code=${otp}`
       );
       setSuccess("Telegram integration activated successfully.");
       await refreshUser();
@@ -120,14 +188,20 @@ export default function SettingsPage() {
     }
   };
 
+  const tabs = [
+    { id: "groq" as const, label: "GROQ API Key", icon: Key, highlight: !user?.hasGroqKey },
+    { id: "google" as const, label: "Google / Gmail", icon: Mail, highlight: false },
+    { id: "telegram" as const, label: "Telegram Sync", icon: Send, highlight: false },
+  ];
+
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-20">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-extrabold text-text-primary tracking-tight">
-          Integrations
+          Settings
         </h1>
         <p className="text-sm text-text-muted font-medium">
-          Connect your accounts to activate AutoApply automation.
+          Configure your GROQ API key and connect accounts to activate AutoApply automation.
         </p>
       </header>
 
@@ -153,183 +227,374 @@ export default function SettingsPage() {
         </motion.div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Google Section */}
-        <div
-          id="google-section"
-          className={cn(
-            "card p-8 bg-white border border-border shadow-sm group transition-all duration-500",
-            user?.isGoogleConnected && "border-success/30 bg-success/5",
-          )}
-        >
-          <div className="flex items-center justify-between mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-bg-secondary border border-border flex items-center justify-center text-text-primary group-hover:scale-105 transition-transform shadow-sm">
-              <Mail className="w-7 h-7" />
-            </div>
-            {user?.isGoogleConnected ? (
-              <span className="badge badge-green px-3 py-1 font-bold text-[10px] tracking-widest uppercase flex items-center gap-2">
-                <CheckCircle2 className="w-3 h-3" /> Connected
-              </span>
-            ) : (
-              <span className="badge badge-gray px-3 py-1 font-bold text-[10px] tracking-widest uppercase">
-                Disconnected
-              </span>
+      {/* Tab Navigation */}
+      <div className="flex flex-wrap gap-2 p-1 bg-bg-secondary rounded-xl border border-border w-full sm:w-fit">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => { setActiveTab(tab.id); setError(null); setSuccess(null); }}
+            className={cn(
+              "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 relative",
+              activeTab === tab.id
+                ? "bg-white text-text-primary shadow-sm border border-border"
+                : "text-text-muted hover:text-text-primary"
             )}
-          </div>
+          >
+            <tab.icon className="w-4 h-4" />
+            {tab.label}
+            {tab.highlight && (
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-white" />
+            )}
+          </button>
+        ))}
+      </div>
 
-          <div className="space-y-4 mb-10">
-            <h3 className="text-xl font-bold text-text-primary tracking-tight">
-              Google / Gmail
-            </h3>
-            <p className="text-sm text-text-muted leading-relaxed font-medium">
-              Used to send personalized job applications from your own email
-              address. Requires outreach permissions.
-            </p>
-          </div>
-
-          {!user?.isGoogleConnected ? (
-            <button
-              onClick={handleGoogleConnect}
-              disabled={loading}
-              className="btn-primary w-full h-14 flex items-center justify-center gap-3"
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  Connect Google <ChevronRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          ) : (
-            <div className="p-4 bg-white border border-border rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-success" />
-                <span className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                  Sync Active
-                </span>
+      {/* GROQ API Key Tab */}
+      {activeTab === "groq" && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-6"
+        >
+          {/* How to get a key */}
+          <div className="card p-5 sm:p-8 bg-white border border-border shadow-sm">
+            <div className="flex flex-col sm:flex-row items-start gap-4 mb-6">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex items-center justify-center flex-shrink-0">
+                <Key className="w-6 h-6 sm:w-7 sm:h-7 text-amber-600" />
               </div>
-              <button onClick={handleGoogleDisconnect} disabled={loading} className="text-[10px] font-bold text-text-muted hover:text-danger uppercase tracking-widest transition-colors disabled:opacity-50">
-                Disconnect
+              <div className="flex-1 w-full">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1">
+                  <h3 className="text-lg sm:text-xl font-bold text-text-primary tracking-tight">
+                    Your GROQ API Key
+                  </h3>
+                  {user?.hasGroqKey ? (
+                    <span className="badge badge-green px-3 py-1 font-bold text-[10px] tracking-widest uppercase flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3 h-3" /> Active
+                    </span>
+                  ) : (
+                    <span className="badge badge-gray px-3 py-1 font-bold text-[10px] tracking-widest uppercase flex items-center gap-1.5">
+                      <AlertCircle className="w-3 h-3 text-amber-500" /> Not Set
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-text-muted leading-relaxed font-medium">
+                  AutoApply AI uses your own GROQ API key to generate emails and LinkedIn messages. GROQ is free — no credit card required.
+                </p>
+              </div>
+            </div>
+
+            {/* Instructions */}
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-xl p-5 mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Info className="w-4 h-4 text-blue-600" />
+                <p className="text-sm font-bold text-blue-900">How to get your free GROQ API key</p>
+              </div>
+              <ol className="space-y-2 text-sm text-blue-800 font-medium">
+                <li className="flex items-start gap-2">
+                  <span className="w-5 h-5 rounded-full bg-blue-200 text-blue-800 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                  <span>
+                    Visit{" "}
+                    <a
+                      href="https://console.groq.com/keys"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 font-bold underline underline-offset-2 inline-flex items-center gap-1"
+                    >
+                      console.groq.com/keys
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="w-5 h-5 rounded-full bg-blue-200 text-blue-800 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                  <span>Sign up or log in (it's free), then click <strong>"Create API Key"</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="w-5 h-5 rounded-full bg-blue-200 text-blue-800 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                  <span>Copy the key and paste it in the field below</span>
+                </li>
+              </ol>
+            </div>
+
+            {/* Current key status */}
+            {user?.hasGroqKey && maskedKey && (
+              <div className="p-4 bg-success/5 border border-success/20 rounded-xl flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-5 h-5 text-success" />
+                  <div>
+                    <p className="text-xs font-bold text-text-primary uppercase tracking-wider">Key Active</p>
+                    <p className="text-[10px] text-text-muted font-medium mt-0.5">Your key is securely encrypted and stored.</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleDeleteGroqKey}
+                  disabled={groqLoading}
+                  className="flex items-center gap-1.5 text-[10px] font-bold text-danger hover:text-red-700 uppercase tracking-widest transition-colors disabled:opacity-50"
+                >
+                  {groqLoading ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-3 h-3" />
+                  )}
+                  Remove
+                </button>
+              </div>
+            )}
+
+            {/* Key input */}
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-text-muted uppercase tracking-wider block">
+                {user?.hasGroqKey ? "Replace with new key" : "Enter your GROQ API key"}
+              </label>
+              <div className="relative">
+                <Key className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-placeholder" />
+                <input
+                  type={showKey ? "text" : "password"}
+                  className="input pl-12 pr-12 h-14 font-mono text-sm"
+                  placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  value={groqKey}
+                  onChange={(e) => setGroqKey(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSaveGroqKey()}
+                />
+                <button
+                  type="button"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-text-placeholder hover:text-text-muted transition-colors"
+                  onClick={() => setShowKey(!showKey)}
+                >
+                  {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <button
+                onClick={handleSaveGroqKey}
+                disabled={groqLoading || !groqKey.trim()}
+                className="btn-primary w-full h-14 flex items-center justify-center gap-3"
+              >
+                {groqLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <Key className="w-4 h-4" />
+                    Save GROQ API Key
+                  </>
+                )}
               </button>
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Telegram Section */}
-        <div
-          id="telegram-section"
-          className={cn(
-            "card p-8 bg-white border border-border shadow-sm group transition-all duration-500",
-            user?.isTelegramConnected && "border-success/30 bg-success/5",
-          )}
-        >
-          <div className="flex items-center justify-between mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-bg-secondary border border-border flex items-center justify-center text-text-primary group-hover:scale-105 transition-transform shadow-sm">
-              <Send className="w-7 h-7" />
+          {/* Free platform note */}
+          <div className="card p-6 bg-white border border-border shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Info className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-text-primary">AutoApply AI is completely free</p>
+                <p className="text-sm text-text-muted font-medium mt-0.5">
+                  There are no subscriptions or payment plans. You only need your own free GROQ API key to power AI features.
+                </p>
+              </div>
             </div>
-            {user?.isTelegramConnected ? (
-              <span className="badge badge-green px-3 py-1 font-bold text-[10px] tracking-widest uppercase flex items-center gap-2">
-                <CheckCircle2 className="w-3 h-3" /> Activated
-              </span>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Google Tab */}
+      {activeTab === "google" && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div
+            id="google-section"
+            className={cn(
+              "card p-5 sm:p-8 bg-white border border-border shadow-sm group transition-all duration-500",
+              user?.isGoogleConnected && "border-success/30 bg-success/5"
+            )}
+          >
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-bg-secondary border border-border flex items-center justify-center text-text-primary group-hover:scale-105 transition-transform shadow-sm">
+                <Mail className="w-6 h-6 sm:w-7 sm:h-7" />
+              </div>
+              {user?.isGoogleConnected ? (
+                <span className="badge badge-green px-3 py-1 font-bold text-[10px] tracking-widest uppercase flex items-center gap-2">
+                  <CheckCircle2 className="w-3 h-3" /> Connected
+                </span>
+              ) : (
+                <span className="badge badge-gray px-3 py-1 font-bold text-[10px] tracking-widest uppercase">
+                  Disconnected
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-4 mb-10">
+              <h3 className="text-xl font-bold text-text-primary tracking-tight">
+                Google / Gmail
+              </h3>
+              <p className="text-sm text-text-muted leading-relaxed font-medium">
+                Used to send personalized job applications from your own email
+                address. Requires outreach permissions.
+              </p>
+            </div>
+
+            {!user?.isGoogleConnected ? (
+              <button
+                onClick={handleGoogleConnect}
+                disabled={loading}
+                className="btn-primary w-full h-14 flex items-center justify-center gap-3"
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    Connect Google <ChevronRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
             ) : (
-              <span className="badge badge-gray px-3 py-1 font-bold text-[10px] tracking-widest uppercase">
-                Inactive
-              </span>
+              <div className="p-4 bg-white border border-border rounded-xl flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-5 h-5 text-success" />
+                  <span className="text-xs font-bold text-text-primary uppercase tracking-wider">
+                    Sync Active
+                  </span>
+                </div>
+                <button
+                  onClick={handleGoogleDisconnect}
+                  disabled={loading}
+                  className="text-[10px] font-bold text-text-muted hover:text-danger uppercase tracking-widest transition-colors disabled:opacity-50"
+                >
+                  Disconnect
+                </button>
+              </div>
             )}
           </div>
+        </motion.div>
+      )}
 
-          <div className="space-y-4 mb-8">
-            <h3 className="text-xl font-bold text-text-primary tracking-tight">
-              Telegram Sync
-            </h3>
-            <p className="text-sm text-text-muted leading-relaxed font-medium">
-              Used to monitor job channels and extract opportunities in
-              real-time. Requires phone verification.
-            </p>
-          </div>
-
-          {!user?.isTelegramConnected ? (
-            <div className="space-y-4">
-              {step === "phone" ? (
-                <div className="space-y-4">
-                  <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-placeholder" />
-                    <input
-                      type="tel"
-                      className="input pl-12 h-14 font-medium"
-                      placeholder="+91 99999 99999"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                    />
-                  </div>
-                  <button
-                    onClick={handleSendOtp}
-                    disabled={loading || !phone}
-                    className="btn-primary w-full h-14 flex items-center justify-center gap-3"
-                  >
-                    {loading ? (
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                    ) : (
-                      <>
-                        Send Verification Code{" "}
-                        <Smartphone className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </div>
+      {/* Telegram Tab */}
+      {activeTab === "telegram" && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div
+            id="telegram-section"
+            className={cn(
+              "card p-5 sm:p-8 bg-white border border-border shadow-sm group transition-all duration-500",
+              user?.isTelegramConnected && "border-success/30 bg-success/5"
+            )}
+          >
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-bg-secondary border border-border flex items-center justify-center text-text-primary group-hover:scale-105 transition-transform shadow-sm">
+                <Send className="w-6 h-6 sm:w-7 sm:h-7" />
+              </div>
+              {user?.isTelegramConnected ? (
+                <span className="badge badge-green px-3 py-1 font-bold text-[10px] tracking-widest uppercase flex items-center gap-2">
+                  <CheckCircle2 className="w-3 h-3" /> Activated
+                </span>
               ) : (
-                <div className="space-y-4">
-                  <div className="relative">
-                    <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-placeholder" />
-                    <input
-                      type="text"
-                      maxLength={5}
-                      className="input pl-12 h-14 font-bold tracking-[0.5em] text-center text-xl"
-                      placeholder="······"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value)}
-                    />
-                  </div>
-                  <div className="flex gap-3">
+                <span className="badge badge-gray px-3 py-1 font-bold text-[10px] tracking-widest uppercase">
+                  Inactive
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-4 mb-8">
+              <h3 className="text-xl font-bold text-text-primary tracking-tight">
+                Telegram Sync
+              </h3>
+              <p className="text-sm text-text-muted leading-relaxed font-medium">
+                Used to monitor job channels and extract opportunities in
+                real-time. Requires phone verification.
+              </p>
+            </div>
+
+            {!user?.isTelegramConnected ? (
+              <div className="space-y-4">
+                {step === "phone" ? (
+                  <div className="space-y-4">
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-placeholder" />
+                      <input
+                        type="tel"
+                        className="input pl-12 h-14 font-medium"
+                        placeholder="+91 99999 99999"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                      />
+                    </div>
                     <button
-                      onClick={() => setStep("phone")}
-                      className="btn-secondary flex-1 h-12 text-[10px] uppercase font-bold tracking-widest"
-                    >
-                      Back
-                    </button>
-                    <button
-                      onClick={handleVerifyOtp}
-                      disabled={loading || otp.length < 5}
-                      className="btn-primary flex-[2] h-12 flex items-center justify-center gap-3 text-[10px] uppercase font-bold tracking-widest"
+                      onClick={handleSendOtp}
+                      disabled={loading || !phone}
+                      className="btn-primary w-full h-14 flex items-center justify-center gap-3"
                     >
                       {loading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-5 h-5 animate-spin" />
                       ) : (
-                        <>Verify OTP</>
+                        <>
+                          Send Verification Code{" "}
+                          <Smartphone className="w-4 h-4" />
+                        </>
                       )}
                     </button>
                   </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="p-4 bg-white border border-border rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-success" />
-                <span className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                  Sync Active
-                </span>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="relative">
+                      <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-placeholder" />
+                      <input
+                        type="text"
+                        maxLength={5}
+                        className="input pl-12 h-14 font-bold tracking-[0.5em] text-center text-xl"
+                        placeholder="······"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => setStep("phone")}
+                        className="btn-secondary flex-1 h-12 text-[10px] uppercase font-bold tracking-widest"
+                      >
+                        Back
+                      </button>
+                      <button
+                        onClick={handleVerifyOtp}
+                        disabled={loading || otp.length < 5}
+                        className="btn-primary flex-[2] h-12 flex items-center justify-center gap-3 text-[10px] uppercase font-bold tracking-widest"
+                      >
+                        {loading ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <>Verify OTP</>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-              <button onClick={handleTelegramDisconnect} disabled={loading} className="text-[10px] font-bold text-text-muted hover:text-danger uppercase tracking-widest transition-colors disabled:opacity-50">
-                Reset / Disconnect
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+            ) : (
+              <div className="p-4 bg-white border border-border rounded-xl flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-5 h-5 text-success" />
+                  <span className="text-xs font-bold text-text-primary uppercase tracking-wider">
+                    Sync Active
+                  </span>
+                </div>
+                <button
+                  onClick={handleTelegramDisconnect}
+                  disabled={loading}
+                  className="text-[10px] font-bold text-text-muted hover:text-danger uppercase tracking-widest transition-colors disabled:opacity-50"
+                >
+                  Reset / Disconnect
+                </button>
+              </div>
+            )}
+          </div>
+        </motion.div>
+      )}
 
-      {/* Additional Info */}
+      {/* Security & Privacy Note */}
       <div className="card p-8 bg-white border border-border shadow-sm relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/[0.03] rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
@@ -338,8 +603,9 @@ export default function SettingsPage() {
               Security & Privacy
             </h4>
             <p className="text-text-muted text-sm font-medium leading-relaxed max-w-xl">
-              AutoApply uses end-to-end encryption for all integration tokens.
-              We never store your actual passwords or personal message content.
+              Your GROQ API key and integration tokens are stored securely. We
+              never store your actual passwords or personal message content. Your key
+              is used only to generate AI content on your behalf.
             </p>
           </div>
           <button className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0">
