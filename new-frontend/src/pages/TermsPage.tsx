@@ -28,7 +28,7 @@ export default function TermsPage() {
         <div className="mb-12">
           <p className="text-xs font-bold text-primary uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-extrabold text-text-primary tracking-tight mb-4">Terms & Conditions</h1>
-          <p className="text-text-muted text-sm font-medium">Last updated: June 7, 2026</p>
+          <p className="text-text-muted text-sm font-medium">Last updated: June 21, 2026</p>
         </div>
 
         <div className="space-y-10 text-text-secondary">
@@ -70,7 +70,7 @@ export default function TermsPage() {
               <li>Complying with GROQ's own Terms of Service</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              We encrypt your API key before storage and handle it with strict security measures as described in our Privacy Policy. However, you should treat your API key as sensitive credentials and not share it with others.
+              We encrypt your API key before storage using industry-standard methods and handle it with strict security measures as described in our Privacy Policy. However, you should treat your API key as sensitive credentials and not share it with others.
             </p>
           </section>
 
@@ -104,15 +104,16 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-text-primary mb-3">7. AI-Generated Content</h2>
+            <h2 className="text-xl font-bold text-text-primary mb-3">7. AI-Generated Content & Automatic Sending</h2>
             <p className="leading-relaxed">
-              AutoApply AI uses AI to generate application emails and messages on your behalf. You acknowledge that:
+              AutoApply AI uses AI to generate application emails and LinkedIn messages on your behalf. You acknowledge and agree that:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li>AI-generated content may not always be perfectly tailored to every job posting</li>
-              <li>You are responsible for reviewing and approving any AI-generated content before it is sent (where applicable)</li>
-              <li>AutoApply AI does not guarantee any specific job application outcome or interview invitation</li>
-              <li>You should not misrepresent AI-generated content as entirely your own writing to employers who prohibit AI-assisted applications</li>
+              <li>Based on the settings you configure, AutoApply AI may automatically generate <strong>and send</strong> application emails on your behalf through your connected Gmail account, without requiring your review of each individual message before it is sent.</li>
+              <li>You remain solely responsible for reviewing the accuracy, legality, and appropriateness of any applications, emails, or messages sent through your connected accounts, whether reviewed beforehand or sent automatically.</li>
+              <li>AI-generated content may not always be perfectly tailored to every job posting.</li>
+              <li>AutoApply AI acts only as an automation tool and does not guarantee any specific job application outcome, interview invitation, or hiring decision.</li>
+              <li>You should not misrepresent AI-generated content as entirely your own writing to employers who prohibit AI-assisted applications.</li>
             </ul>
           </section>
 
@@ -123,13 +124,13 @@ export default function TermsPage() {
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
               <li>Any failed job applications or missed opportunities</li>
-              <li>Errors in AI-generated content</li>
+              <li>Errors in AI-generated content, including content sent automatically on your behalf</li>
               <li>Service interruptions or downtime</li>
               <li>Actions taken by third-party platforms (Telegram, Google, GROQ)</li>
               <li>Any indirect, incidental, or consequential damages arising from use of the Service</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              The Service is provided "as is" and "as available" without warranties of any kind, express or implied.
+              The Service is provided "as is" and "as available," without warranties of any kind, express or implied, including any warranty of uninterrupted operation, error-free performance, or accuracy of AI-generated content.
             </p>
           </section>
 
