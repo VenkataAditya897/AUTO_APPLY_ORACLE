@@ -4,7 +4,7 @@ from app.services.email_generator import generate_email
 from app.services.email_sender import send_email
 
 
-def process_email_job(db, job, user_id):
+def process_email_job(db, job, user_id, send_after_generate=True):
     try:
         from app.models.user import User
         from app.models.google_account import GoogleAccount
@@ -64,8 +64,8 @@ def process_email_job(db, job, user_id):
         subject = email.get("subject")
         body = email.get("body")
 
-        # ✅ SEND EMAIL
-        if job.emails and len(job.emails) > 0:
+        # ✅ SEND EMAIL (only if send_after_generate is True)
+        if send_after_generate and job.emails and len(job.emails) > 0:
             profile = user_data.get("profile")
             resume_path = profile.resume_url if profile else None
 
@@ -77,6 +77,13 @@ def process_email_job(db, job, user_id):
                 body,
                 attachment_path=resume_path
             )
+        elif not send_after_generate:
+            # Generate only — save content but keep status as pending
+            job.generated_subject = subject
+            job.generated_body = body
+            job.status = "pending"
+            db.commit()
+            return True
         else:
             success = False
 

@@ -77,7 +77,10 @@ export default function EmailsPage() {
           status: item.status ? item.status.toUpperCase() : 'PENDING',
           hasAttachment: !!item.attachment_path,
           jobPost: item.message || '',
+          // Ensure the UTC timestamp from backend is parsed correctly by appending Z
           createdAt: item.created_at
+            ? (item.created_at.endsWith('Z') ? item.created_at : item.created_at + 'Z')
+            : item.created_at
         }));
         
         setEmails(data);

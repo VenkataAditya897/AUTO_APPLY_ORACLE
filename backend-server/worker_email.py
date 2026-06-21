@@ -23,8 +23,8 @@ while True:
 
         if job:
             print(f"📤 Processing job {job_id}")
-
-            success = process_email_job(db, job, job.user_id)
+            send_after_generate = job_data.get("send_after_generate", True)
+            success = process_email_job(db, job, job.user_id, send_after_generate=send_after_generate)
 
             if success:
                 print(f"✅ Job {job.id} completed")

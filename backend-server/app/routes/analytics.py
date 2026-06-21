@@ -398,10 +398,11 @@ def regenerate_email(
 
     db.commit()
 
-    # push back to queue
+    # push back to queue — generate only, do NOT auto-send
     push_job({
         "job_id": job.id,
-        "type": "email"
+        "type": "email",
+        "send_after_generate": False
     })
 
     return {"message": "regeneration started"}
