@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
         <div className="mb-12">
           <p className="text-xs font-bold text-primary uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-extrabold text-text-primary tracking-tight mb-4">Privacy Policy</h1>
-          <p className="text-text-muted text-sm font-medium">Last updated: June 21, 2026</p>
+          <p className="text-text-muted text-sm font-medium">Last updated: June 7, 2026</p>
         </div>
 
         <div className="space-y-10 text-text-secondary">
@@ -55,35 +55,19 @@ export default function PrivacyPolicyPage() {
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.3 GROQ API Key</h3>
             <p className="leading-relaxed">
-              AutoApply AI uses a "bring your own key" model. You provide your personal GROQ API key, which is used to power AI generation features. <strong>Your API key is encrypted before storage using industry-standard encryption methods and is only decrypted in memory when needed to provide the service.</strong> It is never stored in plain text, never logged, and never exposed in API responses. It is cleared from memory immediately after use.
+              AutoApply AI uses a "bring your own key" model. You provide your personal GROQ API key, which is used to power AI generation features. <strong>Your API key is encrypted using AES-256 (Fernet symmetric encryption) before being stored in our database.</strong> It is never stored in plain text, never logged, never exposed in API responses, and is only decrypted in memory at the moment of AI generation. It is deleted from memory immediately after use.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.4 Telegram Account Data</h3>
             <p className="leading-relaxed">
-              If you connect your Telegram account, we store your Telegram phone number and session token to monitor job channels on your behalf. We only access messages from Telegram channels that you explicitly connect or subscribe to through the Service. Relevant job-related messages from those channels may be stored and processed in order to identify job opportunities, generate applications, and maintain your application history. We do not read your private messages or any channels you have not added.
+              If you connect your Telegram account, we store your Telegram phone number and session token to monitor job channels on your behalf. We only read messages from channels you explicitly add. We do not read private messages.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.5 Google / Gmail Integration</h3>
             <p className="leading-relaxed">
-              If you connect Gmail, we request only the permissions necessary to send emails on your behalf through your Gmail account, along with basic account information (your email address) to identify your connection. We store the OAuth credentials required to send these emails. We do not request, access, or read your inbox, contacts, or any other Gmail or Google Account data, and we do not use this data for advertising.
-            </p>
-            <p className="leading-relaxed mt-3">
-              Our use and transfer of information received from Google APIs will adhere to the{' '}
-              <a
-                href="https://developers.google.com/terms/api-services-user-data-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-semibold underline"
-              >
-                Google API Services User Data Policy
-              </a>
-              , including the Limited Use requirements.
+              If you connect Gmail, we store an OAuth access token to send emails on your behalf. We use the minimum required Gmail permissions (sending only). We do not read your inbox.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.6 Job Application Data</h3>
             <p className="leading-relaxed">
               We store records of job opportunities found, AI-generated email subjects/bodies, and application statuses (sent, pending, failed). This data is used to display your application history in the dashboard.
-            </p>
-            <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.7 AI Processing of Your Data</h3>
-            <p className="leading-relaxed">
-              To generate personalized application content, portions of your profile information (such as your name, skills, experience, and education) along with the relevant job posting content may be transmitted to third-party AI providers (currently GROQ) using the API credentials you supply. This data is used solely to produce your application content and is not used by us to train any AI models.
             </p>
           </section>
 
@@ -106,7 +90,7 @@ export default function PrivacyPolicyPage() {
               We take data security seriously. Key measures include:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li><strong>GROQ API Key Encryption:</strong> Encrypted using industry-standard encryption methods before storage. Only decrypted in memory during AI generation and never persisted in decrypted form.</li>
+              <li><strong>GROQ API Key Encryption:</strong> Encrypted with AES-256 (Fernet) before storage. Only decrypted in memory during AI generation and never persisted in decrypted form.</li>
               <li><strong>HTTPS-only:</strong> All data transmitted between your browser and our servers is encrypted in transit.</li>
               <li><strong>Authentication:</strong> Handled by Clerk with industry-standard JWT tokens.</li>
               <li><strong>Access control:</strong> Each user can only access their own data. Admin access requires explicit email verification.</li>
@@ -117,7 +101,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention</h2>
             <p className="leading-relaxed">
-              Your data is retained as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, API keys, application history, and integration tokens within 30 days. Upon request, you may also ask for a copy of the personal data associated with your account before it is deleted.
+              Your data is retained as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, API keys, application history, and integration tokens within 30 days.
             </p>
           </section>
 
@@ -127,9 +111,9 @@ export default function PrivacyPolicyPage() {
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
               <li><strong>Clerk</strong> — Authentication and user management</li>
               <li><strong>Supabase / PostgreSQL</strong> — Database hosting</li>
-              <li><strong>GROQ</strong> — AI-powered content generation using your own API credentials</li>
-              <li><strong>Google APIs</strong> — Gmail integration, used only to send emails on your behalf</li>
-              <li><strong>Telegram (Telethon)</strong> — Job channel monitoring</li>
+              <li><strong>GROQ</strong> — AI inference (using your own key)</li>
+              <li><strong>Google APIs</strong> — Gmail OAuth integration</li>
+              <li><strong>Telegram (Telethon)</strong> — Channel monitoring</li>
             </ul>
             <p className="mt-3 leading-relaxed">Each of these services has their own privacy policies. We recommend reviewing them if you have concerns.</p>
           </section>
@@ -140,7 +124,6 @@ export default function PrivacyPolicyPage() {
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
               <li>Access the personal data we hold about you</li>
               <li>Correct inaccurate data</li>
-              <li>Request a copy (export) of your personal data</li>
               <li>Request deletion of your data</li>
               <li>Disconnect integrations (Gmail, Telegram) at any time from Settings</li>
               <li>Remove your GROQ API key at any time from Settings</li>
