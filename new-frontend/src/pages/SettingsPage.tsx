@@ -20,12 +20,13 @@ import API from "@/services/api";
 
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"groq" | "google" | "telegram">(
     "groq"
   );
@@ -608,7 +609,10 @@ export default function SettingsPage() {
               is used only to generate AI content on your behalf.
             </p>
           </div>
-          <button className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0">
+          <button
+            onClick={() => navigate('/privacy')}
+            className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0"
+          >
             View Privacy Policy
           </button>
         </div>
