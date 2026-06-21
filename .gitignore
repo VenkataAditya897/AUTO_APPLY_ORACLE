@@ -48,3 +48,9 @@ Thumbs.db
 # ======================
 last_fetch.txt
 project_structure_report.txt
+
+# ======================
+# Scraper Data
+# ======================
+Z_nas-scraper/pending_messages.json
+Z_nas-scraper/scraped_posts.json

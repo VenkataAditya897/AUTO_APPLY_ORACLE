@@ -64,7 +64,8 @@ def add_manual_message(
     # ---------- QUEUE ----------
     push_job({
         "job_id": job.id,
-        "type": job.type
+        "type": job.type,
+        "send_after_generate": data.auto_send
     })
 
     return {

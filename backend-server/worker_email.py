@@ -27,8 +27,13 @@ while True:
             success = process_email_job(db, job, job.user_id, send_after_generate=send_after_generate)
 
             if success:
-                print(f"✅ Job {job.id} completed")
-                job.status = "sent"
+                if send_after_generate:
+                    # Email was generated AND sent — mark as sent
+                    print(f"✅ Job {job.id} sent")
+                    job.status = "sent"
+                else:
+                    # Email was generated only — keep status as pending, content is ready
+                    print(f"📝 Job {job.id} generated (pending manual send)")
                 notify_frontend(job.user_id)
             else:
                 if job.status == "failed":
@@ -42,7 +47,8 @@ while True:
 
                         push_job({
                             "job_id": job.id,
-                            "type": "email"
+                            "type": "email",
+                            "send_after_generate": send_after_generate
                         })
                     else:
                         print(f"❌ Job {job.id} failed")

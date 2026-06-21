@@ -21,7 +21,8 @@ export default function ManualInput() {
     }
     setLoading(true);
     try {
-      await API.post('/manual/add', { text: content });
+      const autoSend = localStorage.getItem('autoSend') === 'true';
+      await API.post('/manual/add', { text: content, auto_send: autoSend });
       setContent('');
     } catch (error) {
       console.error('Failed to add job manually', error);

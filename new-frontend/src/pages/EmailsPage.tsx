@@ -52,6 +52,8 @@ export default function EmailsPage() {
   const [sentConfirmIds, setSentConfirmIds] = useState<Set<string>>(new Set());
   const [sendingIds, setSendingIds] = useState<Set<string>>(new Set());
   const [regeneratingIds, setRegeneratingIds] = useState<Set<string>>(new Set());
+  // Track emails that were manually regenerated — always require manual send for these
+  const [regeneratedIds, setRegeneratedIds] = useState<Set<string>>(new Set());
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -124,6 +126,8 @@ export default function EmailsPage() {
     try {
       // Only regenerate — never auto-send on regenerate
       await API.post(`/analytics/emails/regenerate/${id}`);
+      // Mark as regenerated so the UI always shows a manual Send button
+      setRegeneratedIds(prev => new Set(prev).add(id));
       refreshData();
     } catch (error) {
       console.error('Failed to regenerate email', error);
@@ -147,6 +151,8 @@ export default function EmailsPage() {
     try {
       await API.post(`/analytics/emails/send/${id}`);
       setSentConfirmIds(prev => new Set(prev).add(id));
+      // Remove from regeneratedIds once sent so it shows Application Sent
+      setRegeneratedIds(prev => { const s = new Set(prev); s.delete(id); return s; });
       setTimeout(() => {
         setSentConfirmIds(prev => { const s = new Set(prev); s.delete(id); return s; });
         refreshData();
@@ -386,36 +392,34 @@ export default function EmailsPage() {
                                       <RefreshCw className={cn("w-4 h-4", regeneratingIds.has(email.id) && "animate-spin")} />
                                       {regeneratingIds.has(email.id) ? 'Regenerating...' : 'Regenerate'}
                                     </button>
-                                    {/* Show Send button only when auto-send is OFF and email is not already sent */}
-                                    {!autoSend && email.status !== 'SENT' && (
-                                      sentConfirmIds.has(email.id) ? (
-                                        <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
-                                          <CheckCircle2 className="w-4 h-4" /> Sent!
-                                        </div>
-                                      ) : (
-                                        <button
-                                          onClick={() => handleSend(email.id)}
-                                          disabled={sendingIds.has(email.id)}
-                                          className="flex-1 btn-primary py-2.5 text-sm flex items-center justify-center gap-2 disabled:opacity-60"
-                                        >
-                                          {sendingIds.has(email.id) ? (
-                                            <><RefreshCw className="w-4 h-4 animate-spin" /> Sending...</>
-                                          ) : (
-                                            <><SendIcon className="w-4 h-4" /> Send Application</>
-                                          )}
-                                        </button>
-                                      )
-                                    )}
-                                    {autoSend && email.status !== 'SENT' && (
-                                      <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-primary/70 bg-primary/5 border border-primary/15 rounded-xl">
-                                        <Zap className="w-4 h-4 fill-primary/30 text-primary" /> Auto-Send Active
-                                      </div>
-                                    )}
-                                    {email.status === 'SENT' && (
-                                      <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
-                                        <CheckCircle2 className="w-4 h-4" /> Application Sent
-                                      </div>
-                                    )}
+                                     {email.status !== 'SENT' && (
+                                       sentConfirmIds.has(email.id) ? (
+                                         <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
+                                           <CheckCircle2 className="w-4 h-4" /> Sent!
+                                         </div>
+                                       ) : (!autoSend || regeneratedIds.has(email.id)) ? (
+                                         <button
+                                           onClick={() => handleSend(email.id)}
+                                           disabled={sendingIds.has(email.id)}
+                                           className="flex-1 btn-primary py-2.5 text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                                         >
+                                           {sendingIds.has(email.id) ? (
+                                             <><RefreshCw className="w-4 h-4 animate-spin" /> Sending...</>
+                                           ) : (
+                                             <><SendIcon className="w-4 h-4" /> Send Application</>
+                                           )}
+                                         </button>
+                                       ) : (
+                                         <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-primary/70 bg-primary/5 border border-primary/15 rounded-xl">
+                                           <Zap className="w-4 h-4 fill-primary/30 text-primary" /> Auto-Send Active
+                                         </div>
+                                       )
+                                     )}
+                                     {email.status === 'SENT' && (
+                                       <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
+                                         <CheckCircle2 className="w-4 h-4" /> Application Sent
+                                       </div>
+                                     )}
                                   </div>
                                 </div>
                               </div>
