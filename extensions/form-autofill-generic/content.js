@@ -1,4 +1,4 @@
-const BASE_URL = "http://autoapply-ai.duckdns.org/autofill";
+const BASE_URL = "https://autoapply-ai.duckdns.org/autofill";
 
 if (!window.__GENERIC__) {
   window.__GENERIC__ = true;

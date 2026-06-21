@@ -36,14 +36,14 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">1. Acceptance of Terms</h2>
             <p className="leading-relaxed">
-              By creating an account or using AutoApply AI ("the Service"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Service. These terms apply to all users of the Service.
+              By creating an account or using AutoApply.ai ("the Service"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Service. These terms apply to all users of the Service.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">2. Description of Service</h2>
             <p className="leading-relaxed">
-              AutoApply AI is an AI-powered job application automation platform that monitors Telegram channels for job postings, generates personalized application emails and LinkedIn messages using AI, and sends those applications via your connected Gmail account. The AI generation features require you to provide your own GROQ API key (obtainable for free at console.groq.com).
+              AutoApply.ai is an AI-powered job application automation platform. It monitors Telegram channels you explicitly authorize, generates personalized application emails and LinkedIn outreach messages using AI, and sends those applications via your connected Gmail account. AI generation features require you to provide your own GROQ API key (obtainable at console.groq.com). AutoApply.ai is an automation tool only — it does not guarantee employment outcomes or interview invitations.
             </p>
           </section>
 
@@ -70,21 +70,21 @@ export default function TermsPage() {
               <li>Complying with GROQ's own Terms of Service</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              We encrypt your API key before storage and handle it with strict security measures as described in our Privacy Policy. However, you should treat your API key as sensitive credentials and not share it with others.
+              Your API key is stored securely and handled in accordance with our Privacy Policy. You should treat your API key as sensitive credentials and not share it with others.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Acceptable Use</h2>
-            <p className="leading-relaxed">You agree to use AutoApply AI only for lawful purposes. You must NOT:</p>
+            <p className="leading-relaxed">You agree to use AutoApply.ai only for lawful and genuine job-seeking purposes. You must NOT:</p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li>Use the Service to send spam, unsolicited messages, or harassing communications</li>
-              <li>Misrepresent your identity, qualifications, or experience in generated applications</li>
-              <li>Use the Service to apply for jobs you have no genuine interest in or qualifications for</li>
-              <li>Attempt to circumvent, disable, or interfere with security features of the Service</li>
-              <li>Use the Service for any fraudulent or deceptive purpose</li>
-              <li>Violate the terms of service of Telegram, Google, GROQ, or any other platform integrated with the Service</li>
-              <li>Reverse engineer, scrape, or attempt to extract the Service's source code</li>
+              <li>Use the Service to send spam, unsolicited bulk messages, or harassing communications to employers or recruiters</li>
+              <li>Submit fraudulent job applications or misrepresent your identity, qualifications, or experience</li>
+              <li>Impersonate another person or entity in any application or outreach message</li>
+              <li>Use the Service for any deceptive, abusive, or unlawful purpose</li>
+              <li>Attempt to circumvent, disable, or interfere with any security or access control features of the Service</li>
+              <li>Misuse or abuse connected third-party services including Gmail, Telegram, or GROQ in ways that violate their respective terms of service</li>
+              <li>Reverse engineer, scrape, or attempt to extract the Service's source code or proprietary systems</li>
             </ul>
           </section>
 
@@ -94,42 +94,45 @@ export default function TermsPage() {
               The Service integrates with third-party platforms including Telegram, Google (Gmail), and GROQ. By connecting these services, you:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li>Authorize AutoApply AI to act on your behalf within those platforms</li>
-              <li>Acknowledge that you remain responsible for complying with those platforms' terms of service</li>
-              <li>Understand that AutoApply AI is not affiliated with, endorsed by, or officially partnered with these platforms</li>
+              <li><strong>Telegram:</strong> You explicitly authorize AutoApply.ai to access and monitor only the Telegram channels you add. You remain responsible for complying with Telegram's Terms of Service. AutoApply.ai uses Telethon to access these channels programmatically.</li>
+              <li><strong>Gmail:</strong> You authorize AutoApply.ai to send job application emails through your connected Gmail account on your behalf. You remain responsible for all emails sent from your account, including their content and recipients. Gmail access is used solely for outbound sending.</li>
+              <li><strong>GROQ:</strong> You authorize use of your provided GROQ API key to generate application content. You must comply with GROQ's Terms of Service and are responsible for any usage on your key.</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              We may terminate integrations at any time if they become unavailable or violate platform policies.
+              AutoApply.ai is not affiliated with, endorsed by, or officially partnered with Telegram, Google, or GROQ. We may modify or terminate integrations at any time if they become unavailable or incompatible with platform policies.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">7. AI-Generated Content</h2>
             <p className="leading-relaxed">
-              AutoApply AI uses AI to generate application emails and messages on your behalf. You acknowledge that:
+              AutoApply.ai uses AI (via GROQ models) to generate application emails and outreach messages on your behalf. You acknowledge that:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li>AI-generated content may not always be perfectly tailored to every job posting</li>
-              <li>You are responsible for reviewing and approving any AI-generated content before it is sent (where applicable)</li>
-              <li>AutoApply AI does not guarantee any specific job application outcome or interview invitation</li>
-              <li>You should not misrepresent AI-generated content as entirely your own writing to employers who prohibit AI-assisted applications</li>
+              <li>AI-generated content may contain inaccuracies, errors, or content that is not perfectly suited to a specific job posting</li>
+              <li>You are responsible for reviewing AI-generated content before it is sent, where review options are available</li>
+              <li>You are responsible for the accuracy of information in your profile and resume, which forms the basis of generated content</li>
+              <li>AutoApply.ai does not guarantee any specific job application outcome, interview invitation, job offer, or employment result</li>
+              <li>Hiring decisions are made exclusively by employers and are outside the control of AutoApply.ai</li>
+              <li>You should use your own judgment about whether AI-generated content appropriately represents you before it is sent</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">8. Limitation of Liability</h2>
             <p className="leading-relaxed">
-              To the maximum extent permitted by applicable law, AutoApply AI and its operators shall not be liable for:
+              To the maximum extent permitted by applicable law, AutoApply.ai and its operators shall not be liable for:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li>Any failed job applications or missed opportunities</li>
-              <li>Errors in AI-generated content</li>
-              <li>Service interruptions or downtime</li>
-              <li>Actions taken by third-party platforms (Telegram, Google, GROQ)</li>
-              <li>Any indirect, incidental, or consequential damages arising from use of the Service</li>
+              <li>Any failed job applications, missed opportunities, or employment outcomes</li>
+              <li>Hiring decisions made by employers or third parties</li>
+              <li>Inaccuracies or errors in AI-generated content</li>
+              <li>Service interruptions, downtime, or data loss</li>
+              <li>Actions, outages, or policy changes by third-party platforms (Telegram, Google, GROQ, Clerk, etc.)</li>
+              <li>Any indirect, incidental, special, or consequential damages arising from your use of the Service</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              The Service is provided "as is" and "as available" without warranties of any kind, express or implied.
+              AutoApply.ai is an automation platform only. It facilitates the job application process but has no control over how employers respond to applications. The Service is provided "as is" and "as available" without warranties of any kind, express or implied.
             </p>
           </section>
 

@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">1. Who We Are</h2>
             <p className="leading-relaxed">
-              AutoApply AI ("we", "us", or "our") is an AI-powered job application automation platform. We help job seekers automatically discover, process, and respond to job opportunities found in Telegram channels, using AI to generate personalized application emails and LinkedIn outreach messages.
+              AutoApply.ai ("we", "us", or "our") is an AI-powered job application automation platform. We help job seekers discover and respond to job opportunities posted in Telegram channels they explicitly follow, using AI to generate personalized application emails and LinkedIn outreach messages sent through their own connected Gmail account.
             </p>
             <p className="leading-relaxed mt-3">
               For questions, contact us at: <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>
@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-xl font-bold text-text-primary mb-3">2. Information We Collect</h2>
             <h3 className="text-base font-bold text-text-primary mb-2">2.1 Account Information</h3>
             <p className="leading-relaxed">
-              When you create an account, we collect your email address. Authentication is handled by Clerk, a secure third-party authentication provider. We do not store passwords directly.
+              When you create an account, we collect your email address. Authentication is handled by Clerk, a secure third-party provider. We do not store passwords directly.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.2 Profile & Resume Data</h3>
             <p className="leading-relaxed">
@@ -55,30 +55,34 @@ export default function PrivacyPolicyPage() {
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.3 GROQ API Key</h3>
             <p className="leading-relaxed">
-              AutoApply AI uses a "bring your own key" model. You provide your personal GROQ API key, which is used to power AI generation features. <strong>Your API key is encrypted using AES-256 (Fernet symmetric encryption) before being stored in our database.</strong> It is never stored in plain text, never logged, never exposed in API responses, and is only decrypted in memory at the moment of AI generation. It is deleted from memory immediately after use.
+              AutoApply.ai uses a "bring your own key" model. You provide your personal GROQ API key, which powers AI generation features. Your API key is stored securely and handled with strict access controls. It is used solely to facilitate AI content generation and is not shared with any third party beyond GROQ's own infrastructure.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.4 Telegram Account Data</h3>
             <p className="leading-relaxed">
-              If you connect your Telegram account, we store your Telegram phone number and session token to monitor job channels on your behalf. We only read messages from channels you explicitly add. We do not read private messages.
+              If you connect your Telegram account, we store your phone number and a session token (via Telethon) to monitor job-related channels on your behalf. We only access messages from Telegram channels you explicitly add to AutoApply.ai. We do not intentionally access your private chats, personal conversations, or direct messages.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.5 Google / Gmail Integration</h3>
             <p className="leading-relaxed">
-              If you connect Gmail, we store an OAuth access token to send emails on your behalf. We use the minimum required Gmail permissions (sending only). We do not read your inbox.
+              If you connect Gmail, we store an OAuth token to send application emails on your behalf. Gmail access is used solely for sending job application emails and related outreach — we do not read your inbox or use your email data for advertising or any other purpose.
             </p>
-            <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.6 Job Application Data</h3>
+            <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.6 AI Processing Data</h3>
             <p className="leading-relaxed">
-              We store records of job opportunities found, AI-generated email subjects/bodies, and application statuses (sent, pending, failed). This data is used to display your application history in the dashboard.
+              To generate application content, your profile data, resume details, job descriptions, and relevant context may be sent to GROQ's language models via your own GROQ API key. This data is transmitted solely for the purpose of generating application emails and LinkedIn outreach messages. We do not use this data for model training or any purpose beyond generation.
+            </p>
+            <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.7 Job Application Data</h3>
+            <p className="leading-relaxed">
+              We store records of job opportunities found, AI-generated email content, and application statuses (sent, pending, failed). This data is used to display your application history and analytics in the dashboard.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">3. How We Use Your Information</h2>
             <ul className="space-y-2 list-disc pl-5 leading-relaxed">
-              <li>To create and manage your AutoApply AI account</li>
-              <li>To generate AI-powered job application emails and LinkedIn messages on your behalf</li>
-              <li>To monitor Telegram job channels you have subscribed to</li>
-              <li>To send job application emails via your connected Gmail account</li>
-              <li>To display your application history and analytics</li>
+              <li>To create and manage your AutoApply.ai account</li>
+              <li>To generate AI-powered job application emails and LinkedIn outreach messages on your behalf</li>
+              <li>To monitor Telegram job channels you have explicitly added to the platform</li>
+              <li>To send job application emails through your connected Gmail account</li>
+              <li>To display your application history and analytics in the dashboard</li>
               <li>To improve the reliability and performance of our service</li>
               <li>To contact you about important service updates (not marketing)</li>
             </ul>
@@ -87,35 +91,38 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">4. Data Security</h2>
             <p className="leading-relaxed">
-              We take data security seriously. Key measures include:
+              We take the security of your data seriously and implement appropriate technical and organizational measures to protect it. These include:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li><strong>GROQ API Key Encryption:</strong> Encrypted with AES-256 (Fernet) before storage. Only decrypted in memory during AI generation and never persisted in decrypted form.</li>
-              <li><strong>HTTPS-only:</strong> All data transmitted between your browser and our servers is encrypted in transit.</li>
-              <li><strong>Authentication:</strong> Handled by Clerk with industry-standard JWT tokens.</li>
-              <li><strong>Access control:</strong> Each user can only access their own data. Admin access requires explicit email verification.</li>
-              <li><strong>No third-party data sharing:</strong> We do not sell or share your personal data with third parties for advertising purposes.</li>
+              <li><strong>Secure Credential Storage:</strong> Sensitive credentials such as API keys and OAuth tokens are stored securely and are not accessible in plain text.</li>
+              <li><strong>Data in Transit:</strong> All communication between your browser and our servers is transmitted over HTTPS.</li>
+              <li><strong>Authentication:</strong> User authentication is managed by Clerk, a trusted third-party provider. We do not store passwords.</li>
+              <li><strong>Access Controls:</strong> Each user account can only access its own data. Access is restricted to authorized systems and personnel.</li>
+              <li><strong>No data selling:</strong> We do not sell or share your personal data with third parties for advertising or marketing purposes.</li>
             </ul>
+            <p className="mt-3 leading-relaxed">
+              While we take reasonable steps to protect your information, no method of transmission or storage over the internet is completely secure. We encourage you to keep your credentials confidential and contact us immediately if you believe your account has been compromised.
+            </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention</h2>
             <p className="leading-relaxed">
-              Your data is retained as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, API keys, application history, and integration tokens within 30 days.
+              Your data is retained for as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, encrypted API keys, application history, and integration tokens within 30 days.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">6. Third-Party Services</h2>
-            <p className="leading-relaxed">We use the following third-party services:</p>
+            <p className="leading-relaxed">To provide our service, we work with a number of trusted third-party providers for purposes including authentication, data storage, AI inference, and communication. These providers are contractually obligated to handle your data securely and only for the purposes we specify.</p>
+            <p className="mt-3 leading-relaxed">The categories of third-party services we use include:</p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li><strong>Clerk</strong> — Authentication and user management</li>
-              <li><strong>Supabase / PostgreSQL</strong> — Database hosting</li>
-              <li><strong>GROQ</strong> — AI inference (using your own key)</li>
-              <li><strong>Google APIs</strong> — Gmail OAuth integration</li>
-              <li><strong>Telegram (Telethon)</strong> — Channel monitoring</li>
+              <li><strong>Authentication providers</strong> — to securely manage user sign-in and identity</li>
+              <li><strong>Cloud infrastructure and database providers</strong> — to store and manage your account and application data</li>
+              <li><strong>AI model providers</strong> — to generate application content using your own API credentials</li>
+              <li><strong>Communication platform integrations</strong> — to connect with Gmail and Telegram on your behalf, as authorized by you</li>
             </ul>
-            <p className="mt-3 leading-relaxed">Each of these services has their own privacy policies. We recommend reviewing them if you have concerns.</p>
+            <p className="mt-3 leading-relaxed">Each provider operates under their own privacy policy. We encourage you to review those policies if you have concerns about how your data is handled downstream.</p>
           </section>
 
           <section>
