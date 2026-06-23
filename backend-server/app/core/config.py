@@ -24,3 +24,4 @@ TELEGRAM_API_HASH = get_env("TELEGRAM_API_HASH")
 # GROQ_API_KEY is only needed for the form autofill service (server-side).
 # Email and LinkedIn AI generation uses per-user keys stored encrypted in DB.
 GROQ_API_KEY = get_env_optional("GROQ_API_KEY")
+SCRAPER_API_KEY = get_env("SCRAPER_API_KEY")

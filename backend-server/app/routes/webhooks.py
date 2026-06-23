@@ -4,7 +4,17 @@ from svix.webhooks import Webhook
 from sqlalchemy.orm import Session
 from app.core.db import SessionLocal
 from app.models.user import User
+from fastapi import APIRouter, Depends, HTTPException, Header
+from sqlalchemy.orm import Session
 
+from app.core.db import get_db
+from app.core.config import SCRAPER_API_KEY
+
+from app.models.user import User
+
+from app.schemas.scraper_job import ScraperJobRequest
+
+from app.services.message_ingestion import process_incoming_message
 router = APIRouter()
 
 # You must set this in your .env
@@ -82,3 +92,38 @@ async def clerk_webhook(request: Request):
         db.close()
 
     return {"message": "Webhook processed successfully"}
+
+
+@router.post("/jobs")
+def ingest_scraped_job(
+    data: ScraperJobRequest,
+    db: Session = Depends(get_db),
+    x_api_key: str = Header(None)
+):
+    if x_api_key != SCRAPER_API_KEY:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API key"
+        )
+
+    all_users = db.query(User).all()
+
+    eligible_users = [
+        u for u in all_users
+        if u.is_eligible_for_jobs
+    ]
+
+    jobs = process_incoming_message(
+        db=db,
+        text=data.message_text,
+        source=data.source,
+        eligible_users=eligible_users,
+        telegram_id=None,
+        user_id=1,
+        source_type="scraper"
+    )
+
+    return {
+        "success": True,
+        "jobs_created": len(jobs)
+    }

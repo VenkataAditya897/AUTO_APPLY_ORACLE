@@ -3,13 +3,13 @@ import os
 OUTPUT_FILE = "project_structure_report.txt"
 
 # Folders to ignore completely
-IGNORE_DIRS = {"__pycache__", ".venv","venv",".git", "node_modules","extensions","nas-scraper",".next","frontend-server","extensions","Z_FresherOffCampus_scraping","Z_freshershunt_scraper","Z_nas-scraper","Z_offcampus_scraping"}
+IGNORE_DIRS = {"__pycache__", ".venv","venv",".git", "node_modules","extensions","nas-scraper",".next","frontend-server","extensions","Z_FresherOffCampus_scraping","Z_freshershunt_scraper","Z_nas-scraper","Z_offcampus_scraping","new-frontend","alembic"}
 
 # File extensions to ignore (binary / unnecessary)
 IGNORE_EXTENSIONS = {
     ".pyc", ".exe", ".dll",
     ".png", ".jpg", ".jpeg", ".gif",
-    ".pdf", ".zip", ".tar", ".gz",".yml",".git",".css",".json",".bat",".md"
+    ".pdf", ".zip", ".tar", ".gz",".yml",".git",".css",".json",".bat",".md",".env"
 }
 
 # Specific file names to ignore

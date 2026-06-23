@@ -29,6 +29,9 @@ from app.models import (
     feedback,
     payment
 )
+from app.models.scraped_jobs import ScrapedJob
+from app.models.scraper_failures import ScraperFailure
+from app.models.scraper_runs import ScraperRun
 from app.core.config import DATABASE_URL
 
 config = context.config

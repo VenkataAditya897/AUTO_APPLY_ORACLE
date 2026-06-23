@@ -12,15 +12,10 @@ from telethon import TelegramClient
 from app.core.db import SessionLocal
 from app.models.telegram_account import TelegramAccount
 from app.models.user_channel import UserChannel
-from app.models.telegram_message import TelegramMessage
 from app.models.job import Job
-from app.models.classified_message import ClassifiedMessage
 from app.models.user import User
 
-from app.services.classifier import classify_message
-from app.services.router import route_message
-from app.queue import push_job
-
+from app.services.message_ingestion import process_incoming_message
 from app.core.config import TELEGRAM_API_ID, TELEGRAM_API_HASH
 
 def get_last_fetch_time():
@@ -120,55 +115,19 @@ async def fetch_and_process():
                 total += 1
 
                 # ---------- SAVE ----------
-                existing_msg = db.query(TelegramMessage).filter_by(
+                jobs = process_incoming_message(
+                    db=db,
+                    text=text,
+                    source=source,
+                    eligible_users=eligible_users,
                     telegram_id=msg.id,
-                    user_id=1
-                ).first()
-
-                if existing_msg:
-                    db_msg = existing_msg
-                else:
-                    db_msg = TelegramMessage(
-                        user_id=1,
-                        telegram_id=msg.id,
-                        message_text=text,
-                        source=source,
-                        raw_data={}
-                    )
-                    db.add(db_msg)
-                    db.commit()
-                    db.refresh(db_msg)
-
-                # ---------- JOB CHECK ----------
-                # We do not skip here based on message_id alone anymore, because
-                # we want to ensure *every* eligible user gets the job.
-                # `route_message` will handle skipping users who already have it.
-
-                # ---------- CLASSIFY ----------
-                result = classify_message(text)
-
-                classified = ClassifiedMessage(
-                    message_id=db_msg.id,
-                    type=result["type"],
-                    emails=result["emails"],
-                    phones=result["phones"],
-                    links=result["links"]
+                    user_id=1,
+                    source_type="telegram"
                 )
 
-                db.add(classified)
-                db.commit()
+                queued += len(jobs)
 
-                jobs = route_message(db, classified, db_msg, eligible_users)
-
-                for job in jobs:
-                    push_job({
-                        "job_id": job.id,
-                        "type": job.type
-                    })
-                    queued += 1
-
-                print(f"✅ Jobs queued: {len(jobs)} for message {db_msg.id}")
-
+                print(f"✅ Jobs queued: {len(jobs)}")
         await client.disconnect()
 
         save_last_fetch_time(now_utc) 
