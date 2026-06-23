@@ -109,44 +109,10 @@ class BaseTelegramScraper(BaseScraper):
                 if not msg.text:
                     continue
                 
-                job_url = f"https://t.me/{self.target_channel}/{msg.id}"
-                
-                existing = db.query(ScrapedJob).filter(
-                    ScrapedJob.job_page == job_url
-                ).first()
-
-                if existing:
-                    print(f"[SKIP] Already scraped message {msg.id}")
-                    duplicates += 1
-                    continue
-
-                print(f"[NEW] Processing message {msg.id}")
-                try:
-                    scraped_job = ScrapedJob(
-                        source=self.source_name,
-                        title=f"Telegram Post {msg.id}",
-                        job_page=job_url,
-                        apply_link=job_url,
-                        status="success"
-                    )
-
-                    db.add(scraped_job)
-                    db.commit()
-                    db.refresh(scraped_job)
-                    inserted += 1
-
-                    process_incoming_message(
-                        db=db,
-                        text=msg.text,
-                        source=self.source_name,
-                        eligible_users=eligible_users,
-                        telegram_id=msg.id,
-                        user_id=1,
-                        source_type="scraper"
-                    )
-                except Exception as e:
-                    print(f"[ERROR] Failed to process message {msg.id}: {e}")
-                    failures += 1
+                i, d, f = await self.process_message(msg, db, eligible_users)
+                inserted += i
+                duplicates += d
+                failures += f
                     
         except Exception as e:
             print(f"[ERROR] Telegram scraping failed for {self.target_channel}: {e}")
@@ -163,3 +129,49 @@ class BaseTelegramScraper(BaseScraper):
 
         print(f"\n  → Found {inserted} new, {duplicates} duplicate, {failures} failed.\n")
         return inserted, duplicates, failures
+
+    async def process_message(self, msg, db, eligible_users):
+        """
+        Default message processing logic.
+        Treats the Telegram message URL as both job_page and apply_link.
+        Deduplicates based on job_page.
+        Subclasses can override this to extract intermediary links and resolve final apply links.
+        Returns: (inserted, duplicates, failures)
+        """
+        job_url = f"https://t.me/{self.target_channel}/{msg.id}"
+        
+        existing = db.query(ScrapedJob).filter(
+            ScrapedJob.job_page == job_url
+        ).first()
+
+        if existing:
+            print(f"[SKIP] Already scraped message {msg.id}")
+            return 0, 1, 0
+
+        print(f"[NEW] Processing message {msg.id}")
+        try:
+            scraped_job = ScrapedJob(
+                source=self.source_name,
+                title=f"Telegram Post {msg.id}",
+                job_page=job_url,
+                apply_link=job_url,
+                status="success"
+            )
+
+            db.add(scraped_job)
+            db.commit()
+            db.refresh(scraped_job)
+
+            process_incoming_message(
+                db=db,
+                text=msg.text,
+                source=self.source_name,
+                eligible_users=eligible_users,
+                telegram_id=msg.id,
+                user_id=1,
+                source_type="scraper"
+            )
+            return 1, 0, 0
+        except Exception as e:
+            print(f"[ERROR] Failed to process message {msg.id}: {e}")
+            return 0, 0, 1

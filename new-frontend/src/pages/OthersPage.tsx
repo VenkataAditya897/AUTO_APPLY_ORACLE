@@ -363,6 +363,7 @@ export default function OthersPage() {
                       onMouseLeave={handlePressEnd}
                       onTouchStart={() => handlePressStart(action.id)}
                       onTouchEnd={handlePressEnd}
+                      onTouchMove={handlePressEnd}
                       onClick={() => {
                         if (selectionMode) {
                           toggleSelection(action.id);

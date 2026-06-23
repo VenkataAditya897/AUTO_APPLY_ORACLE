@@ -438,6 +438,7 @@ export default function EmailsPage() {
                           onMouseLeave={handlePressEnd}
                           onTouchStart={() => handlePressStart(email.id)}
                           onTouchEnd={handlePressEnd}
+                          onTouchMove={handlePressEnd}
                           onClick={() => {
                             if (selectionMode) {
                               toggleSelection(email.id);

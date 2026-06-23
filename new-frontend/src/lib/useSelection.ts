@@ -4,8 +4,12 @@ export function useSelection<T>(items: T[], itemIdExtractor: (item: T) => string
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const pressTimer = useRef<NodeJS.Timeout | null>(null);
+  const lastActivationTime = useRef<number>(0);
 
   const toggleSelection = useCallback((id: string) => {
+    // Prevent toggle if we just entered selection mode (e.g. from a long press that also triggered a click)
+    if (Date.now() - lastActivationTime.current < 300) return;
+    
     setSelectedIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -31,6 +35,7 @@ export function useSelection<T>(items: T[], itemIdExtractor: (item: T) => string
     pressTimer.current = setTimeout(() => {
       setSelectionMode(true);
       setSelectedIds(prev => new Set(prev).add(id));
+      lastActivationTime.current = Date.now();
       
       // Also show hint if first time
       const seenHint = localStorage.getItem('seenSelectionHint');

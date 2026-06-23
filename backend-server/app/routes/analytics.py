@@ -38,6 +38,10 @@ def get_ist_time_bounds(range_str: str):
         ist_start = (ist_now - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)
         start = ist_start - timedelta(hours=5, minutes=30)
         return start, None
+    elif range_str == "this_month":
+        ist_start = ist_now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        start = ist_start - timedelta(hours=5, minutes=30)
+        return start, None
     elif range_str == "all":
         return None, None
     else:
