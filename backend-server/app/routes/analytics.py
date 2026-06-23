@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+from typing import List
 from app.core.db import get_db
 from app.core.deps import get_current_user
 from app.models.telegram_message import TelegramMessage
@@ -363,6 +365,43 @@ def mark_complete(
     db.commit()
 
     return {"message": "completed"}
+
+class BulkActionRequest(BaseModel):
+    job_ids: List[int]
+
+@router.post("/bulk-complete")
+def bulk_complete(
+    request: BulkActionRequest,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    jobs = db.query(Job).filter(
+        Job.id.in_(request.job_ids),
+        Job.user_id == user_id
+    ).all()
+
+    for job in jobs:
+        job.status = "sent"
+
+    db.commit()
+    return {"message": "completed", "updated_count": len(jobs)}
+
+@router.post("/bulk-pending")
+def bulk_pending(
+    request: BulkActionRequest,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    jobs = db.query(Job).filter(
+        Job.id.in_(request.job_ids),
+        Job.user_id == user_id
+    ).all()
+
+    for job in jobs:
+        job.status = "pending"
+
+    db.commit()
+    return {"message": "marked pending", "updated_count": len(jobs)}
 
 @router.post("/emails/regenerate/{job_id}")
 def regenerate_email(
