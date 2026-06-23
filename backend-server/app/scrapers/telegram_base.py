@@ -98,7 +98,7 @@ class BaseTelegramScraper(BaseScraper):
             return 0, 0, 1
 
         try:
-            messages = await client.get_messages(self.target_channel, limit=20)
+            messages = await client.get_messages(self.target_channel, limit=50)
             
             all_users = db.query(User).all()
             eligible_users = [
