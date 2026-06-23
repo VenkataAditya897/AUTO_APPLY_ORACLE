@@ -23,6 +23,7 @@ import OthersPage from '@/pages/OthersPage';
 import TelegramPage from '@/pages/TelegramPage';
 import ProfilePage from '@/pages/ProfilePage';
 import AdminPage from '@/pages/AdminPage';
+import ScraperFailuresPage from '@/pages/ScraperFailuresPage';
 import SettingsPage from '@/pages/SettingsPage';
 import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
 import TermsPage from '@/pages/TermsPage';
@@ -140,6 +141,18 @@ export default function App() {
                 <AdminGuard>
                   <DashboardLayout>
                     <AdminPage />
+                  </DashboardLayout>
+                </AdminGuard>
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/admin/failures"
+            element={
+              <AuthGuard>
+                <AdminGuard>
+                  <DashboardLayout>
+                    <ScraperFailuresPage />
                   </DashboardLayout>
                 </AdminGuard>
               </AuthGuard>

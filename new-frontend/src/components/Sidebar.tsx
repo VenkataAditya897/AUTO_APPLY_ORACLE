@@ -10,7 +10,8 @@ import {
   ShieldCheck,
   Settings,
   X,
-  MessageSquare
+  MessageSquare,
+  AlertCircle
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ const navItems = [
   { name: 'Profile', path: '/profile', icon: User },
   { name: 'Settings', path: '/settings', icon: Settings },
   { name: 'Admin', path: '/admin', icon: ShieldCheck },
+  { name: 'Failed Links', path: '/admin/failures', icon: AlertCircle },
 ];
 
 interface SidebarProps {
@@ -65,7 +67,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   
           <nav className="space-y-1">
             {navItems.map((item) => {
-              if (item.name === 'Admin' && !user?.isAdmin) return null;
+              if ((item.name === 'Admin' || item.name === 'Failed Links') && !user?.isAdmin) return null;
               const isTelegram = item.name === 'Telegram';
               const navLink = (
                 <NavLink

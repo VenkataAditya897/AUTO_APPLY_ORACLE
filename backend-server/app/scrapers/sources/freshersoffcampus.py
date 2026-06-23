@@ -3,13 +3,14 @@ import requests
 from bs4 import BeautifulSoup
 
 from app.scrapers.telegram_base import BaseTelegramScraper
+from app.scrapers.resolvers.resolver import resolve_apply_links
 from app.models.scraped_jobs import ScrapedJob
 from app.models.scraper_failures import ScraperFailure
 from app.services.message_ingestion import process_incoming_message
 
 class FreshersoffcampusScraper(BaseTelegramScraper):
     source_name = "freshersoffcampus"
-    target_channel = "freshersoffcampus"
+    target_channel = "fresheroffcampus"
 
     def extract_article_links(self, text):
         if not text:
@@ -31,34 +32,7 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
             
         return list(dict.fromkeys(filtered))
 
-    def resolve_apply_links(self, article_url):
-        try:
-            response = requests.get(
-                article_url,
-                headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-                },
-                timeout=30
-            )
-            response.raise_for_status()
-            soup = BeautifulSoup(response.text, "lxml")
 
-            apply_links = []
-            for strong in soup.find_all("strong"):
-                text = strong.get_text(strip=True).lower()
-                if "apply link" not in text:
-                    continue
-
-                parent = strong.parent
-                anchors = parent.find_all("a", href=True)
-                for a in anchors:
-                    href = a["href"].strip()
-                    if href.startswith("http"):
-                        apply_links.append(href)
-
-            return list(dict.fromkeys(apply_links))
-        except Exception:
-            return []
 
     async def process_message(self, msg, db, eligible_users):
         article_links = self.extract_article_links(msg.text)
@@ -68,20 +42,20 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
         inserted, duplicates, failures = 0, 0, 0
         
         for article_url in article_links:
-            final_apply_links = self.resolve_apply_links(article_url)
+            result = resolve_apply_links(article_url)
             
-            if not final_apply_links:
-                # Track failure just like offcampusjobs4u
+            if not result.get("success") or not result.get("apply_links"):
                 failure = ScraperFailure(
                     source=self.source_name,
                     job_page=article_url,
-                    reason="No valid apply link found"
+                    reason=result.get("error") or "No valid apply link found"
                 )
                 db.add(failure)
                 db.commit()
                 failures += 1
                 continue
                 
+            final_apply_links = result["apply_links"]
             for final_apply_link in final_apply_links:
                 # Deduplicate ONLY on apply_link
                 existing = db.query(ScrapedJob).filter(ScrapedJob.apply_link == final_apply_link).first()
@@ -104,7 +78,7 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
                     db.refresh(scraped_job)
                     inserted += 1
 
-                    message_text = f"{msg.text}\n\nApply Here:\n{final_apply_link}"
+                    message_text = final_apply_link
                     process_incoming_message(
                         db=db,
                         text=message_text,

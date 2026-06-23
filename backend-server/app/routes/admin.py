@@ -7,15 +7,16 @@ from app.models.profile import Profile
 from app.models.job import Job
 from app.models.telegram_account import TelegramAccount
 from app.models.payment import Payment
+from app.models.scraper_failures import ScraperFailure
+from app.models.scraped_jobs import ScrapedJob
+from app.services.message_ingestion import process_incoming_message
 from pydantic import BaseModel
 import os
 
 router = APIRouter()
 
-
 class StatusUpdate(BaseModel):
     is_active: bool
-
 
 def check_admin(user_id: int, db: Session):
     user = db.get(User, user_id)
@@ -23,7 +24,6 @@ def check_admin(user_id: int, db: Session):
     if not user or not admin_email or user.email != admin_email:
         raise HTTPException(status_code=403, detail="Not authorized")
     return user
-
 
 @router.get("/stats")
 def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
@@ -36,7 +36,6 @@ def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_
     suspended_users = db.query(User).filter(User.is_active == False).count()
     users_with_groq = db.query(User).filter(User.groq_api_key != None, User.groq_api_key != '').count()
 
-    # Processed today
     import datetime
     today = datetime.datetime.now(datetime.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     jobs_today = db.query(Job).filter(Job.created_at >= today).count()
@@ -47,14 +46,12 @@ def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_
         TelegramMessage.source == 'Admin Broadcast'
     ).count()
 
-    # Emails sent today
     emails_today = db.query(Job).filter(
         Job.created_at >= today,
         Job.type == 'email',
         Job.status == 'sent'
     ).count()
 
-    # Generate past 7 days stats for charts
     from sqlalchemy import func
     chart_data = []
     for i in range(6, -1, -1):
@@ -84,12 +81,10 @@ def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_
         "chartData": chart_data
     }
 
-
 @router.get("/users")
 def get_users(db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
     check_admin(user_id, db)
 
-    # Fetch last_sign_in_at from Clerk API
     import httpx
     clerk_users_map = {}
     clerk_secret = os.getenv("CLERK_SECRET_KEY")
@@ -121,7 +116,6 @@ def get_users(db: Session = Depends(get_db), user_id: int = Depends(get_current_
         profile = db.query(Profile).filter(Profile.user_id == u.id).first()
         tg = db.query(TelegramAccount).filter(TelegramAccount.user_id == u.id).first()
 
-        # Usage stats
         total_jobs = db.query(Job).filter(Job.user_id == u.id).count()
         completed_jobs = db.query(Job).filter(Job.user_id == u.id, Job.status == 'sent').count()
 
@@ -161,7 +155,6 @@ def get_users(db: Session = Depends(get_db), user_id: int = Depends(get_current_
             "is_active": getattr(u, 'is_active', True),
             "is_admin": is_admin,
             "has_groq_key": bool(u.groq_api_key),
-            # Extended Info
             "phone": phone,
             "location": location,
             "linkedin": linkedin,
@@ -173,7 +166,6 @@ def get_users(db: Session = Depends(get_db), user_id: int = Depends(get_current_
         })
 
     return result
-
 
 @router.put("/users/{target_user_id}/status")
 def update_user_status(target_user_id: int, data: StatusUpdate, db: Session = Depends(get_db), current_user_id: int = Depends(get_current_user)):
@@ -188,7 +180,6 @@ def update_user_status(target_user_id: int, data: StatusUpdate, db: Session = De
 
     return {"status": "success", "is_active": user.is_active}
 
-
 @router.delete("/users/{target_user_id}")
 def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user_id: int = Depends(get_current_user)):
     check_admin(current_user_id, db)
@@ -199,7 +190,6 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
     if user.email == os.getenv("ADMIN_USERNAME"):
         raise HTTPException(status_code=403, detail="Cannot delete admin user")
 
-    # Delete related records to respect foreign keys
     db.query(Job).filter(Job.user_id == user.id).delete(synchronize_session=False)
     db.query(Payment).filter(Payment.user_id == user.id).delete(synchronize_session=False)
     db.query(TelegramAccount).filter(TelegramAccount.user_id == user.id).delete(synchronize_session=False)
@@ -215,3 +205,84 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
     db.commit()
 
     return {"status": "success", "message": "User permanently deleted from system"}
+
+class ResolveFailureRequest(BaseModel):
+    actual_apply_link: str
+
+@router.get("/scraper-failures")
+def get_scraper_failures(db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
+    check_admin(user_id, db)
+    failures = db.query(ScraperFailure).order_by(ScraperFailure.created_at.desc()).all()
+    
+    return [{
+        "id": f.id,
+        "source": f.source,
+        "job_page": f.job_page,
+        "reason": f.reason,
+        "created_at": f.created_at.isoformat() if f.created_at else None
+    } for f in failures]
+
+@router.post("/scraper-failures/{failure_id}/resolve")
+def resolve_scraper_failure(
+    failure_id: int, 
+    req: ResolveFailureRequest, 
+    db: Session = Depends(get_db), 
+    user_id: int = Depends(get_current_user)
+):
+    check_admin(user_id, db)
+    failure = db.query(ScraperFailure).filter(ScraperFailure.id == failure_id).first()
+    if not failure:
+        raise HTTPException(status_code=404, detail="Failure not found")
+        
+    actual_apply_link = req.actual_apply_link.strip()
+    
+    existing = db.query(ScrapedJob).filter(ScrapedJob.apply_link == actual_apply_link).first()
+    if existing:
+        db.delete(failure)
+        db.commit()
+        return {"status": "skipped_duplicate"}
+        
+    sj = ScrapedJob(
+        source=failure.source,
+        title="Manual Resolution",
+        job_page=failure.job_page,
+        apply_link=actual_apply_link,
+        status="success"
+    )
+    db.add(sj)
+    
+    all_users = db.query(User).all()
+    eligible_users = [u for u in all_users if getattr(u, "is_eligible_for_jobs", True)]
+    
+    try:
+        process_incoming_message(
+            db=db,
+            text=actual_apply_link,
+            source=failure.source,
+            eligible_users=eligible_users,
+            telegram_id=None,
+            user_id=1,
+            source_type="scraper"
+        )
+    except Exception as e:
+        print(f"Error processing manually resolved link: {e}")
+    
+    db.delete(failure)
+    db.commit()
+    return {"status": "resolved"}
+
+@router.delete("/scraper-failures/{failure_id}")
+def delete_scraper_failure(
+    failure_id: int, 
+    db: Session = Depends(get_db), 
+    user_id: int = Depends(get_current_user)
+):
+    check_admin(user_id, db)
+    failure = db.query(ScraperFailure).filter(ScraperFailure.id == failure_id).first()
+    if not failure:
+        raise HTTPException(status_code=404, detail="Failure not found")
+    
+    db.delete(failure)
+    db.commit()
+    return {"status": "success"}
+
