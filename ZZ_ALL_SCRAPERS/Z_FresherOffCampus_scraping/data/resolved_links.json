@@ -1,42 +1,5 @@
 [
   {
-    "source": "https://www.fresheroffcampus.com/kpmg-off-campus-drive/",
-    "apply_links": [
-      "https://ejgk.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/30046002/"
-    ]
-  },
-  {
-    "source": "https://www.fresheroffcampus.com/genesys-hiring-fresher/",
-    "apply_links": [
-      "https://genesys.wd1.myworkdayjobs.com/en-US/Genesys/job/Chennai-Flexible/Field-Marketing-Intern_JR110698-1",
-      "https://genesys.wd1.myworkdayjobs.com/en-US/Genesys/job/Chennai-Flexible/Direct-Response-Representative-Intern_JR110699-1"
-    ]
-  },
-  {
-    "source": "https://www.fresheroffcampus.com/halliburton-off-campus-hiring-fresher/",
-    "apply_links": [
-      "https://jobs.halliburton.com/job/Bengaluru-Early-Career-Software-Engineer-KA-560103/1399651300/"
-    ]
-  },
-  {
-    "source": "https://www.fresheroffcampus.com/tower-research-capital-off-campus/",
-    "apply_links": [
-      "https://boards.greenhouse.io/embed/job_app?token=7270660&gh_src=be8ebc4b1"
-    ]
-  },
-  {
-    "source": "https://www.fresheroffcampus.com/hitachi-off-campus-hiring/",
-    "apply_links": [
-      "https://www.hitachivantara.com/en-us/company/careers/job-details/R0132422"
-    ]
-  },
-  {
-    "source": "https://www.fresheroffcampus.com/tcs-ion-nqt-national-qualifier-test-for-fresher-pan-india/",
-    "apply_links": [
-      "https://www.tcsion.com/hub/national-qualifier-test/"
-    ]
-  },
-  {
     "source": "https://www.fresheroffcampus.com/carelon-global-solutions-off-campus/",
     "apply_links": [
       "https://elevancehealth.wd1.myworkdayjobs.com/carelonglobal_in/job/IND-KA-Bengaluru-Bagmane-Solarium-City/Associate-Software-Engineer_JR180452"
@@ -307,6 +270,42 @@
     "source": "https://www.fresheroffcampus.com/diebold-nixdorf-off-campus/",
     "apply_links": [
       "https://eeug.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/19324"
+    ]
+  },
+  {
+    "source": "https://www.fresheroffcampus.com/johnson-controls-off-campus/",
+    "apply_links": [
+      "https://jobs.johnsoncontrols.com/job/WD30271101"
+    ]
+  },
+  {
+    "source": "https://www.fresheroffcampus.com/alcon-off-campus-hiring-fresher/",
+    "apply_links": [
+      "https://alcon.wd5.myworkdayjobs.com/careers_alcon/job/Bangalore-India/R-D---Product-Support-Engineering---Apprentice_R-2026-46767"
+    ]
+  },
+  {
+    "source": "https://www.fresheroffcampus.com/larsen-toubro-off-campus",
+    "apply_links": [
+      "https://larsentoubrocareers.peoplestrong.com/job/detail/LNT_SE-LS_1713751"
+    ]
+  },
+  {
+    "source": "https://www.fresheroffcampus.com/zoom-off-campus/",
+    "apply_links": [
+      "https://zoom.wd5.myworkdayjobs.com/Zoom/job/Remote-IND/Software-Engineer_R18768-1"
+    ]
+  },
+  {
+    "source": "https://www.instagram.com/fresheroffcampus_official",
+    "apply_links": [
+      "https://www.instagram.com/fresheroffcampus_official"
+    ]
+  },
+  {
+    "source": "https://www.fresheroffcampus.com/upstox-off-campus/",
+    "apply_links": [
+      "https://upstox.darwinbox.in/ms/candidatev2/main/careers/jobDetails/a6a39005b07712"
     ]
   }
 ]
