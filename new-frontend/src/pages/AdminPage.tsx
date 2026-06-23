@@ -7,6 +7,7 @@ import AdminOverview from '@/components/admin/AdminOverview';
 import AdminUsers from '@/components/admin/AdminUsers';
 import AdminBroadcast from '@/components/admin/AdminBroadcast';
 import AdminLogs from '@/components/admin/AdminLogs';
+import { useWebSocket } from '@/context/WebSocketContext';
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -42,6 +43,14 @@ export default function AdminPage() {
     const interval = setInterval(fetchData, 10000);
     return () => clearInterval(interval);
   }, []);
+
+  // Real-time update trigger
+  const { lastUpdate } = useWebSocket();
+  useEffect(() => {
+    if (lastUpdate) {
+      API.get('/feedback/').then(res => setFeedbacks(res.data)).catch(console.error);
+    }
+  }, [lastUpdate]);
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">
@@ -102,7 +111,7 @@ export default function AdminPage() {
         {activeTab === 'overview' && <AdminOverview stats={stats} />}
         {activeTab === 'users' && <AdminUsers users={users} setUsers={setUsers} stats={stats} />}
         {activeTab === 'broadcast' && <AdminBroadcast />}
-        {activeTab === 'logs' && <AdminLogs logs={logs} feedbacks={feedbacks} />}
+        {activeTab === 'logs' && <AdminLogs logs={logs} feedbacks={feedbacks} setFeedbacks={setFeedbacks} />}
       </div>
     </div>
   );

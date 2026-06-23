@@ -183,32 +183,37 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in pb-12 relative">
+    <div className="space-y-5 animate-fade-in pb-8 relative">
       {/* Background ambient glows */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none -z-10 mix-blend-multiply"></div>
       <div className="absolute top-40 right-1/4 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -z-10 mix-blend-multiply"></div>
 
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/50">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-2">
+      <header className="flex flex-col pb-4 border-b border-border/50">
+        <div className="flex flex-col">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold w-fit mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Overview</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-text-primary tracking-tight">
-            {greeting},{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-600">
+          
+          <h1 className="text-3xl md:text-4xl font-extrabold text-text-primary tracking-tight flex flex-wrap items-center gap-x-2 sm:gap-x-3 w-full leading-tight">
+            <span className="shrink-0">{greeting},</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-600 py-1 break-words">
               {user?.firstName || "User"}
             </span>
           </h1>
-          <p className="text-sm text-text-muted font-medium max-w-lg">
+          
+          <p className="text-sm text-text-muted font-medium mt-1">
             Here's what's happening with your automated job applications today.
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <TimelineFilter />
+        
+        <div className="flex items-center gap-3 mt-5 max-w-full w-fit">
+          <div className="min-w-0">
+            <TimelineFilter />
+          </div>
           <button 
             onClick={refreshData}
-            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer"
+            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer shrink-0"
             title="Refresh Dashboard"
           >
             <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
@@ -245,26 +250,26 @@ export default function DashboardPage() {
       )}
 
       {/* Main Stats Overview - Premium Glassmorphic Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl bg-white border border-border shadow-lg shadow-black/5 p-6 group hover:shadow-xl transition-all duration-300"
+          className="relative overflow-hidden rounded-2xl bg-white border border-border shadow-lg shadow-black/5 p-4 md:p-6 group hover:shadow-xl transition-all duration-300 flex flex-col"
         >
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity group-hover:scale-110 duration-500">
+          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity group-hover:scale-110 duration-500 hidden md:block">
             <Activity className="w-24 h-24 text-primary" />
           </div>
-          <div className="relative z-10">
-            <p className="text-sm font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-primary"></span>
+          <div className="relative z-10 flex-1 flex flex-col justify-between">
+            <p className="text-[10px] sm:text-xs md:text-sm font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5 md:gap-2 leading-tight">
+              <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-primary shrink-0"></span>
               Total Opportunities
             </p>
-            <div className="flex items-end gap-3">
-              <h4 className="text-5xl font-black text-text-primary tracking-tighter">
+            <div className="flex items-end gap-3 mt-1">
+              <h4 className="text-3xl md:text-5xl font-black text-text-primary tracking-tighter leading-none">
                 {stats.totalJobs}
               </h4>
             </div>
-            <div className="mt-4 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+            <div className="mt-3 md:mt-4 h-1 md:h-1.5 w-full bg-gray-100 rounded-full overflow-hidden shrink-0">
               <div className="h-full bg-primary rounded-full w-full"></div>
             </div>
           </div>
@@ -274,24 +279,24 @@ export default function DashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg shadow-emerald-500/20 group hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-1"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 md:p-6 text-white shadow-lg shadow-emerald-500/20 group hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-1 flex flex-col"
         >
-          <div className="absolute -right-4 -bottom-4 opacity-20 group-hover:scale-110 transition-transform duration-500">
+          <div className="absolute -right-4 -bottom-4 opacity-20 group-hover:scale-110 transition-transform duration-500 hidden md:block">
             <BarChart3 className="w-32 h-32" />
           </div>
-          <div className="relative z-10">
-            <p className="text-sm font-bold text-emerald-100 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          <div className="relative z-10 flex-1 flex flex-col justify-between">
+            <p className="text-[10px] sm:text-xs md:text-sm font-bold text-emerald-100 uppercase tracking-wider mb-2 flex items-center gap-1.5 md:gap-2 leading-tight">
+              <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-white animate-pulse shrink-0"></span>
               Completed Tasks
             </p>
-            <div className="flex items-end gap-3">
-              <h4 className="text-5xl font-black tracking-tighter">
+            <div className="flex items-end gap-3 mt-1">
+              <h4 className="text-3xl md:text-5xl font-black tracking-tighter leading-none">
                 {totalCompleted}
               </h4>
             </div>
-            <div className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-100">
-              <ArrowUpRight className="w-4 h-4" />
-              <span>{completionRate}% success rate</span>
+            <div className="mt-3 md:mt-4 flex items-center gap-1 md:gap-2 text-[10px] md:text-sm font-medium text-emerald-100 shrink-0">
+              <ArrowUpRight className="w-3 h-3 md:w-4 md:h-4" />
+              <span>{completionRate}% rate</span>
             </div>
           </div>
         </motion.div>
@@ -300,20 +305,20 @@ export default function DashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="relative overflow-hidden rounded-2xl bg-white border border-border shadow-lg shadow-black/5 p-6 group hover:shadow-xl transition-all duration-300"
+          className="col-span-2 lg:col-span-1 relative overflow-hidden rounded-2xl bg-white border border-border shadow-lg shadow-black/5 p-4 md:p-6 group hover:shadow-xl transition-all duration-300 flex flex-col"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent"></div>
-          <div className="relative z-10">
-            <p className="text-sm font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+          <div className="relative z-10 flex-1 flex flex-col justify-between">
+            <p className="text-[10px] sm:text-xs md:text-sm font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5 md:gap-2 leading-tight">
+              <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-amber-500 shrink-0"></span>
               Pending Actions
             </p>
-            <div className="flex items-end gap-3">
-              <h4 className="text-5xl font-black text-text-primary tracking-tighter">
+            <div className="flex items-end gap-3 mt-1">
+              <h4 className="text-3xl md:text-5xl font-black text-text-primary tracking-tighter leading-none">
                 {pendingCount}
               </h4>
             </div>
-            <div className="mt-4 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+            <div className="mt-3 md:mt-4 h-1 md:h-1.5 w-full bg-gray-100 rounded-full overflow-hidden shrink-0">
               <div 
                 className="h-full bg-amber-500 rounded-full transition-all duration-1000" 
                 style={{ width: `${stats.totalJobs > 0 ? (pendingCount / stats.totalJobs) * 100 : 0}%` }}
@@ -328,40 +333,44 @@ export default function DashboardPage() {
           <Activity className="w-5 h-5 text-primary" />
           Activity Breakdown
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
           {statCards.map((stat, i) => {
             const progress = stat.total > 0 ? (stat.done / stat.total) * 100 : 0;
+            const isLast = i === statCards.length - 1;
             return (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.1 + i * 0.05 }}
                 key={i}
-                className="group relative overflow-hidden rounded-xl bg-white border border-border p-5 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
+                className={cn(
+                  "group relative overflow-hidden rounded-xl bg-white border border-border p-3 md:p-5 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1",
+                  isLast ? "col-span-2 lg:col-span-1" : ""
+                )}
               >
                 <div className={cn("absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-gradient-to-br", stat.gradient)}></div>
                 
-                <div className="relative z-10 flex flex-col h-full justify-between gap-4">
+                <div className="relative z-10 flex flex-col h-full justify-between gap-3 md:gap-4">
                   <div className="flex justify-between items-start">
-                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shadow-inner", stat.bg, stat.color, stat.border, "border")}>
-                      <stat.icon className="w-5 h-5" />
+                    <div className={cn("w-8 h-8 md:w-10 md:h-10 rounded-xl flex items-center justify-center shadow-inner", stat.bg, stat.color, stat.border, "border")}>
+                      <stat.icon className="w-4 h-4 md:w-5 md:h-5" />
                     </div>
-                    <span className="text-xs font-bold text-text-muted bg-gray-100 px-2 py-1 rounded-md">
+                    <span className="text-[10px] md:text-xs font-bold text-text-muted bg-gray-100 px-1.5 py-0.5 md:px-2 md:py-1 rounded-md">
                       {Math.round(progress)}%
                     </span>
                   </div>
                   
                   <div>
-                    <h4 className="text-2xl font-black text-text-primary tracking-tight tabular-nums leading-none mb-1">
-                      {stat.done}<span className="text-sm text-text-muted font-bold">/{stat.total}</span>
+                    <h4 className="text-xl md:text-2xl font-black text-text-primary tracking-tight tabular-nums leading-none mb-1">
+                      {stat.done}<span className="text-xs md:text-sm text-text-muted font-bold">/{stat.total}</span>
                     </h4>
-                    <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
+                    <p className="text-[10px] md:text-[11px] font-bold text-text-muted uppercase tracking-wider truncate">
                       {stat.label}
                     </p>
                   </div>
                   
                   {/* Progress bar */}
-                  <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden mt-1">
+                  <div className="h-1 md:h-1.5 w-full bg-gray-100 rounded-full overflow-hidden mt-0.5 md:mt-1 shrink-0">
                     <motion.div 
                       initial={{ width: 0 }}
                       animate={{ width: `${progress}%` }}

@@ -7,10 +7,8 @@ import { motion, AnimatePresence } from 'motion/react';
 const options: { label: string; value: TimelineOption }[] = [
   { label: 'Today', value: 'TODAY' },
   { label: 'Yesterday', value: 'YESTERDAY' },
-  { label: 'Last 3 Days', value: 'LAST_3_DAYS' },
   { label: 'Last 7 Days', value: 'LAST_7_DAYS' },
   { label: 'This Month', value: 'THIS_MONTH' },
-  { label: 'Last Month', value: 'LAST_MONTH' },
   { label: 'All Time', value: 'ALL' },
   { label: 'Custom Range', value: 'CUSTOM' },
 ];

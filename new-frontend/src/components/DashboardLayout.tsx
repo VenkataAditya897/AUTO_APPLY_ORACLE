@@ -35,7 +35,7 @@ export default function Layout({ children }: LayoutProps) {
   }, [location.pathname, user]);
 
   return (
-    <div className="min-h-screen bg-bg-secondary flex relative overflow-x-hidden">
+    <div className="min-h-screen bg-bg-secondary flex relative">
       {/* Mobile Backdrop */}
       <AnimatePresence>
         {isSidebarOpen && (
@@ -51,9 +51,8 @@ export default function Layout({ children }: LayoutProps) {
 
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       
-      <main className="flex-1 lg:ml-[240px] min-h-screen flex flex-col">
-        <TrialBanner />
-        <header className="lg:hidden h-16 bg-surface border-b border-border flex items-center justify-between px-4 sticky top-0 z-40">
+      <main className="flex-1 min-w-0 lg:ml-[280px] min-h-screen flex flex-col pt-16 lg:pt-0">
+        <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface/95 backdrop-blur-md border-b border-border flex items-center justify-between px-4 z-[40]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center">
               <Send className="w-4 h-4 text-white" />
@@ -62,12 +61,14 @@ export default function Layout({ children }: LayoutProps) {
           </div>
           <button 
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2 text-text-muted hover:text-text-primary transition-colors lg:hidden"
+            className="p-2 text-text-muted hover:text-text-primary transition-colors lg:hidden rounded-lg hover:bg-black/5"
             aria-label="Open sidebar"
           >
             <Menu className="w-6 h-6" />
           </button>
         </header>
+
+        <TrialBanner />
 
         <div className="flex-1">
           <AnimatePresence mode="wait">

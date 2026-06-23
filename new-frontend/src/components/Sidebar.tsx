@@ -44,7 +44,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   return (
     <>
       <aside className={cn(
-        "fixed left-0 top-0 bottom-0 w-[240px] bg-surface border-r border-border shadow-sm flex flex-col z-50 transition-transform duration-300",
+        "fixed left-0 top-0 bottom-0 w-[280px] bg-surface border-r border-border shadow-sm flex flex-col z-50 transition-transform duration-300",
         isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}>
         <div className="p-6 flex-1 overflow-y-auto">

@@ -27,6 +27,7 @@ from app.routes import admin, admin_logs, admin_broadcast
 from app.models import feedback as feedback_model
 from app.routes import feedback
 from app.routes import settings
+from app.routes import applications
 
 app = FastAPI()
 app.add_middleware(
@@ -62,6 +63,7 @@ app.include_router(admin_broadcast.router, prefix="/admin/broadcast")
 app.include_router(feedback.router, prefix="/feedback")
 app.include_router(settings.router, prefix="/settings")
 app.include_router(webhooks.router, prefix="/webhooks")
+app.include_router(applications.router, prefix="/applications")
 
 @app.get("/health")
 def health_check():

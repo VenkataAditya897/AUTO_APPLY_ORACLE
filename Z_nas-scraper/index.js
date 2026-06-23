@@ -238,10 +238,10 @@ async function waitForOverlayGone(page, overlaySelector, timeout = 8000) {
 async function readCardPreview(page, index) {
   const card = page.locator(".c-MemberCard").nth(index);
   let previewTitle = "", previewBody = "", previewAuthor = "", previewTime = "";
-  try { previewTitle = clean(await card.locator(".text-heading-sm").first().textContent()); } catch {}
-  try { previewAuthor = clean(await card.locator(".c-PostAuthorData .text-label-md").first().textContent()); } catch {}
-  try { previewTime = clean(await card.locator(".text-label-sm.text-dark-1b").first().textContent()); } catch {}
-  try { previewBody = clean(await card.locator(".relative.text-para-sm").first().textContent()); } catch {}
+  try { previewTitle = clean(await card.locator(".text-heading-sm").first().textContent()); } catch { }
+  try { previewAuthor = clean(await card.locator(".c-PostAuthorData .text-label-md").first().textContent()); } catch { }
+  try { previewTime = clean(await card.locator(".text-label-sm.text-dark-1b").first().textContent()); } catch { }
+  try { previewBody = clean(await card.locator(".relative.text-para-sm").first().textContent()); } catch { }
   return { previewTitle, previewBody, previewAuthor, previewTime };
 }
 
@@ -275,7 +275,7 @@ async function openCardAndWaitForTitle(page, cardIndex, expectedTitle) {
       let actualTitle = "";
       try {
         actualTitle = clean(await page.locator(`${overlaySelector} .text-heading-sm`).first().textContent());
-      } catch {}
+      } catch { }
       if (actualTitle && actualTitle !== expectedTitle) {
         throw new Error(`Stale overlay detected! Expected "${expectedTitle}" but got "${actualTitle}". Skipping.`);
       }
@@ -320,18 +320,18 @@ async function ensureCardVisible(page, targetIndex) {
 async function scrapeOpenPost(page) {
   const overlay = page.locator("div.overflow-y-auto.fixed");
   let title = "";
-  try { title = clean(await overlay.locator(".text-heading-sm").first().textContent()); } catch {}
+  try { title = clean(await overlay.locator(".text-heading-sm").first().textContent()); } catch { }
   let author = "";
-  try { author = clean(await overlay.locator(".c-PostAuthorData .text-label-md").first().textContent()); } catch {}
+  try { author = clean(await overlay.locator(".c-PostAuthorData .text-label-md").first().textContent()); } catch { }
   let time = "";
-  try { time = clean(await overlay.locator(".text-label-sm.text-dark-1b").first().textContent()); } catch {}
+  try { time = clean(await overlay.locator(".text-label-sm.text-dark-1b").first().textContent()); } catch { }
   let fullText = "";
   try {
     const paragraphs = await overlay.locator("[data-lexical-editor='true'] p").allTextContents();
     fullText = paragraphs.map((x) => clean(x)).filter(Boolean).join("\n\n");
-  } catch {}
+  } catch { }
   if (!fullText) {
-    try { fullText = clean(await overlay.locator("[data-lexical-editor='true']").innerText()); } catch {}
+    try { fullText = clean(await overlay.locator("[data-lexical-editor='true']").innerText()); } catch { }
   }
   if (title && fullText.startsWith(title)) {
     fullText = fullText.replace(title, "").trim();
@@ -361,7 +361,7 @@ async function scrapeOpenPost(page) {
   await loadCommunityPage(page);
 
   let processed = 0;
-  
+
 
   for (let i = 0; ; i++) {
     console.log(`\n--- Processing card ${i + 1} ---`);
@@ -396,7 +396,7 @@ async function scrapeOpenPost(page) {
       stats.total_found++;
       const resPreview = await pool.query("SELECT 1 FROM nas_scraped_posts WHERE fingerprint = $1", [previewFingerprint]);
       const resPrevPending = await pool.query("SELECT 1 FROM nas_pending_messages WHERE fingerprint = $1", [previewFingerprint]);
-      
+
       if (resPreview.rowCount > 0 || resPrevPending.rowCount > 0) {
         console.log(`Already scraped fingerprint match.`);
         stats.duplicates++;
@@ -420,7 +420,7 @@ async function scrapeOpenPost(page) {
       const fingerprint = makeFingerprint(finalTitle, fullText);
       const resFinal = await pool.query("SELECT 1 FROM nas_scraped_posts WHERE fingerprint = $1", [fingerprint]);
       const resFinalPending = await pool.query("SELECT 1 FROM nas_pending_messages WHERE fingerprint = $1", [fingerprint]);
-      
+
       if (resFinal.rowCount > 0 || resFinalPending.rowCount > 0) {
         console.log(`Already scraped final fingerprint match.`);
         stats.duplicates++;
@@ -443,7 +443,6 @@ async function scrapeOpenPost(page) {
       const message = `
 🚀 <b>${escapeHtml(finalTitle)}</b>
 
-👤 <b>Posted By:</b> Daily Jobs + Smart Apply
 
 🕒 <b>Posted:</b> ${escapeHtml(getIndianTime())}
 

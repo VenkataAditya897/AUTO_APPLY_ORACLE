@@ -1,12 +1,17 @@
 from pydantic import BaseModel
 from datetime import datetime
+from typing import List, Optional
 
-class FeedbackCreate(BaseModel):
+class FeedbackBase(BaseModel):
     content: str
 
-class FeedbackResponse(BaseModel):
+class FeedbackCreate(FeedbackBase):
+    pass
+
+class FeedbackResponse(FeedbackBase):
     id: int
-    content: str
+    screenshots: Optional[List[str]] = []
+    is_read: bool = False
     created_at: datetime
 
     class Config:

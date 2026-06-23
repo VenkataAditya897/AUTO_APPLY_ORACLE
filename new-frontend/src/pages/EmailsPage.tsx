@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, Fragment, useMemo } from 'react';
 import { 
   Mail, 
   ChevronDown, 
@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import TimelineFilter from '@/components/TimelineFilter';
 import Pagination from '@/components/Pagination';
+import BulkActionBar from '@/components/BulkActionBar';
 import { useWebSocket } from '@/context/WebSocketContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -49,6 +50,7 @@ export default function EmailsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showAuthWarning, setShowAuthWarning] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   const [autoSend, setAutoSend] = useState<boolean>(() => {
     return localStorage.getItem('autoSend') === 'true';
   });
@@ -57,6 +59,8 @@ export default function EmailsPage() {
   const [regeneratingIds, setRegeneratingIds] = useState<Set<string>>(new Set());
   // Track emails that were manually regenerated — always require manual send for these
   const [regeneratedIds, setRegeneratedIds] = useState<Set<string>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -167,13 +171,63 @@ export default function EmailsPage() {
     }
   };
 
-  // API already filters by status, so we don't need local filtering
-  const filteredEmails = emails;
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredEmails = useMemo(() => {
+    if (!searchQuery.trim()) return emails;
+    const q = searchQuery.toLowerCase().trim();
+    return emails.filter(email => {
+      return (
+        (email.receiver && email.receiver.toLowerCase().includes(q)) ||
+        (email.subject && email.subject.toLowerCase().includes(q)) ||
+        (email.preview && email.preview.toLowerCase().includes(q)) ||
+        (email.body && email.body.toLowerCase().includes(q)) ||
+        (email.jobPost && email.jobPost.toLowerCase().includes(q)) ||
+        (email.status && email.status.toLowerCase().includes(q))
+      );
+    });
+  }, [emails, searchQuery]);
+
+  const handleBulkOptimisticUpdate = (action: 'COMPLETE' | 'PENDING' | 'DELETE', ids: string[]) => {
+    if (action === 'DELETE') {
+      setEmails(prev => prev.filter(e => !ids.includes(e.id)));
+      setTotalItems(prev => Math.max(0, prev - ids.length));
+    } else {
+      const newStatus = action === 'COMPLETE' ? 'SENT' : 'PENDING';
+      setEmails(prev => prev.map(e => ids.includes(e.id) ? { ...e, status: newStatus } : e));
+    }
+  };
+
+  const allVisibleIds = filteredEmails.map(e => e.id);
+  const isAllSelected = allVisibleIds.length > 0 && allVisibleIds.every(id => selectedIds.has(id));
+
+  const toggleSelectAll = () => {
+    if (isAllSelected) {
+      const newSet = new Set(selectedIds);
+      allVisibleIds.forEach(id => newSet.delete(id));
+      setSelectedIds(newSet);
+    } else {
+      const newSet = new Set(selectedIds);
+      allVisibleIds.forEach(id => newSet.add(id));
+      setSelectedIds(newSet);
+    }
+  };
+
+  const toggleSelect = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const newSet = new Set(selectedIds);
+    if (newSet.has(id)) {
+      newSet.delete(id);
+    } else {
+      newSet.add(id);
+    }
+    setSelectedIds(newSet);
+  };
 
   const totalPages = Math.ceil(totalItems / limit);
 
   return (
-    <div className="space-y-6 animate-fade-in pb-8 relative">
+    <div className={cn("space-y-6 animate-fade-in relative transition-all duration-300", isSelectionMode ? "pb-[160px] md:pb-[100px]" : "pb-8")}>
 
       <AnimatePresence>
         {showAuthWarning && (
@@ -208,88 +262,114 @@ export default function EmailsPage() {
         </div>
       </header>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <TimelineFilter />
-          <button 
-            onClick={refreshData}
-            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer"
-            title="Refresh Data"
-          >
-            <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
-          </button>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-[9px] font-bold text-text-muted uppercase tracking-widest bg-white/50 px-3 py-1.5 rounded-lg border border-border shadow-sm">
-            <Clock className="w-3 h-3" />
-            Sync: Active
+      <div className="lg:sticky lg:top-0 z-40 -mx-4 px-4 py-2 md:py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 lg:backdrop-blur-xl lg:bg-white/80 border-b border-border lg:shadow-sm mb-3 lg:mb-6 flex flex-col gap-2.5 lg:gap-4 bg-transparent lg:bg-white/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 lg:gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="flex-1 min-w-0">
+              <TimelineFilter />
+            </div>
+            <button 
+              onClick={refreshData}
+              className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer shrink-0"
+              title="Refresh Data"
+            >
+              <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
+            </button>
           </div>
-          {/* Auto-Send Toggle */}
-          <button
-            onClick={toggleAutoSend}
-            title={autoSend ? 'Auto-Send is ON — emails are sent automatically' : 'Auto-Send is OFF — emails are generated and you send manually'}
-            className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-all duration-200 shadow-sm",
-              autoSend
-                ? "bg-primary text-white border-primary shadow-primary/20"
-                : "bg-white text-text-muted border-border hover:border-primary/40 hover:text-primary"
-            )}
-          >
-            <Zap className={cn("w-3 h-3", autoSend && "fill-white")} />
-            Auto-Send: {autoSend ? 'On' : 'Off'}
-            {/* Toggle pill */}
-            <span className={cn(
-              "relative inline-flex w-7 h-4 rounded-full transition-colors duration-200 flex-shrink-0",
-              autoSend ? "bg-white/30" : "bg-border"
-            )}>
+          <div className="flex items-center gap-3">
+            {/* Auto-Send Toggle */}
+            <button
+              onClick={toggleAutoSend}
+              title={autoSend ? 'Auto-Send is ON — emails are sent automatically' : 'Auto-Send is OFF — emails are generated and you send manually'}
+              className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-all duration-200 shadow-sm",
+                autoSend
+                  ? "bg-primary text-white border-primary shadow-primary/20"
+                  : "bg-white text-text-muted border-border hover:border-primary/40 hover:text-primary"
+              )}
+            >
+              <Zap className={cn("w-3 h-3", autoSend && "fill-white")} />
+              Auto-Send: {autoSend ? 'On' : 'Off'}
+              {/* Toggle pill */}
               <span className={cn(
-                "absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform duration-200",
-                autoSend ? "translate-x-3.5" : "translate-x-0.5"
-              )} />
-            </span>
-          </button>
+                "relative inline-flex w-7 h-4 rounded-full transition-colors duration-200 flex-shrink-0",
+                autoSend ? "bg-white/30" : "bg-border"
+              )}>
+                <span className={cn(
+                  "absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform duration-200",
+                  autoSend ? "translate-x-3.5" : "translate-x-0.5"
+                )} />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row items-start sm:items-center justify-between gap-2.5 lg:gap-4">
+          <div className="flex flex-wrap bg-bg-secondary p-1 rounded-lg border border-border w-full sm:w-auto">
+            {['ALL', 'PENDING', 'SENT'].map((f) => {
+              const countMap: Record<string, number> = {
+                'ALL': counts.all,
+                'PENDING': counts.pending,
+                'SENT': counts.completed
+              };
+              return (
+                <button
+                  key={f}
+                  onClick={() => {
+                    setFilter(f as any);
+                    setCurrentPage(1);
+                  }}
+                  className={cn(
+                    "px-4 py-1 text-[10px] font-bold rounded-md transition-all uppercase tracking-wider",
+                    filter === f ? "bg-white text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+                  )}
+                >
+                  {f} ({countMap[f]})
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+            <button 
+              onClick={() => {
+                setIsSelectionMode(!isSelectionMode);
+                if (isSelectionMode) setSelectedIds(new Set());
+              }}
+              className="px-3 py-1.5 h-9 text-xs font-bold rounded-lg border border-border shadow-sm bg-white text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0"
+            >
+              {isSelectionMode ? 'Cancel Selection' : 'Select'}
+            </button>
+            <div className="relative w-full md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
+              <input 
+                className="input pl-9 h-9 w-full text-xs" 
+                placeholder="Search emails, companies, contacts, links..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap bg-white p-1 rounded-xl border border-border shadow-sm w-full sm:w-auto">
-          {['ALL', 'PENDING', 'SENT'].map((f) => {
-            const countMap: Record<string, number> = {
-              'ALL': counts.all,
-              'PENDING': counts.pending,
-              'SENT': counts.completed
-            };
-            return (
-              <button
-                key={f}
-                onClick={() => {
-                  setFilter(f as any);
-                  setCurrentPage(1);
-                }}
-                className={cn(
-                  "px-4 py-1.5 text-xs font-bold rounded-lg transition-all",
-                  filter === f ? "bg-primary text-white shadow-md shadow-primary/20" : "text-text-muted hover:text-text-primary"
-                )}
-              >
-                {f.charAt(0) + f.slice(1).toLowerCase()} ({countMap[f]})
-              </button>
-            );
-          })}
-        </div>
-        <div className="relative w-full md:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
-          <input 
-            className="input pl-9 h-9 w-full text-xs" 
-            placeholder="Search applications..." 
-          />
-        </div>
-      </div>
-
-      <div className="card overflow-hidden bg-white shadow-sm border-border">
+      {/* Desktop View */}
+      <div className="hidden md:block card overflow-hidden bg-white shadow-sm border-border">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-bg-secondary border-b border-border">
+                {isSelectionMode && (
+                  <th className="px-3 sm:px-6 py-3 sm:py-4 w-8 sm:w-10">
+                    <div className="flex items-center justify-center">
+                      <input 
+                        type="checkbox" 
+                        className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                        checked={isAllSelected}
+                        onChange={toggleSelectAll}
+                      />
+                    </div>
+                  </th>
+                )}
                 <th className="px-3 sm:px-6 py-3 sm:py-4 w-8 sm:w-10"></th>
                 <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Recipient</th>
                 <th className="px-3 sm:px-6 py-3 sm:py-4 text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider">Subject</th>
@@ -302,7 +382,7 @@ export default function EmailsPage() {
               <AnimatePresence initial={false}>
                 {filteredEmails.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-20 text-center">
+                    <td colSpan={isSelectionMode ? 7 : 6} className="px-6 py-20 text-center">
                       <div className="flex flex-col items-center">
                         <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4">
                           <Mail className="w-8 h-8 text-text-placeholder" />
@@ -319,9 +399,22 @@ export default function EmailsPage() {
                           onClick={() => setExpandedId(expandedId === email.id ? null : email.id)}
                           className={cn(
                             "cursor-pointer border-b last:border-0 transition-all group relative select-none",
-                            expandedId === email.id ? "bg-bg-secondary border-border" : "border-border hover:bg-bg-secondary"
+                            expandedId === email.id ? "bg-bg-secondary border-border" : "border-border hover:bg-bg-secondary",
+                            selectedIds.has(email.id) && "bg-primary/5"
                           )}
                         >
+                          {isSelectionMode && (
+                            <td className="px-3 sm:px-6 py-3 sm:py-4" onClick={(e) => e.stopPropagation()}>
+                              <div className="flex items-center justify-center">
+                                <input 
+                                  type="checkbox" 
+                                  className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                                  checked={selectedIds.has(email.id)}
+                                  onChange={(e) => toggleSelect(email.id, e as any)}
+                                />
+                              </div>
+                            </td>
+                          )}
                           <td className="px-3 sm:px-6 py-3 sm:py-4 relative">
                             {expandedId === email.id ? 
                               <ChevronDown className="w-3.5 h-3.5 text-primary" /> : 
@@ -346,8 +439,8 @@ export default function EmailsPage() {
                             )}
                           </td>
                           <td className="px-3 sm:px-6 py-3 sm:py-4">
-                             <div className="text-[10px] sm:text-xs font-semibold text-text-primary">{new Date(email.createdAt).toLocaleDateString([], { month: 'short', day: '2-digit' })}</div>
-                             <div className="text-[9px] sm:text-[10px] text-text-muted">{new Date(email.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                             <div className="text-[10px] sm:text-xs font-semibold text-text-primary">{new Date(email.createdAt.endsWith('Z') ? email.createdAt : email.createdAt + 'Z').toLocaleDateString('en-IN', { month: 'short', day: '2-digit', timeZone: 'Asia/Kolkata' })}</div>
+                             <div className="text-[9px] sm:text-[10px] text-text-muted">{new Date(email.createdAt.endsWith('Z') ? email.createdAt : email.createdAt + 'Z').toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</div>
                           </td>
                           <td className="px-3 sm:px-6 py-3 sm:py-4 text-right">
                             {email.hasAttachment && <Paperclip className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-text-placeholder" />}
@@ -355,7 +448,7 @@ export default function EmailsPage() {
                         </tr>
                       {expandedId === email.id && (
                         <tr>
-                          <td colSpan={6} className="p-0 bg-white">
+                          <td colSpan={isSelectionMode ? 7 : 6} className="p-0 bg-white">
                             <motion.div 
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
@@ -383,11 +476,11 @@ export default function EmailsPage() {
                                       <h6 className="font-bold text-text-primary">{email.subject}</h6>
                                     </div>
                                     <div className="h-px bg-border mb-4" />
-                                    <p className="text-sm text-text-secondary leading-relaxed whitespace-pre-line">
+                                    <p className="text-sm text-text-secondary leading-relaxed whitespace-pre-line break-words">
                                       {email.body}
                                     </p>
                                   </div>
-                                  <div className="flex gap-3 pt-2">
+                                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
                                     <button
                                       onClick={() => handleRegenerate(email.id)}
                                       disabled={regeneratingIds.has(email.id)}
@@ -439,13 +532,164 @@ export default function EmailsPage() {
           </table>
         </div>
       </div>
+
+      {/* Mobile View */}
+      <div className="md:hidden space-y-4">
+        <AnimatePresence initial={false}>
+          {filteredEmails.length === 0 ? (
+            <div className="card bg-white p-8 text-center border-border shadow-sm flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4">
+                <Mail className="w-8 h-8 text-text-placeholder" />
+              </div>
+              <h4 className="font-bold text-text-primary mb-1">No applications found</h4>
+              <p className="text-sm text-text-muted">Start connecting channels to generate applications.</p>
+            </div>
+          ) : (
+            filteredEmails.map((email) => (
+              <div key={email.id} className={cn("card border shadow-sm overflow-hidden transition-all", selectedIds.has(email.id) ? "border-primary bg-primary/5" : "bg-white border-border")}>
+                <div 
+                  className={cn("p-4 flex flex-col gap-3 cursor-pointer select-none", expandedId === email.id ? "bg-bg-secondary" : "hover:bg-gray-50")}
+                  onClick={() => setExpandedId(expandedId === email.id ? null : email.id)}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      {isSelectionMode && (
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <input 
+                            type="checkbox" 
+                            className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer mt-0.5"
+                            checked={selectedIds.has(email.id)}
+                            onChange={(e) => toggleSelect(email.id, e as any)}
+                          />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-text-primary text-sm mb-0.5 truncate max-w-full">{email.receiver}</div>
+                        <div className="text-[10px] text-text-muted truncate max-w-full">{email.receiver.split('@')[0]}</div>
+                      </div>
+                    </div>
+                    <div className="shrink-0 mt-0.5">
+                      {email.status === 'SENT' ? (
+                        <span className="badge badge-green px-2 py-0.5 text-[10px]">Sent</span>
+                      ) : email.status === 'PENDING' ? (
+                        <span className="badge badge-amber px-2 py-0.5 text-[10px]">Pending</span>
+                      ) : (
+                        <span className="badge badge-red px-2 py-0.5 text-[10px]">Failed</span>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <div className="font-semibold text-text-secondary text-sm line-clamp-2 mb-0.5 break-words">{email.subject}</div>
+                    <div className="text-[10px] text-text-muted line-clamp-2 italic break-words">{email.preview}...</div>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-1">
+                    <div className="font-semibold text-xs text-text-muted flex items-center gap-2">
+                      <span>{new Date(email.createdAt.endsWith('Z') ? email.createdAt : email.createdAt + 'Z').toLocaleDateString('en-IN', { month: 'short', day: '2-digit', timeZone: 'Asia/Kolkata' })}</span>
+                      <span className="opacity-60">{new Date(email.createdAt.endsWith('Z') ? email.createdAt : email.createdAt + 'Z').toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</span>
+                      {email.hasAttachment && <Paperclip className="w-3.5 h-3.5 text-text-placeholder ml-1" />}
+                    </div>
+                    {expandedId === email.id ? <ChevronDown className="w-4 h-4 text-primary shrink-0" /> : <ChevronRight className="w-4 h-4 text-text-placeholder shrink-0" />}
+                  </div>
+                </div>
+                
+                {expandedId === email.id && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden border-t border-border bg-gray-50/50"
+                  >
+                    <div className="p-4 space-y-6">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-1.5 h-3.5 bg-primary rounded-full" />
+                          <h5 className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Job Description</h5>
+                        </div>
+                        <div className="p-4 bg-white border border-border rounded-xl text-xs text-text-secondary whitespace-pre-line max-h-[300px] overflow-y-auto leading-relaxed shadow-inner break-words">
+                          {email.jobPost}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-1.5 h-3.5 bg-success rounded-full" />
+                          <h5 className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Generated Application</h5>
+                        </div>
+                        <div className="p-4 bg-white border border-border rounded-xl shadow-sm">
+                          <div className="mb-3">
+                            <span className="text-[10px] font-bold text-text-muted uppercase">Subject:</span>
+                            <h6 className="font-bold text-text-primary text-xs break-words">{email.subject}</h6>
+                          </div>
+                          <div className="h-px bg-border mb-3" />
+                          <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line break-words">
+                            {email.body}
+                          </p>
+                        </div>
+                        
+                        <div className="flex flex-col gap-3 pt-2">
+                          <button
+                            onClick={() => handleRegenerate(email.id)}
+                            disabled={regeneratingIds.has(email.id)}
+                            className="w-full btn-secondary py-2.5 text-xs flex items-center justify-center gap-2 disabled:opacity-60"
+                          >
+                            <RefreshCw className={cn("w-3.5 h-3.5", regeneratingIds.has(email.id) && "animate-spin")} />
+                            {regeneratingIds.has(email.id) ? 'Regenerating...' : 'Regenerate'}
+                          </button>
+                           {email.status !== 'SENT' && (
+                             sentConfirmIds.has(email.id) ? (
+                               <div className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
+                                 <CheckCircle2 className="w-3.5 h-3.5" /> Sent!
+                               </div>
+                             ) : (!autoSend || regeneratedIds.has(email.id)) ? (
+                               <button
+                                 onClick={() => handleSend(email.id)}
+                                 disabled={sendingIds.has(email.id)}
+                                 className="w-full btn-primary py-2.5 text-xs flex items-center justify-center gap-2 disabled:opacity-60"
+                               >
+                                 {sendingIds.has(email.id) ? (
+                                   <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Sending...</>
+                                 ) : (
+                                   <><SendIcon className="w-3.5 h-3.5" /> Send Application</>
+                                 )}
+                               </button>
+                             ) : (
+                               <div className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-primary/70 bg-primary/5 border border-primary/15 rounded-xl">
+                                 <Zap className="w-3.5 h-3.5 fill-primary/30 text-primary" /> Auto-Send Active
+                               </div>
+                             )
+                           )}
+                           {email.status === 'SENT' && (
+                             <div className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
+                               <CheckCircle2 className="w-3.5 h-3.5" /> Application Sent
+                             </div>
+                           )}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            ))
+          )}
+        </AnimatePresence>
+      </div>
       
       <Pagination 
         currentPage={currentPage}
-        totalPages={totalPages}
+        totalPages={Math.ceil(totalItems / limit)}
         onPageChange={setCurrentPage}
+      />
+      <BulkActionBar 
+        selectedIds={selectedIds} 
+        isSelectionMode={isSelectionMode}
+        onClearSelection={() => {
+          setSelectedIds(new Set());
+          setIsSelectionMode(false);
+        }} 
+        onOptimisticUpdate={handleBulkOptimisticUpdate}
       />
     </div>
   );
 }
-
