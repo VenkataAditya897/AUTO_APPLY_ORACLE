@@ -1,8 +1,11 @@
 from app.scrapers.sources.offcampusjobs4u import OffCampusJobs4UScraper
-
+from app.scrapers.sources.freshershunt import FreshershuntScraper
+from app.scrapers.sources.freshersoffcampus import FreshersoffcampusScraper
 
 SCRAPERS = [
     OffCampusJobs4UScraper(),
+    FreshershuntScraper(),
+    FreshersoffcampusScraper(),
 ]
 
 
