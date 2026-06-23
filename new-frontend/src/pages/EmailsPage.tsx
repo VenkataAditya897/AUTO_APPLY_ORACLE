@@ -24,7 +24,7 @@ import TimelineFilter from '@/components/TimelineFilter';
 import Pagination from '@/components/Pagination';
 import { useWebSocket } from '@/context/WebSocketContext';
 import { useNavigate } from 'react-router-dom';
-import { useSelection } from '@/lib/useSelection';
+
 
 interface Email {
   id: string;
@@ -63,58 +63,6 @@ export default function EmailsPage() {
   const [totalItems, setTotalItems] = useState(0);
   const [counts, setCounts] = useState({ all: 0, pending: 0, completed: 0 });
   const limit = 10;
-
-  // Selection Mode State
-  const {
-    selectionMode,
-    setSelectionMode,
-    selectedIds,
-    toggleSelection,
-    selectAll,
-    clearSelection,
-    handlePressStart,
-    handlePressEnd
-  } = useSelection(emails, e => e.id);
-
-  const [showMenu, setShowMenu] = useState(false);
-  const [showSelectionHint, setShowSelectionHint] = useState(() => {
-    return !localStorage.getItem('seenSelectionHint');
-  });
-  const [bulkActionLoading, setBulkActionLoading] = useState(false);
-
-  useEffect(() => {
-    if (selectionMode && showSelectionHint) {
-      setShowSelectionHint(false);
-    }
-  }, [selectionMode, showSelectionHint]);
-
-  const handleBulkComplete = async () => {
-    if (selectedIds.size === 0) return;
-    setBulkActionLoading(true);
-    try {
-      await API.post('/analytics/bulk-complete', { job_ids: Array.from(selectedIds).map(Number) });
-      clearSelection();
-      refreshData();
-    } catch (error) {
-      console.error('Failed to bulk complete', error);
-    } finally {
-      setBulkActionLoading(false);
-    }
-  };
-
-  const handleBulkPending = async () => {
-    if (selectedIds.size === 0) return;
-    setBulkActionLoading(true);
-    try {
-      await API.post('/analytics/bulk-pending', { job_ids: Array.from(selectedIds).map(Number) });
-      clearSelection();
-      refreshData();
-    } catch (error) {
-      console.error('Failed to bulk pending', error);
-    } finally {
-      setBulkActionLoading(false);
-    }
-  };
 
   useEffect(() => {
     const fetchEmails = async () => {
@@ -226,44 +174,6 @@ export default function EmailsPage() {
 
   return (
     <div className="space-y-6 animate-fade-in pb-8 relative">
-      <AnimatePresence>
-        {selectionMode && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-white shadow-xl shadow-black/10 border border-primary/20 rounded-2xl p-2 flex flex-col md:flex-row items-center gap-3 px-4 w-[90%] md:w-auto min-w-[300px]"
-          >
-            <div className="flex items-center gap-2 w-full md:w-auto md:flex-1 justify-between md:justify-start border-b md:border-b-0 border-border pb-2 md:pb-0">
-              <div className="flex items-center gap-2">
-                <button onClick={clearSelection} className="p-1.5 hover:bg-bg-secondary rounded-full transition-colors"><X className="w-4 h-4 text-text-muted" /></button>
-                <span className="text-sm font-extrabold text-primary">{selectedIds.size} Selected</span>
-              </div>
-              <button onClick={selectAll} className="text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 hover:bg-bg-secondary rounded-lg text-text-primary md:hidden">Select All</button>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
-              <button onClick={selectAll} className="hidden md:block text-[10px] uppercase tracking-wider font-bold px-3 py-1.5 hover:bg-bg-secondary rounded-lg text-text-primary">Select All</button>
-              <button onClick={handleBulkPending} disabled={bulkActionLoading} className="flex-1 md:flex-none text-xs font-bold px-3 py-2 hover:bg-amber-50 text-amber-600 rounded-lg transition-colors border border-transparent hover:border-amber-200">Mark Pending</button>
-              <button onClick={handleBulkComplete} disabled={bulkActionLoading} className="flex-1 md:flex-none text-xs font-bold px-3 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg shadow-sm transition-all active:scale-95">Mark Completed</button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showSelectionHint && !selectionMode && (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium whitespace-nowrap"
-          >
-            <CheckCircle2 className="w-5 h-5 text-primary" />
-            Tip: Long press a job to select multiple.
-            <button onClick={() => { setShowSelectionHint(false); localStorage.setItem('seenSelectionHint', 'true'); }} className="ml-2 p-1 hover:bg-white/20 rounded-lg"><X className="w-4 h-4" /></button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {showAuthWarning && (
@@ -338,33 +248,6 @@ export default function EmailsPage() {
               )} />
             </span>
           </button>
-
-          {/* Overflow Menu */}
-          <div className="relative">
-            <button 
-              onClick={() => setShowMenu(!showMenu)}
-              className="p-1.5 hover:bg-bg-secondary rounded-lg transition-colors border border-transparent hover:border-border"
-            >
-              <MoreVertical className="w-5 h-5 text-text-muted" />
-            </button>
-            <AnimatePresence>
-              {showMenu && (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="absolute right-0 top-full mt-1 w-40 bg-white border border-border shadow-lg rounded-xl overflow-hidden z-20"
-                >
-                  <button 
-                    onClick={() => { setSelectionMode(true); setShowMenu(false); }}
-                    className="w-full text-left px-4 py-3 text-xs font-bold text-text-primary hover:bg-bg-secondary flex items-center gap-2"
-                  >
-                    <CheckCircle2 className="w-4 h-4" /> Select Jobs
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
         </div>
       </div>
 
@@ -433,34 +316,16 @@ export default function EmailsPage() {
                   filteredEmails.map((email) => (
                     <Fragment key={email.id}>
                         <tr 
-                          onMouseDown={() => handlePressStart(email.id)}
-                          onMouseUp={handlePressEnd}
-                          onMouseLeave={handlePressEnd}
-                          onTouchStart={() => handlePressStart(email.id)}
-                          onTouchEnd={handlePressEnd}
-                          onTouchMove={handlePressEnd}
-                          onClick={() => {
-                            if (selectionMode) {
-                              toggleSelection(email.id);
-                            } else {
-                              setExpandedId(expandedId === email.id ? null : email.id);
-                            }
-                          }}
+                          onClick={() => setExpandedId(expandedId === email.id ? null : email.id)}
                           className={cn(
                             "cursor-pointer border-b last:border-0 transition-all group relative select-none",
-                            expandedId === email.id ? "bg-bg-secondary border-border" : "border-border hover:bg-bg-secondary",
-                            selectionMode && selectedIds.has(email.id) ? "bg-primary/5 border-primary/30 shadow-[inset_4px_0_0_0_rgba(0,102,255,1)]" : ""
+                            expandedId === email.id ? "bg-bg-secondary border-border" : "border-border hover:bg-bg-secondary"
                           )}
                         >
                           <td className="px-3 sm:px-6 py-3 sm:py-4 relative">
-                            {selectionMode && selectedIds.has(email.id) && (
-                              <div className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 bg-primary rounded-full flex items-center justify-center shadow-sm">
-                                <Check className="w-2.5 h-2.5 text-white" />
-                              </div>
-                            )}
-                            {expandedId === email.id && !selectionMode ? 
+                            {expandedId === email.id ? 
                               <ChevronDown className="w-3.5 h-3.5 text-primary" /> : 
-                              !selectionMode && <ChevronRight className="w-3.5 h-3.5 text-text-placeholder group-hover:text-text-secondary" />
+                              <ChevronRight className="w-3.5 h-3.5 text-text-placeholder group-hover:text-text-secondary" />
                             }
                           </td>
                           <td className="px-3 sm:px-6 py-3 sm:py-4">
