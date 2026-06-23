@@ -32,6 +32,9 @@ from app.models import (
 from app.models.scraped_jobs import ScrapedJob
 from app.models.scraper_failures import ScraperFailure
 from app.models.scraper_runs import ScraperRun
+from app.models.nas_scraped_posts import NASScrapedPost
+from app.models.nas_pending_messages import NASPendingMessage
+from app.models.nas_scraper_runs import NASScraperRun
 from app.core.config import DATABASE_URL
 
 config = context.config

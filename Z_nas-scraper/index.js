@@ -1,14 +1,21 @@
 const { chromium } = require("playwright");
-const fs = require("fs");
+const { Pool } = require("pg");
 const axios = require("axios");
 const crypto = require("crypto");
 require("dotenv").config();
 
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+});
+
+const DESTINATION = process.env.DESTINATION || "telegram";
+const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:8000";
+const SCRAPER_API_KEY = process.env.SCRAPER_API_KEY || "";
+
 const COMMUNITY_URL = "https://nas.com/techuprise-insider-club/community";
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
-const SCRAPED_FILE = "./scraped_posts.json";
-const PENDING_FILE = "./pending_messages.json";
 const MAX_POSTS = 35;
 const MAX_LOOKBACK_MINUTES = 30 * 60;
 
@@ -90,30 +97,6 @@ function extractField(text, patterns) {
   return "";
 }
 
-// ── CHANGE 2: loadScrapedPosts now returns a Set ──
-function loadScrapedPosts() {
-  if (!fs.existsSync(SCRAPED_FILE)) {
-    fs.writeFileSync(SCRAPED_FILE, JSON.stringify([]));
-  }
-  const data = JSON.parse(fs.readFileSync(SCRAPED_FILE, "utf-8"));
-  return new Set(data);
-}
-
-// ── CHANGE 3: saveScrapedPosts now handles a Set ──
-function saveScrapedPosts(posts) {
-  fs.writeFileSync(SCRAPED_FILE, JSON.stringify([...posts], null, 2));
-}
-
-function loadPendingMessages() {
-  if (!fs.existsSync(PENDING_FILE)) {
-    fs.writeFileSync(PENDING_FILE, JSON.stringify([]));
-  }
-  return JSON.parse(fs.readFileSync(PENDING_FILE, "utf-8"));
-}
-
-function savePendingMessages(messages) {
-  fs.writeFileSync(PENDING_FILE, JSON.stringify(messages, null, 2));
-}
 
 const NETWORK_ERROR_CODES = new Set([
   "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT",
@@ -159,6 +142,26 @@ async function sendTelegramMessage(text) {
   }
   console.log(`Failed after ${MAX_RETRIES} attempts.`);
   return false;
+}
+
+async function sendWebhookMessage(text) {
+  try {
+    await axios.post(
+      `${API_BASE_URL}/webhooks/jobs`,
+      {
+        message_text: text,
+        source: "nas-community"
+      },
+      {
+        headers: { "x-api-key": SCRAPER_API_KEY },
+        timeout: 20000
+      }
+    );
+    return true;
+  } catch (err) {
+    console.log("Webhook Error:", err?.response?.data || err.message);
+    return false;
+  }
 }
 
 async function loadCommunityPage(page) {
@@ -346,11 +349,19 @@ async function scrapeOpenPost(page) {
   const context = browser.contexts()[0];
   const page = await context.newPage();
 
-  const scrapedPosts = loadScrapedPosts(); // now a Set
+  let runId;
+  let stats = { total_found: 0, inserted: 0, duplicates: 0, failures: 0 };
+  try {
+    const resRun = await pool.query("INSERT INTO nas_scraper_runs DEFAULT VALUES RETURNING id");
+    runId = resRun.rows[0].id;
+  } catch (e) {
+    console.error("Failed to create scraper run:", e);
+    process.exit(1);
+  }
   await loadCommunityPage(page);
 
   let processed = 0;
-  const pendingMessages = loadPendingMessages();
+  
 
   for (let i = 0; ; i++) {
     console.log(`\n--- Processing card ${i + 1} ---`);
@@ -380,15 +391,17 @@ async function scrapeOpenPost(page) {
       }
 
       // ── CHANGE 4: Use .has() instead of .includes() for Set ──
-      const previewFingerprint = makeFingerprint(
-  previewTitle,
-  previewBody
-);
+      const previewFingerprint = makeFingerprint(previewTitle, previewBody);
 
-if (scrapedPosts.has(previewFingerprint)) {
-  console.log(`Already scraped fingerprint match.`);
-  break;
-}
+      stats.total_found++;
+      const resPreview = await pool.query("SELECT 1 FROM nas_scraped_posts WHERE fingerprint = $1", [previewFingerprint]);
+      const resPrevPending = await pool.query("SELECT 1 FROM nas_pending_messages WHERE fingerprint = $1", [previewFingerprint]);
+      
+      if (resPreview.rowCount > 0 || resPrevPending.rowCount > 0) {
+        console.log(`Already scraped fingerprint match.`);
+        stats.duplicates++;
+        break;
+      }
 
       console.log(`Opening: "${previewTitle}"`);
       await ensureCardVisible(page, i);
@@ -403,11 +416,15 @@ if (scrapedPosts.has(previewFingerprint)) {
 
       console.log(`Scraped: "${finalTitle}"`);
 
-      // ── CHANGE 5: Save fingerprint instead of just title ──
+      // ── CHANGE 5: Database check ──
       const fingerprint = makeFingerprint(finalTitle, fullText);
-      if (!scrapedPosts.has(fingerprint)) {
-        scrapedPosts.add(fingerprint);
-        saveScrapedPosts(scrapedPosts);
+      const resFinal = await pool.query("SELECT 1 FROM nas_scraped_posts WHERE fingerprint = $1", [fingerprint]);
+      const resFinalPending = await pool.query("SELECT 1 FROM nas_pending_messages WHERE fingerprint = $1", [fingerprint]);
+      
+      if (resFinal.rowCount > 0 || resFinalPending.rowCount > 0) {
+        console.log(`Already scraped final fingerprint match.`);
+        stats.duplicates++;
+        break;
       }
 
       const formattedText = formatJobPost(fullText);
@@ -443,8 +460,10 @@ ${escapeHtml(formattedText).slice(0, 3200)}
 🔥 <b>Daily Jobs + Smart Apply</b>
 `.trim();
 
-      pendingMessages.push({ message, previewTitle, finalTitle });
-      savePendingMessages(pendingMessages);
+      await pool.query(
+        "INSERT INTO nas_pending_messages (message, preview_title, final_title, fingerprint) VALUES ($1, $2, $3, $4)",
+        [message, previewTitle, finalTitle, fingerprint]
+      );
 
       console.log(`Saved: "${finalTitle}"`);
       processed++;
@@ -478,31 +497,53 @@ ${escapeHtml(formattedText).slice(0, 3200)}
     }
   }
 
-  console.log("\nSending messages oldest → newest...");
-  const messagesToSend = [...pendingMessages].reverse();
+  console.log("\\nSending messages oldest → newest...");
+  const resPending = await pool.query("SELECT * FROM nas_pending_messages ORDER BY created_at ASC");
+  const messagesToSend = resPending.rows;
 
   for (const item of messagesToSend) {
-    console.log(`Sending: "${item.finalTitle}"`);
+    console.log(`Sending: "${item.final_title}"`);
 
-    const sent = await sendTelegramMessage(item.message);
+    let sent = false;
+    if (DESTINATION === "autoapply") {
+      sent = await sendWebhookMessage(item.message);
+    } else {
+      sent = await sendTelegramMessage(item.message);
+    }
 
     if (!sent) {
       console.log("Failed permanently. Keeping in queue.");
+      stats.failures++;
       continue;
     }
 
-    // ── CHANGE 6: Removed the redundant scrapedPosts.push here ──
-    // fingerprint was already saved at scrape time, no need to add again
-
-    const idx = pendingMessages.findIndex((x) => x.previewTitle === item.previewTitle);
-    if (idx !== -1) {
-      pendingMessages.splice(idx, 1);
-      savePendingMessages(pendingMessages);
+    // Insert into scraped posts
+    try {
+      await pool.query(
+        "INSERT INTO nas_scraped_posts (fingerprint) VALUES ($1) ON CONFLICT DO NOTHING",
+        [item.fingerprint]
+      );
+    } catch (err) {
+      console.error("Error inserting into nas_scraped_posts:", err);
     }
 
-    console.log(`Sent + removed from queue: "${item.finalTitle}"`);
+    // Remove from pending messages
+    try {
+      await pool.query("DELETE FROM nas_pending_messages WHERE id = $1", [item.id]);
+    } catch (err) {
+      console.error("Error deleting from nas_pending_messages:", err);
+    }
+
+    stats.inserted++;
+    console.log(`Sent + removed from queue: "${item.final_title}"`);
     await page.waitForTimeout(2000);
   }
+
+  // Update run stats
+  await pool.query(
+    "UPDATE nas_scraper_runs SET total_found = $1, inserted = $2, duplicates = $3, failures = $4, completed_at = NOW() WHERE id = $5",
+    [stats.total_found, stats.inserted, stats.duplicates, stats.failures, runId]
+  );
 
   console.log(`\nDONE. Processed ${processed} new posts.`);
 })();
