@@ -1,4 +1,4 @@
-from groq import Groq
+from groq import Groq, AuthenticationError, PermissionDeniedError, RateLimitError
 from app.services.context_builder import build_context
 
 
@@ -55,14 +55,16 @@ OUTPUT:
 Only the final message text. No explanation.
 """
 
-    response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        messages=[
-            {"role": "system", "content": "You write structured LinkedIn outreach messages."},
-            {"role": "user", "content": prompt}
-        ],
-        temperature=0.4,
-        top_p=0.9
-    )
-
-    return response.choices[0].message.content.strip()
+    try:
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {"role": "system", "content": "You write structured LinkedIn outreach messages."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.4,
+            top_p=0.9
+        )
+        return response.choices[0].message.content.strip()
+    except (AuthenticationError, PermissionDeniedError, RateLimitError):
+        raise ValueError("REVOKE_GROQ_KEY")

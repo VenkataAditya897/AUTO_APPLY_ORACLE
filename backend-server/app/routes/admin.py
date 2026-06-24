@@ -191,6 +191,25 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
     if user.email == os.getenv("ADMIN_USERNAME"):
         raise HTTPException(status_code=403, detail="Cannot delete admin user")
 
+    # 1. DELETE USER FROM CLERK FIRST
+    import httpx
+    clerk_secret = os.getenv("CLERK_SECRET_KEY")
+    if clerk_secret and user.clerk_id:
+        try:
+            with httpx.Client() as client:
+                res = client.delete(
+                    f"https://api.clerk.com/v1/users/{user.clerk_id}",
+                    headers={"Authorization": f"Bearer {clerk_secret}"}
+                )
+                if res.status_code == 404:
+                    print(f"Warning: User {user.clerk_id} already missing in Clerk. Continuing local cleanup.")
+                elif res.status_code != 200:
+                    print(f"Failed to delete Clerk user {user.clerk_id}: {res.text}")
+                    raise HTTPException(status_code=400, detail="Failed to delete Clerk account. Local deletion aborted to prevent mismatch.")
+        except httpx.RequestError as e:
+            print(f"Network error when deleting Clerk user: {e}")
+            raise HTTPException(status_code=500, detail="Network error contacting Clerk. Local deletion aborted.")
+
     db.query(Job).filter(Job.user_id == user.id).delete(synchronize_session=False)
     db.query(Payment).filter(Payment.user_id == user.id).delete(synchronize_session=False)
     db.query(TelegramAccount).filter(TelegramAccount.user_id == user.id).delete(synchronize_session=False)

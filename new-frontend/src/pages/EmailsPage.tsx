@@ -133,13 +133,20 @@ export default function EmailsPage() {
     setRegeneratingIds(prev => new Set(prev).add(id));
     try {
       // Only regenerate — never auto-send on regenerate
-      await API.post(`/analytics/emails/regenerate/${id}`);
+      const response = await API.post(`/analytics/emails/regenerate/${id}`);
       // Mark as regenerated so the UI always shows a manual Send button
       setRegeneratedIds(prev => new Set(prev).add(id));
-      // ⚠️ Do NOT call refreshData() here — the regenerate endpoint only *queues*
-      // the job. Refreshing immediately returns stale null content. The WebSocket
-      // UPDATE event (fired by the worker when generation completes) will trigger
-      // lastUpdate → fetchEmails automatically with real data.
+      
+      // Synchronous optimistic update: The API now waits for the generation
+      // and returns the subject and body instantly.
+      if (response.data.subject && response.data.body) {
+        setEmails(prev => prev.map(e => e.id === id ? { 
+          ...e, 
+          subject: response.data.subject, 
+          body: response.data.body,
+          status: 'PENDING'
+        } : e));
+      }
     } catch (error) {
       console.error('Failed to regenerate email', error);
     } finally {
@@ -164,9 +171,21 @@ export default function EmailsPage() {
       setSentConfirmIds(prev => new Set(prev).add(id));
       // Remove from regeneratedIds once sent so it shows Application Sent
       setRegeneratedIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+      
+      // Optimistic Update: Set to SENT, and remove from PENDING list if that's the active filter
+      setEmails(prev => {
+        if (filter === 'PENDING') {
+          return prev.filter(e => e.id !== id);
+        }
+        return prev.map(e => e.id === id ? { ...e, status: 'SENT' } : e);
+      });
+      if (filter === 'PENDING') {
+        setTotalItems(prev => Math.max(0, prev - 1));
+        setCounts(prev => ({ ...prev, pending: Math.max(0, prev.pending - 1), completed: prev.completed + 1 }));
+      }
+      
       setTimeout(() => {
         setSentConfirmIds(prev => { const s = new Set(prev); s.delete(id); return s; });
-        refreshData();
       }, 2500);
     } catch (error) {
       console.error('Failed to send email', error);
@@ -198,7 +217,23 @@ export default function EmailsPage() {
       setTotalItems(prev => Math.max(0, prev - ids.length));
     } else {
       const newStatus = action === 'COMPLETE' ? 'SENT' : 'PENDING';
-      setEmails(prev => prev.map(e => ids.includes(e.id) ? { ...e, status: newStatus } : e));
+      setEmails(prev => {
+        if (filter === 'PENDING' && newStatus === 'SENT') {
+          return prev.filter(e => !ids.includes(e.id));
+        }
+        if (filter === 'SENT' && newStatus === 'PENDING') {
+          return prev.filter(e => !ids.includes(e.id));
+        }
+        return prev.map(e => ids.includes(e.id) ? { ...e, status: newStatus } : e);
+      });
+      
+      if (filter === 'PENDING' && newStatus === 'SENT') {
+        setTotalItems(prev => Math.max(0, prev - ids.length));
+        setCounts(prev => ({ ...prev, pending: Math.max(0, prev.pending - ids.length), completed: prev.completed + ids.length }));
+      } else if (filter === 'SENT' && newStatus === 'PENDING') {
+        setTotalItems(prev => Math.max(0, prev - ids.length));
+        setCounts(prev => ({ ...prev, pending: prev.pending + ids.length, completed: Math.max(0, prev.completed - ids.length) }));
+      }
     }
   };
 

@@ -185,7 +185,18 @@ export default function OthersPage() {
   const handleComplete = async (id: string) => {
     try {
       await API.post(`/analytics/complete/${id}`);
-      refreshData();
+      
+      // Optimistic update
+      setActions(prev => {
+        if (statusFilter === 'PENDING') {
+          return prev.filter(e => e.id !== id);
+        }
+        return prev.map(e => e.id === id ? { ...e, status: 'COMPLETED' } : e);
+      });
+      if (statusFilter === 'PENDING') {
+        setTotalItems(prev => Math.max(0, prev - 1));
+        setCounts(prev => ({ ...prev, pending: Math.max(0, prev.pending - 1), completed: prev.completed + 1 }));
+      }
     } catch (error) {
       console.error('Failed to complete action', error);
     }
@@ -213,7 +224,23 @@ export default function OthersPage() {
       setTotalItems(prev => Math.max(0, prev - ids.length));
     } else {
       const newStatus = action === 'COMPLETE' ? 'COMPLETED' : 'PENDING';
-      setActions(prev => prev.map(e => ids.includes(e.id) ? { ...e, status: newStatus } : e));
+      setActions(prev => {
+        if (statusFilter === 'PENDING' && newStatus === 'COMPLETED') {
+          return prev.filter(e => !ids.includes(e.id));
+        }
+        if (statusFilter === 'COMPLETED' && newStatus === 'PENDING') {
+          return prev.filter(e => !ids.includes(e.id));
+        }
+        return prev.map(e => ids.includes(e.id) ? { ...e, status: newStatus } : e);
+      });
+      
+      if (statusFilter === 'PENDING' && newStatus === 'COMPLETED') {
+        setTotalItems(prev => Math.max(0, prev - ids.length));
+        setCounts(prev => ({ ...prev, pending: Math.max(0, prev.pending - ids.length), completed: prev.completed + ids.length }));
+      } else if (statusFilter === 'COMPLETED' && newStatus === 'PENDING') {
+        setTotalItems(prev => Math.max(0, prev - ids.length));
+        setCounts(prev => ({ ...prev, pending: prev.pending + ids.length, completed: Math.max(0, prev.completed - ids.length) }));
+      }
     }
   };
 

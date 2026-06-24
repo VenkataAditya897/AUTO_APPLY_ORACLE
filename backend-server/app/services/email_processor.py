@@ -53,23 +53,29 @@ def process_email_job(db, job, user_id, send_after_generate=True):
             db.commit()
             return False
 
-        # ✅ GENERATE EMAIL using user's own (decrypted) GROQ key
+        # ✅ GENERATE EMAIL using user's own (decrypted) GROQ key ONLY if not already generated
         user_data = get_user_data(db, user_id)
-        context = build_context(user_data, job.message_text)
-        email = generate_email(context, job.message_text, groq_api_key)
+        
+        if job.generated_subject and job.generated_body:
+            subject = job.generated_subject
+            body = job.generated_body
+            # Clear key since it's not used
+            del groq_api_key
+        else:
+            context = build_context(user_data, job.message_text)
+            email = generate_email(context, job.message_text, groq_api_key)
 
-        # Immediately clear from memory after use
-        del groq_api_key
+            # Immediately clear from memory after use
+            del groq_api_key
 
-        subject = email.get("subject")
-        body = email.get("body")
+            subject = email.get("subject")
+            body = email.get("body")
 
-        # ✅ PERSIST generated content immediately so frontend can show it
-        # regardless of whether the subsequent send step succeeds or is slow.
-        job.generated_subject = subject
-        job.generated_body = body
-        db.commit()
-        db.refresh(job)
+            # ✅ PERSIST generated content immediately so frontend can show it
+            job.generated_subject = subject
+            job.generated_body = body
+            db.commit()
+            db.refresh(job)
 
         # ✅ SEND EMAIL (only if send_after_generate is True)
         if send_after_generate and job.emails and len(job.emails) > 0:
@@ -101,6 +107,23 @@ def process_email_job(db, job, user_id, send_after_generate=True):
         db.commit()
 
         return success
+
+    except ValueError as e:
+        if str(e) == "REVOKE_GROQ_KEY":
+            print("❌ Invalid GROQ key or quota exceeded. Revoking key for user", user_id)
+            user = db.get(User, user_id)
+            if user:
+                user.groq_api_key = None
+            job.status = "pending"
+            job.generated_subject = "Action Required: Invalid GROQ API Key"
+            job.generated_body = "Your GROQ API Key has expired, is invalid, or has reached its quota limit. The key has been automatically removed. Please go to Settings to add a new, valid GROQ API key to resume AI generation."
+            db.commit()
+            return False
+        
+        print("ERROR:", e)
+        job.status = "pending"
+        db.commit()
+        return None
 
     except Exception as e:
         print("ERROR:", e)

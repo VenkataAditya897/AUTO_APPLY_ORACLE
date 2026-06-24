@@ -12,6 +12,8 @@ import {
   RefreshCw,
   Key,
   AlertTriangle,
+  X,
+  Info,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTimeline } from "@/context/TimelineContext";
@@ -39,6 +41,7 @@ export default function DashboardPage() {
   });
   const [loading, setLoading] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [showGmailNotice, setShowGmailNotice] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -248,6 +251,50 @@ export default function DashboardPage() {
             <Key className="w-3.5 h-3.5" />
             Add GROQ Key
           </button>
+        </motion.div>
+      )}
+
+      {/* Gmail Connection Notice - Dismissible */}
+      {user && !user.isGoogleConnected && showGmailNotice && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-col gap-3 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 shadow-sm relative mt-4"
+        >
+          <button 
+            onClick={() => setShowGmailNotice(false)}
+            className="absolute top-3 right-3 text-indigo-400 hover:text-indigo-600 transition-colors p-1"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center flex-shrink-0">
+              <Mail className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div className="flex-1 pr-6">
+              <h4 className="text-sm font-bold text-indigo-900">Gmail Integration Status</h4>
+              <p className="text-xs text-indigo-700 mt-1">Google OAuth verification is currently under review.</p>
+              
+              <div className="mt-3 text-xs text-indigo-800 bg-white/60 p-3 rounded-lg border border-indigo-100/50">
+                <p className="font-semibold mb-1">If you see Google's "This app isn't verified" screen:</p>
+                <ol className="list-decimal list-inside space-y-0.5 ml-1 mb-3">
+                  <li>Click <strong>Advanced</strong></li>
+                  <li>Click <strong>Go to AutoApply AI</strong></li>
+                  <li>Continue with Gmail connection</li>
+                </ol>
+                
+                <p className="font-semibold mb-1">AutoApply AI only uses Gmail to send job application emails on your behalf:</p>
+                <ul className="space-y-0.5 ml-1 mb-2">
+                  <li className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-indigo-400"></div> We do not read your inbox</li>
+                  <li className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-indigo-400"></div> We do not sell your data</li>
+                  <li className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-indigo-400"></div> We do not use your data for advertising</li>
+                  <li className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-indigo-400"></div> You can disconnect Gmail at any time from Settings</li>
+                </ul>
+                <p className="text-[10px] text-indigo-500 italic mt-2">This warning will disappear once Google's review process is completed.</p>
+              </div>
+            </div>
+          </div>
         </motion.div>
       )}
 

@@ -67,8 +67,23 @@ def process_linkedin_job(db, job, user_id):
 
         return True
 
+    except ValueError as e:
+        if str(e) == "REVOKE_GROQ_KEY":
+            print("❌ Invalid GROQ key or quota exceeded. Revoking key for user", user_id)
+            if user:
+                user.groq_api_key = None
+            job.status = "failed"
+            job.linkedin_message = "Your GROQ API Key has expired, is invalid, or has reached its quota limit. Please add a new key in Settings."
+            db.commit()
+            return False
+        
+        print("ERROR:", e)
+        job.status = "failed"
+        db.commit()
+        return False
+
     except Exception as e:
         print("ERROR:", e)
-        job.status = "pending"
+        job.status = "failed"
         db.commit()
-        return None
+        return False

@@ -1,4 +1,4 @@
-from groq import Groq
+from groq import Groq, AuthenticationError, PermissionDeniedError, RateLimitError
 import json
 import re
 
@@ -130,33 +130,32 @@ OUTPUT:
 Only JSON. No explanation.
 """
 
-    response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        messages=[
-            {"role": "system", "content": "You generate professional job emails in JSON only."},
-            {"role": "user", "content": prompt}
-        ],
-        response_format={"type": "json_object"},
-        temperature=0.4,
-        top_p=0.9
-    )
+    for attempt in range(5):
+        try:
+            response = client.chat.completions.create(
+                model="llama-3.3-70b-versatile",
+                messages=[
+                    {"role": "system", "content": "You generate professional job emails in JSON only."},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.4,
+                top_p=0.9
+            )
 
-    content = response.choices[0].message.content
-    data = extract_json_from_response(content)
+            content = response.choices[0].message.content
+            data = extract_json_from_response(content)
 
-    if data:
-        return data
+            if data:
+                return data
 
-    # All extraction strategies failed — log the raw response for debugging
-    print(f"⚠️ email_generator: all JSON extraction strategies failed. "
-          f"Raw content snippet: {repr(content[:300])}")
-    return {
-        "subject": "Application for Opportunity",
-        "body": (
-            "Dear Hiring Manager,\n\n"
-            "I am writing to express my interest in this opportunity and would love to discuss "
-            "how my background aligns with your requirements.\n\n"
-            "Thank you for your time and consideration.\n\n"
-            f"Regards,\n{context['name']}"
-        )
-    }
+            print(f"⚠️ email_generator: attempt {attempt + 1}/5 failed to extract JSON. "
+                  f"Raw content snippet: {repr(content[:300])}")
+        
+        except (AuthenticationError, PermissionDeniedError, RateLimitError) as e:
+            print(f"⚠️ email_generator: Invalid key or quota exhausted: {e}")
+            raise ValueError("REVOKE_GROQ_KEY")
+        except Exception as e:
+            print(f"⚠️ email_generator: attempt {attempt + 1}/5 API error: {e}")
+
+    # If all 5 attempts fail, raise an error instead of falling back
+    raise ValueError("Failed to generate a valid JSON email after 5 attempts.")

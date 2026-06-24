@@ -438,17 +438,20 @@ def regenerate_email(
     job.generated_body = None
     job.retry_count = 0
     job.status = "pending"
-
     db.commit()
 
-    # push back to queue — generate only, do NOT auto-send
-    push_job({
-        "job_id": job.id,
-        "type": "email",
-        "send_after_generate": False
-    })
-
-    return {"message": "regeneration started"}
+    from app.services.email_processor import process_email_job
+    success = process_email_job(db, job, user_id, send_after_generate=False)
+    
+    if success:
+        db.refresh(job)
+        return {
+            "message": "regeneration successful", 
+            "subject": job.generated_subject, 
+            "body": job.generated_body
+        }
+    else:
+        return {"error": "Failed to regenerate email"}
 
 @router.post("/emails/send/{job_id}")
 def send_email_now(

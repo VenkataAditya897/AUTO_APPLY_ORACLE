@@ -34,13 +34,16 @@ while True:
                 else:
                     # Email was generated only — keep status as pending, content is ready
                     print(f"📝 Job {job.id} generated (pending manual send)")
+                db.commit()
                 notify_frontend(job.user_id)
             else:
                 if job.status == "failed":
                     print(f"❌ Job {job.id} failed permanently")
+                    db.commit()
                     notify_frontend(job.user_id)
                 else:
                     job.retry_count = (job.retry_count or 0) + 1
+                    db.commit()
 
                     if job.retry_count < 3:
                         print(f"🔁 Retrying job {job.id}")
@@ -54,7 +57,6 @@ while True:
                         print(f"❌ Job {job.id} failed")
                         notify_frontend(job.user_id)
 
-            db.commit()
 
     except Exception as e:
         print("❌ Email worker error:", e)
