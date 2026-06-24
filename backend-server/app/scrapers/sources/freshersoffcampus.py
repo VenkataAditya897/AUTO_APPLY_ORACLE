@@ -20,8 +20,18 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
         filtered = []
         
         BLOCKED_DOMAINS = [
-            "whatsapp.com",
-            "t.me"
+            "youtube.com",
+            "youtu.be",
+            "t.me",
+            "telegram.me",
+            "instagram.com",
+            "openinapp.co",
+            "/whatsapp",
+            "whatsapp",
+            "/pro",
+            "/free-resume-ats-checker/",
+            "threads.com",
+            "threads.net"
         ]
         
         for url in urls:
