@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
+            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply AI</span>
           </div>
           <div className="w-16"></div> {/* Spacer for balance if needed, or just nothing */}
         </div>
@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">1. Who We Are</h2>
             <p className="leading-relaxed">
-              AutoApply.ai ("we", "us", or "our") is an AI-powered job application automation platform. We help job seekers discover and respond to job opportunities posted in Telegram channels they explicitly follow, using AI to generate personalized application emails and LinkedIn outreach messages sent through their own connected Gmail account.
+              AutoApply AI ("we", "us", or "our") is an AI-powered job application automation platform. We help job seekers discover and respond to job opportunities posted in Telegram channels they explicitly follow, using AI to generate personalized application emails and LinkedIn outreach messages sent through their own connected Gmail account.
             </p>
             <p className="leading-relaxed mt-3">
               For questions, contact us at: <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>
@@ -50,19 +50,35 @@ export default function PrivacyPolicyPage() {
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.3 GROQ API Key</h3>
             <p className="leading-relaxed">
-              AutoApply.ai uses a "bring your own key" model. You provide your personal GROQ API key, which powers AI generation features. Your API key is stored securely and handled with strict access controls. It is used solely to facilitate AI content generation and is not shared with any third party beyond GROQ's own infrastructure.
+              AutoApply AI uses a "bring your own key" model. You provide your personal GROQ API key, which powers AI generation features. Your API key is stored securely and handled with strict access controls. It is used solely to facilitate AI content generation and is not shared with any third party beyond GROQ's own infrastructure.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.4 Telegram Account Data</h3>
             <p className="leading-relaxed">
-              If you connect your Telegram account, we store your phone number and a session token (via Telethon) to monitor job-related channels on your behalf. We only access messages from Telegram channels you explicitly add to AutoApply.ai. We do not intentionally access your private chats, personal conversations, or direct messages.
+              If you connect your Telegram account, we store your phone number and a session token (via Telethon) to monitor job-related channels on your behalf. We only access messages from Telegram channels you explicitly add to AutoApply AI. We do not intentionally access your private chats, personal conversations, or direct messages.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.5 Google / Gmail Integration</h3>
             <p className="leading-relaxed">
-              If you connect Gmail, we store an OAuth token to send application emails on your behalf. Gmail access is used solely for sending job application emails and related outreach — we do not read your inbox or use your email data for advertising or any other purpose.
+              If you connect Gmail, we store an OAuth access token. The data we collect from Google is limited to the tokens required to send emails on your behalf. We use your Google data exclusively to provide you with the services you requested: sending job application emails and related outreach.
+            </p>
+            <p className="leading-relaxed mt-3">
+              <strong>Strict Limitations on Use and Transfer:</strong> We strictly limit our use of Google user data to providing or improving our user-facing features. We do not sell Google user data to third-parties. We do not transfer or disclose your Google user data to third parties for purposes other than providing our core service. 
+            </p>
+            <p className="leading-relaxed mt-3">
+              Specifically, we <strong>do not</strong> use or transfer Google user data for:
+            </p>
+            <ul className="space-y-1 list-disc pl-5 mt-2 leading-relaxed">
+              <li>Targeted, personalized, retargeted, or interest-based advertising</li>
+              <li>Selling to data brokers or providing to information resellers</li>
+              <li>Determining credit-worthiness or for lending purposes</li>
+              <li>Creating databases</li>
+              <li>Training AI models</li>
+            </ul>
+            <p className="leading-relaxed mt-3">
+              AutoApply AI's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">Google API Services User Data Policy</a>, including the Limited Use requirements.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.6 AI Processing Data</h3>
             <p className="leading-relaxed">
-              To generate application content, your profile data, resume details, job descriptions, and relevant context may be sent to GROQ's language models via your own GROQ API key. This data is transmitted solely for the purpose of generating application emails and LinkedIn outreach messages. We do not use this data for model training or any purpose beyond generation.
+              To generate application content, your profile data, resume details, job descriptions, and relevant context may be sent to GROQ's language models via your own GROQ API key. This data is transmitted solely for the purpose of generating application emails and LinkedIn outreach messages. We do not use this data for model training or any purpose beyond generation. As strictly stated above, we never use Google user data to train AI models.
             </p>
             <h3 className="text-base font-bold text-text-primary mt-4 mb-2">2.7 Job Application Data</h3>
             <p className="leading-relaxed">
@@ -73,7 +89,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">3. How We Use Your Information</h2>
             <ul className="space-y-2 list-disc pl-5 leading-relaxed">
-              <li>To create and manage your AutoApply.ai account</li>
+              <li>To create and manage your AutoApply AI account</li>
               <li>To generate AI-powered job application emails and LinkedIn outreach messages on your behalf</li>
               <li>To monitor Telegram job channels you have explicitly added to the platform</li>
               <li>To send job application emails through your connected Gmail account</li>
@@ -89,11 +105,11 @@ export default function PrivacyPolicyPage() {
               We take the security of your data seriously and implement appropriate technical and organizational measures to protect it. These include:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li><strong>Secure Credential Storage:</strong> Sensitive credentials such as API keys and OAuth tokens are stored securely and are not accessible in plain text.</li>
+              <li><strong>Secure Credential Storage:</strong> Security procedures are in place to protect the confidentiality of your data. We use encryption to protect your OAuth tokens, API keys, and Google user data at rest and in transit.</li>
               <li><strong>Data in Transit:</strong> All communication between your browser and our servers is transmitted over HTTPS.</li>
               <li><strong>Authentication:</strong> User authentication is managed by Clerk, a trusted third-party provider. We do not store passwords.</li>
               <li><strong>Access Controls:</strong> Each user account can only access its own data. Access is restricted to authorized systems and personnel.</li>
-              <li><strong>No data selling:</strong> We do not sell or share your personal data with third parties for advertising or marketing purposes.</li>
+              <li><strong>No data selling:</strong> We do not sell or share your personal data with third parties for advertising or marketing purposes. We do not sell Google user data. We do not transfer Google user data for advertising.</li>
             </ul>
             <p className="mt-3 leading-relaxed">
               While we take reasonable steps to protect your information, no method of transmission or storage over the internet is completely secure. We encourage you to keep your credentials confidential and contact us immediately if you believe your account has been compromised.
@@ -101,9 +117,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention</h2>
+            <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention & Deletion</h2>
             <p className="leading-relaxed">
-              Your data is retained for as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, encrypted API keys, application history, and integration tokens within 30 days.
+              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. You may request for your data to be deleted by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. When the data retention period expires or upon account deletion, we will securely delete or destroy your profile, encrypted API keys, application history, and integration tokens within 30 days.
             </p>
           </section>
 
@@ -152,7 +168,7 @@ export default function PrivacyPolicyPage() {
 
       <footer className="border-t border-border py-8 mt-16">
         <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-muted">© 2026 AutoApply.ai · All rights reserved.</p>
+          <p className="text-xs text-text-muted">© 2026 AutoApply AI · All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</a>
             <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</a>
@@ -162,3 +178,4 @@ export default function PrivacyPolicyPage() {
     </div>
   );
 }
+

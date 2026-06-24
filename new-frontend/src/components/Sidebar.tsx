@@ -55,7 +55,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 text-white flex items-center justify-center shadow-sm">
                 <Send className="w-4 h-4" />
               </div>
-              <span className="font-bold text-lg text-text-primary tracking-tight">AutoApply.ai</span>
+              <span className="font-bold text-lg text-text-primary tracking-tight">AutoApply AI</span>
             </div>
             <button 
               className="lg:hidden p-1 text-text-muted hover:text-text-primary"

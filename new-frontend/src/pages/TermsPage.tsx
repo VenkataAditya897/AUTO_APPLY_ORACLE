@@ -13,7 +13,7 @@ export default function TermsPage() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
+            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply AI</span>
           </div>
           <div className="w-16"></div>
         </div>
@@ -31,14 +31,14 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">1. Acceptance of Terms</h2>
             <p className="leading-relaxed">
-              By creating an account or using AutoApply.ai ("the Service"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Service. These terms apply to all users of the Service.
+              By creating an account or using AutoApply AI ("the Service"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Service. These terms apply to all users of the Service.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">2. Description of Service</h2>
             <p className="leading-relaxed">
-              AutoApply.ai is an AI-powered job application automation platform. It monitors Telegram channels you explicitly authorize, generates personalized application emails and LinkedIn outreach messages using AI, and sends those applications via your connected Gmail account. AI generation features require you to provide your own GROQ API key (obtainable at console.groq.com). AutoApply.ai is an automation tool only — it does not guarantee employment outcomes or interview invitations.
+              AutoApply AI is an AI-powered job application automation platform. It monitors Telegram channels you explicitly authorize, generates personalized application emails and LinkedIn outreach messages using AI, and sends those applications via your connected Gmail account. AI generation features require you to provide your own GROQ API key (obtainable at console.groq.com). AutoApply AI is an automation tool only — it does not guarantee employment outcomes or interview invitations.
             </p>
           </section>
 
@@ -71,7 +71,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Acceptable Use</h2>
-            <p className="leading-relaxed">You agree to use AutoApply.ai only for lawful and genuine job-seeking purposes. You must NOT:</p>
+            <p className="leading-relaxed">You agree to use AutoApply AI only for lawful and genuine job-seeking purposes. You must NOT:</p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
               <li>Use the Service to send spam, unsolicited bulk messages, or harassing communications to employers or recruiters</li>
               <li>Submit fraudulent job applications or misrepresent your identity, qualifications, or experience</li>
@@ -89,26 +89,26 @@ export default function TermsPage() {
               The Service integrates with third-party platforms including Telegram, Google (Gmail), and GROQ. By connecting these services, you:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
-              <li><strong>Telegram:</strong> You explicitly authorize AutoApply.ai to access and monitor only the Telegram channels you add. You remain responsible for complying with Telegram's Terms of Service. AutoApply.ai uses Telethon to access these channels programmatically.</li>
-              <li><strong>Gmail:</strong> You authorize AutoApply.ai to send job application emails through your connected Gmail account on your behalf. You remain responsible for all emails sent from your account, including their content and recipients. Gmail access is used solely for outbound sending.</li>
+              <li><strong>Telegram:</strong> You explicitly authorize AutoApply AI to access and monitor only the Telegram channels you add. You remain responsible for complying with Telegram's Terms of Service. AutoApply AI uses Telethon to access these channels programmatically.</li>
+              <li><strong>Gmail:</strong> You authorize AutoApply AI to send job application emails through your connected Gmail account on your behalf. You remain responsible for all emails sent from your account, including their content and recipients. Gmail access is used solely for outbound sending.</li>
               <li><strong>GROQ:</strong> You authorize use of your provided GROQ API key to generate application content. You must comply with GROQ's Terms of Service and are responsible for any usage on your key.</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              AutoApply.ai is not affiliated with, endorsed by, or officially partnered with Telegram, Google, or GROQ. We may modify or terminate integrations at any time if they become unavailable or incompatible with platform policies.
+              AutoApply AI is not affiliated with, endorsed by, or officially partnered with Telegram, Google, or GROQ. We may modify or terminate integrations at any time if they become unavailable or incompatible with platform policies.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">7. AI-Generated Content</h2>
             <p className="leading-relaxed">
-              AutoApply.ai uses AI (via GROQ models) to generate application emails and outreach messages on your behalf. You acknowledge that:
+              AutoApply AI uses AI (via GROQ models) to generate application emails and outreach messages on your behalf. You acknowledge that:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
               <li>AI-generated content may contain inaccuracies, errors, or content that is not perfectly suited to a specific job posting</li>
               <li>You are responsible for reviewing AI-generated content before it is sent, where review options are available</li>
               <li>You are responsible for the accuracy of information in your profile and resume, which forms the basis of generated content</li>
-              <li>AutoApply.ai does not guarantee any specific job application outcome, interview invitation, job offer, or employment result</li>
-              <li>Hiring decisions are made exclusively by employers and are outside the control of AutoApply.ai</li>
+              <li>AutoApply AI does not guarantee any specific job application outcome, interview invitation, job offer, or employment result</li>
+              <li>Hiring decisions are made exclusively by employers and are outside the control of AutoApply AI</li>
               <li>You should use your own judgment about whether AI-generated content appropriately represents you before it is sent</li>
             </ul>
           </section>
@@ -116,7 +116,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">8. Limitation of Liability</h2>
             <p className="leading-relaxed">
-              To the maximum extent permitted by applicable law, AutoApply.ai and its operators shall not be liable for:
+              To the maximum extent permitted by applicable law, AutoApply AI and its operators shall not be liable for:
             </p>
             <ul className="space-y-2 list-disc pl-5 mt-3 leading-relaxed">
               <li>Any failed job applications, missed opportunities, or employment outcomes</li>
@@ -127,7 +127,7 @@ export default function TermsPage() {
               <li>Any indirect, incidental, special, or consequential damages arising from your use of the Service</li>
             </ul>
             <p className="mt-3 leading-relaxed">
-              AutoApply.ai is an automation platform only. It facilitates the job application process but has no control over how employers respond to applications. The Service is provided "as is" and "as available" without warranties of any kind, express or implied.
+              AutoApply AI is an automation platform only. It facilitates the job application process but has no control over how employers respond to applications. The Service is provided "as is" and "as available" without warranties of any kind, express or implied.
             </p>
           </section>
 
@@ -164,7 +164,7 @@ export default function TermsPage() {
 
       <footer className="border-t border-border py-8 mt-16">
         <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-muted">© 2026 AutoApply.ai · All rights reserved.</p>
+          <p className="text-xs text-text-muted">© 2026 AutoApply AI · All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</a>
             <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</a>
@@ -174,3 +174,4 @@ export default function TermsPage() {
     </div>
   );
 }
+

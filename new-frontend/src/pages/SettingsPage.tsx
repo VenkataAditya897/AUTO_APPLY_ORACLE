@@ -438,19 +438,24 @@ export default function SettingsPage() {
             </div>
 
             {!user?.isGoogleConnected ? (
-              <button
-                onClick={handleGoogleConnect}
-                disabled={loading}
-                className="btn-primary w-full h-14 flex items-center justify-center gap-3"
-              >
-                {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <>
-                    Connect Google <ChevronRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+              <>
+                <button
+                  onClick={handleGoogleConnect}
+                  disabled={loading}
+                  className="btn-primary w-full h-14 flex items-center justify-center gap-3"
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      Connect Google <ChevronRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+                <p className="text-[10px] text-text-muted mt-4 leading-tight text-center px-2">
+                  We only use your Gmail connection to generate and send job application emails on your behalf. We do not sell your Google data. We do not use your Google data for advertising. We only access the data necessary to provide AutoApply AI functionality.
+                </p>
+              </>
             ) : (
               <div className="p-4 bg-white border border-border rounded-xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -467,6 +472,11 @@ export default function SettingsPage() {
                   Disconnect
                 </button>
               </div>
+            )}
+            {user?.isGoogleConnected && (
+              <p className="text-[10px] text-text-muted mt-4 leading-tight text-center px-2">
+                We only use your Gmail connection to generate and send job application emails on your behalf. We do not sell your Google data. We do not use your Google data for advertising. We only access the data necessary to provide AutoApply AI functionality.
+              </p>
             )}
           </div>
         </motion.div>
@@ -620,3 +630,4 @@ export default function SettingsPage() {
     </div>
   );
 }
+

@@ -282,7 +282,7 @@ export default function OnboardingPage() {
               <Send className="w-3.5 h-3.5 text-white" />
             </div>
             <span className="font-bold text-lg text-text-primary tracking-tight">
-              AutoApply.ai
+              AutoApply AI
             </span>
           </div>
           <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
@@ -1028,3 +1028,4 @@ export default function OnboardingPage() {
     </div>
   );
 }
+

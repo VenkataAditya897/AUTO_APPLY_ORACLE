@@ -14,7 +14,7 @@ export default function ComingSoonPage() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
+            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply AI</span>
           </div>
 
           <button 
@@ -96,3 +96,4 @@ export default function ComingSoonPage() {
     </div>
   );
 }
+

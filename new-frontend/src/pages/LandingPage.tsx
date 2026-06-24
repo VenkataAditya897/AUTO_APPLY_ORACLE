@@ -117,7 +117,7 @@ export default function LandingPage() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
+            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply AI</span>
           </div>
 
           <div className="hidden md:flex items-center gap-8">
@@ -192,7 +192,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.25 }}
-              className="text-sm text-text-muted font-medium mb-10"
+              className="text-sm text-text-muted font-medium mb-10 max-w-3xl"
             >
               100% free platform · Uses your own free GROQ AI key · No credit card needed
             </motion.p>
@@ -274,6 +274,47 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Google Integration & Privacy Premium Section */}
+      <section className="py-16 sm:py-24 bg-white relative z-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="card-premium overflow-hidden border border-border relative bg-white shadow-2xl rounded-3xl p-8 sm:p-12"
+          >
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-success to-emerald-400" />
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-success/10 text-success mb-6 shadow-sm border border-success/20">
+                <ShieldCheck className="w-7 h-7" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight mb-3">Google Integration & Privacy</h2>
+              <p className="text-base sm:text-lg text-text-muted font-medium max-w-2xl mx-auto">
+                AutoApply AI only uses Google Gmail access to send job application emails on your behalf.
+              </p>
+            </div>
+            
+            <div className="grid sm:grid-cols-2 gap-y-5 gap-x-8 max-w-3xl mx-auto">
+              {[
+                "We only use Gmail to send job application emails",
+                "We do not read your inbox or personal emails",
+                "We do not sell Google user data",
+                "We do not use Google user data for advertising",
+                "We only request the minimum permissions required",
+                "You can disconnect your Google account at any time"
+              ].map((text, i) => (
+                <div key={i} className="flex items-start gap-3 group">
+                  <div className="w-6 h-6 rounded-full bg-success/10 flex items-center justify-center shrink-0 mt-0.5 border border-success/20 group-hover:scale-110 group-hover:bg-success/20 transition-all">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                  </div>
+                  <span className="text-sm sm:text-base font-bold text-text-secondary leading-snug">{text}</span>
+                </div>
+              ))}
             </div>
           </motion.div>
         </div>
@@ -408,7 +449,7 @@ export default function LandingPage() {
                 <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-indigo-500 flex items-center justify-center">
                   <Send className="w-3.5 h-3.5 text-white" />
                 </div>
-                <span className="font-bold text-lg text-white tracking-tight">AutoApply.ai</span>
+                <span className="font-bold text-lg text-white tracking-tight">AutoApply AI</span>
               </div>
               <p className="text-gray-400 text-sm leading-relaxed font-medium">
                 Automated job applications powered by AI. Connect your Telegram, add your profile, and let AutoApply do the rest.
@@ -469,7 +510,7 @@ export default function LandingPage() {
 
           <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-500 text-xs">
-              © 2026 AutoApply.ai · All rights reserved.
+              © 2026 AutoApply AI · All rights reserved.
             </p>
             <p className="text-gray-600 text-xs">
               Built with ❤️ by{' '}
@@ -488,3 +529,4 @@ export default function LandingPage() {
     </div>
   );
 }
+

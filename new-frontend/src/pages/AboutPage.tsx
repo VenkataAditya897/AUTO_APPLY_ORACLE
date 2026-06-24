@@ -14,7 +14,7 @@ export default function AboutPage() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4 text-white" />
             </div>
-            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
+            <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply AI</span>
           </div>
           <div className="w-16"></div>
         </div>
@@ -129,7 +129,7 @@ export default function AboutPage() {
 
       <footer className="border-t border-border py-8 mt-16">
         <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-muted">© 2026 AutoApply.ai · All rights reserved.</p>
+          <p className="text-xs text-text-muted">© 2026 AutoApply AI · All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</a>
             <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</a>
@@ -139,3 +139,4 @@ export default function AboutPage() {
     </div>
   );
 }
+
