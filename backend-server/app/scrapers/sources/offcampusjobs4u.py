@@ -240,6 +240,7 @@ def extract_apply_links(db, job_links: list[str]):
                 if existing_job:
                     print(f"[SKIP] Apply link already exists: {best_link}")
                     duplicates += 1
+                    SourceRegistry.mark_processed(db, job_page, status="success")
 
                     continue
 
