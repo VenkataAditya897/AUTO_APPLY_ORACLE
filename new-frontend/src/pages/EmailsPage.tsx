@@ -26,7 +26,6 @@ import BulkActionBar from '@/components/BulkActionBar';
 import { useWebSocket } from '@/context/WebSocketContext';
 import { useNavigate } from 'react-router-dom';
 
-
 interface Email {
   id: string;
   receiver: string;
@@ -35,6 +34,7 @@ interface Email {
   body: string;
   status: 'PENDING' | 'SENT' | 'FAILED';
   hasAttachment: boolean;
+  attachmentPath?: string;
   jobPost: string;
   createdAt: string;
 }
@@ -85,6 +85,7 @@ export default function EmailsPage() {
           body: item.body || '',
           status: item.status ? item.status.toUpperCase() : 'PENDING',
           hasAttachment: !!item.attachment_path,
+          attachmentPath: item.attachment_path,
           jobPost: item.message || '',
           // Ensure the UTC timestamp from backend is parsed correctly by appending Z
           createdAt: item.created_at
@@ -479,6 +480,20 @@ export default function EmailsPage() {
                                     <p className="text-sm text-text-secondary leading-relaxed whitespace-pre-line break-words">
                                       {email.body}
                                     </p>
+                                    {email.attachmentPath && (
+                                      <div className="mt-4 pt-4 border-t border-border flex items-center gap-2">
+                                        <Paperclip className="w-4 h-4 text-text-muted shrink-0" />
+                                        <a 
+                                          href={email.attachmentPath} 
+                                          target="_blank" 
+                                          rel="noopener noreferrer" 
+                                          className="text-sm font-semibold text-primary hover:text-primary/80 hover:underline truncate"
+                                          title={email.attachmentPath.split('/').pop()}
+                                        >
+                                          {email.attachmentPath.split('/').pop()}
+                                        </a>
+                                      </div>
+                                    )}
                                   </div>
                                   <div className="flex flex-col sm:flex-row gap-3 pt-2">
                                     <button
@@ -626,6 +641,20 @@ export default function EmailsPage() {
                           <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line break-words">
                             {email.body}
                           </p>
+                          {email.attachmentPath && (
+                            <div className="mt-3 pt-3 border-t border-border flex items-center gap-2">
+                              <Paperclip className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                              <a 
+                                href={email.attachmentPath} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                className="text-xs font-semibold text-primary hover:text-primary/80 hover:underline truncate"
+                                title={email.attachmentPath.split('/').pop()}
+                              >
+                                {email.attachmentPath.split('/').pop()}
+                              </a>
+                            </div>
+                          )}
                         </div>
                         
                         <div className="flex flex-col gap-3 pt-2">

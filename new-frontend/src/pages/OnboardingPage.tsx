@@ -23,6 +23,8 @@ import API from "@/services/api";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 
+const YEARS = Array.from({ length: 60 }, (_, i) => new Date().getFullYear() + 10 - i);
+
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
   const { user, refreshUser } = useAuth();
@@ -89,8 +91,23 @@ export default function OnboardingPage() {
         return false;
       }
 
+      if (!/^\d+$/.test(formData.phone.trim())) {
+        alert("Phone number must contain only digits");
+        return false;
+      }
+
       if (!formData.location.trim()) {
         alert("Location required");
+        return false;
+      }
+
+      if (formData.linkedinUrl.trim() && !/^(https?:\/\/)?(www\.)?linkedin\.com\/.*$/.test(formData.linkedinUrl.trim())) {
+        alert("Please enter a valid LinkedIn URL");
+        return false;
+      }
+
+      if (formData.githubUrl.trim() && !/^(https?:\/\/)?(www\.)?github\.com\/.*$/.test(formData.githubUrl.trim())) {
+        alert("Please enter a valid GitHub URL");
         return false;
       }
     }
@@ -100,6 +117,50 @@ export default function OnboardingPage() {
       if (formData.skills.length === 0) {
         alert("Add at least one skill");
         return false;
+      }
+    }
+
+    // STEP 3
+    if (step === 3) {
+      for (const exp of formData.experiences) {
+        if (!exp.company.trim() || !exp.role.trim() || !exp.start_date.trim() || !exp.end_date.trim() || !exp.description.trim()) {
+          alert("Please fill all fields for all experience entries");
+          return false;
+        }
+      }
+    }
+
+    // STEP 4
+    if (step === 4) {
+      if (formData.education.length === 0) {
+        alert("Add at least one education entry");
+        return false;
+      }
+      for (const edu of formData.education) {
+        if (!edu.college.trim() || !edu.degree.trim() || !edu.gpa.trim() || !edu.start_year.trim() || !edu.end_year.trim()) {
+          alert("Please fill all fields for all education entries");
+          return false;
+        }
+      }
+    }
+
+    // STEP 5
+    if (step === 5) {
+      for (const proj of formData.projects) {
+        if (!proj.name.trim() || !proj.description.trim() || !proj.tech.trim()) {
+          alert("Please fill all fields for all project entries");
+          return false;
+        }
+      }
+    }
+
+    // STEP 6
+    if (step === 6) {
+      for (const cert of formData.certifications) {
+        if (!cert.name.trim() || !cert.year.trim()) {
+          alert("Please fill all fields for all certification entries");
+          return false;
+        }
       }
     }
 
@@ -277,7 +338,7 @@ export default function OnboardingPage() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                      First Name
+                      First Name <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -291,7 +352,7 @@ export default function OnboardingPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                      Last Name
+                      Last Name <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -308,7 +369,7 @@ export default function OnboardingPage() {
                 <div className="grid md:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                      Phone Number
+                      Phone Number <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
@@ -319,13 +380,13 @@ export default function OnboardingPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, phone: e.target.value })
                         }
-                        placeholder="+1 (555) 000-0000"
+                        placeholder="1234567890"
                       />
                     </div>
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                      Location
+                      Location <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
@@ -401,7 +462,7 @@ export default function OnboardingPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                      Add Skill
+                      Add Skill <span className="text-red-500">*</span>
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -467,7 +528,7 @@ export default function OnboardingPage() {
                       <div className="grid md:grid-cols-2 gap-4">
                         <input
                           type="text"
-                          placeholder="Company"
+                          placeholder="Company *"
                           className="input"
                           value={exp.company}
                           onChange={(e) => {
@@ -484,7 +545,7 @@ export default function OnboardingPage() {
 
                         <input
                           type="text"
-                          placeholder="Role"
+                          placeholder="Role *"
                           className="input"
                           value={exp.role}
                           onChange={(e) => {
@@ -535,7 +596,7 @@ export default function OnboardingPage() {
                       </div>
 
                       <textarea
-                        placeholder="Description"
+                        placeholder="Description *"
                         className="input h-28 w-full"
                         value={exp.description}
                         onChange={(e) => {
@@ -595,102 +656,107 @@ export default function OnboardingPage() {
             {step === 4 && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-xl font-bold">Education</h2>
+                  <h2 className="text-xl font-bold text-text-primary mb-1 tracking-tight">
+                    Education
+                  </h2>
+                  <p className="text-xs text-text-muted font-medium">
+                    List your educational background.
+                  </p>
                 </div>
 
                 <div className="space-y-3">
                   {formData.education.map((edu, i) => (
-                    <div key={i} className="border rounded-xl p-4 space-y-3">
-                      <input
-                        type="text"
-                        placeholder="College"
-                        className="input w-full"
-                        value={edu.college}
-                        onChange={(e) => {
-                          const updated = [...formData.education];
-                          updated[i].college = e.target.value;
-
-                          setFormData({
-                            ...formData,
-                            education: updated,
-                          });
-                        }}
-                      />
-
-                      <input
-                        type="text"
-                        placeholder="Degree"
-                        className="input w-full"
-                        value={edu.degree}
-                        onChange={(e) => {
-                          const updated = [...formData.education];
-                          updated[i].degree = e.target.value;
-
-                          setFormData({
-                            ...formData,
-                            education: updated,
-                          });
-                        }}
-                      />
-
-                      <input
-                        type="text"
-                        placeholder="GPA"
-                        className="input w-full"
-                        value={edu.gpa}
-                        onChange={(e) => {
-                          const updated = [...formData.education];
-                          updated[i].gpa = e.target.value;
-
-                          setFormData({
-                            ...formData,
-                            education: updated,
-                          });
-                        }}
-                      />
-
-                      <div className="grid grid-cols-2 gap-3">
+                    <div key={i} className="border rounded-xl p-4 space-y-4">
+                      <div className="grid md:grid-cols-2 gap-4">
                         <input
                           type="text"
-                          placeholder="Start Year"
+                          placeholder="College / University *"
                           className="input"
+                          value={edu.college}
+                          onChange={(e) => {
+                            const updated = [...formData.education];
+                            updated[i].college = e.target.value;
+                            setFormData({ ...formData, education: updated });
+                          }}
+                        />
+
+                        <input
+                          type="text"
+                          placeholder="Degree *"
+                          className="input"
+                          value={edu.degree}
+                          onChange={(e) => {
+                            const updated = [...formData.education];
+                            updated[i].degree = e.target.value;
+                            setFormData({ ...formData, education: updated });
+                          }}
+                        />
+                      </div>
+
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <input
+                          type="text"
+                          placeholder="GPA *"
+                          className="input"
+                          value={edu.gpa}
+                          onChange={(e) => {
+                            const updated = [...formData.education];
+                            updated[i].gpa = e.target.value;
+                            setFormData({ ...formData, education: updated });
+                          }}
+                        />
+
+                        <select
+                          className="input bg-white text-text-primary"
                           value={edu.start_year}
                           onChange={(e) => {
                             const updated = [...formData.education];
                             updated[i].start_year = e.target.value;
-
-                            setFormData({
-                              ...formData,
-                              education: updated,
-                            });
+                            setFormData({ ...formData, education: updated });
                           }}
-                        />
+                        >
+                          <option value="" disabled>Start Year *</option>
+                          {YEARS.map((year) => (
+                            <option key={year} value={year}>{year}</option>
+                          ))}
+                        </select>
 
-                        <input
-                          type="text"
-                          placeholder="End Year"
-                          className="input"
+                        <select
+                          className="input bg-white text-text-primary"
                           value={edu.end_year}
                           onChange={(e) => {
                             const updated = [...formData.education];
                             updated[i].end_year = e.target.value;
-
-                            setFormData({
-                              ...formData,
-                              education: updated,
-                            });
+                            setFormData({ ...formData, education: updated });
                           }}
-                        />
+                        >
+                          <option value="" disabled>End Year *</option>
+                          {YEARS.map((year) => (
+                            <option key={year} value={year}>{year}</option>
+                          ))}
+                        </select>
                       </div>
+
+                      <button
+                        onClick={() => {
+                          const updated = formData.education.filter(
+                            (_, idx) => idx !== i,
+                          );
+                          setFormData({ ...formData, education: updated });
+                        }}
+                        className="text-red-500 text-sm"
+                      >
+                        Remove Education
+                      </button>
                     </div>
                   ))}
 
                   <button
                     onClick={() =>
-                      setFormData({
-                        ...formData,
+                      setFormData((prev) => ({
+                        ...prev,
                         education: [
-                          ...formData.education,
+                          ...prev.education,
                           {
                             college: "",
                             degree: "",
@@ -699,10 +765,11 @@ export default function OnboardingPage() {
                             end_year: "",
                           },
                         ],
-                      })
+                      }))
                     }
-                    className="btn-primary"
+                    className="w-full py-3 border-2 border-dashed border-border rounded-xl text-[10px] font-bold text-text-muted uppercase tracking-wider hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2"
                   >
+                    <Plus className="w-4 h-4" />
                     Add Education
                   </button>
                 </div>
@@ -711,76 +778,86 @@ export default function OnboardingPage() {
 
             {step === 5 && (
               <div className="space-y-6">
-                <h2 className="text-xl font-bold">Projects</h2>
+                <div>
+                  <h2 className="text-xl font-bold text-text-primary mb-1 tracking-tight">
+                    Projects
+                  </h2>
+                  <p className="text-xs text-text-muted font-medium">
+                    Showcase your notable projects.
+                  </p>
+                </div>
 
                 <div className="space-y-3">
                   {formData.projects.map((project, i) => (
-                    <div key={i} className="border rounded-xl p-4 space-y-3">
-                      <input
-                        type="text"
-                        placeholder="Project Name"
-                        className="input w-full"
-                        value={project.name}
-                        onChange={(e) => {
-                          const updated = [...formData.projects];
-                          updated[i].name = e.target.value;
+                    <div key={i} className="border rounded-xl p-4 space-y-4">
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <input
+                          type="text"
+                          placeholder="Project Name *"
+                          className="input"
+                          value={project.name}
+                          onChange={(e) => {
+                            const updated = [...formData.projects];
+                            updated[i].name = e.target.value;
+                            setFormData({ ...formData, projects: updated });
+                          }}
+                        />
 
-                          setFormData({
-                            ...formData,
-                            projects: updated,
-                          });
-                        }}
-                      />
+                        <input
+                          type="text"
+                          placeholder="Tech Stack (e.g. React, Node.js) *"
+                          className="input"
+                          value={project.tech}
+                          onChange={(e) => {
+                            const updated = [...formData.projects];
+                            updated[i].tech = e.target.value;
+                            setFormData({ ...formData, projects: updated });
+                          }}
+                        />
+                      </div>
 
                       <textarea
-                        placeholder="Description"
-                        className="input w-full h-24"
+                        placeholder="Description *"
+                        className="input w-full h-28"
                         value={project.description}
                         onChange={(e) => {
                           const updated = [...formData.projects];
                           updated[i].description = e.target.value;
-
-                          setFormData({
-                            ...formData,
-                            projects: updated,
-                          });
+                          setFormData({ ...formData, projects: updated });
                         }}
                       />
 
-                      <input
-                        type="text"
-                        placeholder="Tech Stack"
-                        className="input w-full"
-                        value={project.tech}
-                        onChange={(e) => {
-                          const updated = [...formData.projects];
-                          updated[i].tech = e.target.value;
-
-                          setFormData({
-                            ...formData,
-                            projects: updated,
-                          });
+                      <button
+                        onClick={() => {
+                          const updated = formData.projects.filter(
+                            (_, idx) => idx !== i,
+                          );
+                          setFormData({ ...formData, projects: updated });
                         }}
-                      />
+                        className="text-red-500 text-sm"
+                      >
+                        Remove Project
+                      </button>
                     </div>
                   ))}
 
                   <button
                     onClick={() =>
-                      setFormData({
-                        ...formData,
+                      setFormData((prev) => ({
+                        ...prev,
                         projects: [
-                          ...formData.projects,
+                          ...prev.projects,
                           {
                             name: "",
                             description: "",
                             tech: "",
                           },
                         ],
-                      })
+                      }))
                     }
-                    className="btn-primary"
+                    className="w-full py-3 border-2 border-dashed border-border rounded-xl text-[10px] font-bold text-text-muted uppercase tracking-wider hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2"
                   >
+                    <Plus className="w-4 h-4" />
                     Add Project
                   </button>
                 </div>
@@ -788,60 +865,77 @@ export default function OnboardingPage() {
             )}
             {step === 6 && (
               <div className="space-y-6">
-                <h2 className="text-xl font-bold">Certifications</h2>
+                <div>
+                  <h2 className="text-xl font-bold text-text-primary mb-1 tracking-tight">
+                    Certifications
+                  </h2>
+                  <p className="text-xs text-text-muted font-medium">
+                    Add any relevant certifications.
+                  </p>
+                </div>
 
                 <div className="space-y-3">
                   {formData.certifications.map((cert, i) => (
-                    <div key={i} className="border rounded-xl p-4 space-y-3">
-                      <input
-                        type="text"
-                        placeholder="Certification Name"
-                        className="input w-full"
-                        value={cert.name}
-                        onChange={(e) => {
-                          const updated = [...formData.certifications];
-                          updated[i].name = e.target.value;
+                    <div key={i} className="border rounded-xl p-4 space-y-4">
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <input
+                          type="text"
+                          placeholder="Certification Name *"
+                          className="input"
+                          value={cert.name}
+                          onChange={(e) => {
+                            const updated = [...formData.certifications];
+                            updated[i].name = e.target.value;
+                            setFormData({ ...formData, certifications: updated });
+                          }}
+                        />
 
-                          setFormData({
-                            ...formData,
-                            certifications: updated,
-                          });
+                        <select
+                          className="input bg-white text-text-primary"
+                          value={cert.year}
+                          onChange={(e) => {
+                            const updated = [...formData.certifications];
+                            updated[i].year = e.target.value;
+                            setFormData({ ...formData, certifications: updated });
+                          }}
+                        >
+                          <option value="" disabled>Year *</option>
+                          {YEARS.map((year) => (
+                            <option key={year} value={year}>{year}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          const updated = formData.certifications.filter(
+                            (_, idx) => idx !== i,
+                          );
+                          setFormData({ ...formData, certifications: updated });
                         }}
-                      />
-
-                      <input
-                        type="text"
-                        placeholder="Year"
-                        className="input w-full"
-                        value={cert.year}
-                        onChange={(e) => {
-                          const updated = [...formData.certifications];
-                          updated[i].year = e.target.value;
-
-                          setFormData({
-                            ...formData,
-                            certifications: updated,
-                          });
-                        }}
-                      />
+                        className="text-red-500 text-sm"
+                      >
+                        Remove Certification
+                      </button>
                     </div>
                   ))}
 
                   <button
                     onClick={() =>
-                      setFormData({
-                        ...formData,
+                      setFormData((prev) => ({
+                        ...prev,
                         certifications: [
-                          ...formData.certifications,
+                          ...prev.certifications,
                           {
                             name: "",
                             year: "",
                           },
                         ],
-                      })
+                      }))
                     }
-                    className="btn-primary"
+                    className="w-full py-3 border-2 border-dashed border-border rounded-xl text-[10px] font-bold text-text-muted uppercase tracking-wider hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2"
                   >
+                    <Plus className="w-4 h-4" />
                     Add Certification
                   </button>
                 </div>
@@ -850,11 +944,10 @@ export default function OnboardingPage() {
             {step === 7 && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-2xl font-bold text-text-primary">
-                    Upload Resume
+                  <h2 className="text-xl font-bold text-text-primary mb-1 tracking-tight">
+                    Upload Resume <span className="text-red-500">*</span>
                   </h2>
-
-                  <p className="text-sm text-text-muted">
+                  <p className="text-xs text-text-muted font-medium">
                     Upload your latest resume for AI-powered applications.
                   </p>
                 </div>

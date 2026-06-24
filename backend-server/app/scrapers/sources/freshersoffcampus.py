@@ -25,10 +25,11 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
         ]
         
         for url in urls:
-            url_lower = url.lower()
+            url_clean = url.rstrip('*')
+            url_lower = url_clean.lower()
             if any(domain in url_lower for domain in BLOCKED_DOMAINS):
                 continue
-            filtered.append(url)
+            filtered.append(url_clean)
             
         return list(dict.fromkeys(filtered))
 

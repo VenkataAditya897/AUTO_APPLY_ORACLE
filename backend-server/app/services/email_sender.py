@@ -83,14 +83,29 @@ Subject: {subject}
 # ---------------- ATTACHMENT SUPPORT ----------------
 def build_mime_message(from_email, to_email, subject, body, file_path):
     import mimetypes
+    from urllib.parse import urlparse
 
     boundary = "----WebKitFormBoundary7MA4YWxkTrZu0gW"
 
     mime_type, _ = mimetypes.guess_type(file_path)
     mime_type = mime_type or "application/octet-stream"
 
-    with open(file_path, "rb") as f:
-        file_data = f.read()
+    if file_path.startswith("http://") or file_path.startswith("https://"):
+        parsed_url = urlparse(file_path)
+        filename = parsed_url.path.split('/')[-1]
+        try:
+            response = requests.get(file_path)
+            response.raise_for_status()
+            file_data = response.content
+            if mime_type == "application/octet-stream" and "Content-Type" in response.headers:
+                mime_type = response.headers["Content-Type"]
+        except Exception as e:
+            print(f"Error downloading attachment from {file_path}: {e}")
+            raise e
+    else:
+        filename = file_path.split('/')[-1]
+        with open(file_path, "rb") as f:
+            file_data = f.read()
 
     encoded_file = base64.b64encode(file_data).decode()
 
@@ -108,7 +123,7 @@ Content-Type: text/plain; charset="UTF-8"
 --{boundary}
 Content-Type: {mime_type}
 Content-Transfer-Encoding: base64
-Content-Disposition: attachment; filename="{file_path.split('/')[-1]}"
+Content-Disposition: attachment; filename="{filename}"
 
 {encoded_file}
 

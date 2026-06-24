@@ -13,8 +13,13 @@ from fastapi import UploadFile, File
 import shutil
 from app.models.job import Job
 import os
+from supabase import create_client, Client
+
 os.makedirs("uploads", exist_ok=True)
 router = APIRouter()
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_ANON_KEY")
 
 @router.post("/")
 def create_or_update_profile(
@@ -88,18 +93,34 @@ def upload_resume(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user)
 ):
-    file_path = f"uploads/{user_id}_{file.filename}"
-
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
-    profile = db.query(Profile).filter(Profile.user_id == user_id).first()
-
-    if profile:
-        profile.resume_url = file_path
-        db.commit()
-
-    return {"url": file_path}
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        return {"error": "Supabase credentials not found"}
+        
+    try:
+        supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+        
+        file_bytes = file.file.read()
+        unique_filename = f"{user_id}_{file.filename}"
+        
+        # Upload to Supabase 'resumes' bucket
+        supabase.storage.from_("resumes").upload(
+            unique_filename,
+            file_bytes,
+            {"content-type": file.content_type, "upsert": "true"}
+        )
+        
+        public_url = supabase.storage.from_("resumes").get_public_url(unique_filename)
+        
+        profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+        if profile:
+            profile.resume_url = public_url
+            db.commit()
+            
+        return {"url": public_url}
+        
+    except Exception as e:
+        print(f"Error uploading resume to Supabase: {e}")
+        return {"error": str(e)}
 
 @router.delete("/resume")
 def delete_resume(
@@ -107,7 +128,15 @@ def delete_resume(
     user_id: int = Depends(get_current_user)
 ):
     profile = db.query(Profile).filter(Profile.user_id == user_id).first()
-    if profile:
+    if profile and profile.resume_url:
+        try:
+            if SUPABASE_URL and SUPABASE_KEY and "supabase.co" in profile.resume_url:
+                supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+                filename = profile.resume_url.split("/")[-1]
+                supabase.storage.from_("resumes").remove([filename])
+        except Exception as e:
+            print(f"Error deleting resume from Supabase: {e}")
+            
         profile.resume_url = None
         db.commit()
     return {"message": "Resume deleted"}

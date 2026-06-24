@@ -65,7 +65,7 @@ export default function TimelineFilter() {
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="absolute top-full mt-3 right-0 bg-white/80 backdrop-blur-xl border border-border p-6 rounded-3xl shadow-2xl z-50 w-80 space-y-6"
+            className="absolute top-full mt-2 sm:mt-3 left-0 sm:left-auto sm:right-0 bg-white/80 backdrop-blur-xl border border-border p-3 sm:p-6 rounded-2xl sm:rounded-3xl shadow-2xl z-50 w-[220px] sm:w-80 space-y-3 sm:space-y-6 origin-top-left sm:origin-top-right"
           >
             <div className="flex items-center justify-between">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-text-primary">Custom Range</h4>
@@ -78,22 +78,22 @@ export default function TimelineFilter() {
             </div>
 
             <div className="space-y-4">
-              <div className="space-y-1.5 text-left">
+              <div className="space-y-1 sm:space-y-1.5 text-left">
                 <label className="text-[9px] font-bold text-text-muted uppercase tracking-widest ml-1">Start Date</label>
                 <input 
                   type="date" 
                   value={tempRange.startDate}
                   onChange={(e) => setTempRange({ ...tempRange, startDate: e.target.value })}
-                  className="input h-11 w-full bg-white/50 border-border text-xs px-3 rounded-xl focus:bg-white transition-colors"
+                  className="input h-9 sm:h-11 w-full bg-white/50 border-border text-xs px-2 sm:px-3 rounded-lg sm:rounded-xl focus:bg-white transition-colors"
                 />
               </div>
-              <div className="space-y-1.5 text-left">
+              <div className="space-y-1 sm:space-y-1.5 text-left">
                 <label className="text-[9px] font-bold text-text-muted uppercase tracking-widest ml-1">End Date</label>
                 <input 
                   type="date" 
                   value={tempRange.endDate}
                   onChange={(e) => setTempRange({ ...tempRange, endDate: e.target.value })}
-                  className="input h-11 w-full bg-white/50 border-border text-xs px-3 rounded-xl focus:bg-white transition-colors"
+                  className="input h-9 sm:h-11 w-full bg-white/50 border-border text-xs px-2 sm:px-3 rounded-lg sm:rounded-xl focus:bg-white transition-colors"
                 />
               </div>
             </div>
@@ -101,7 +101,7 @@ export default function TimelineFilter() {
             <button
               onClick={applyCustomRange}
               disabled={!tempRange.startDate || !tempRange.endDate}
-              className="btn-primary w-full h-12 text-[10px] font-black uppercase tracking-widest disabled:opacity-30"
+              className="btn-primary w-full h-9 sm:h-12 text-[9px] sm:text-[10px] font-black uppercase tracking-widest disabled:opacity-30 rounded-lg sm:rounded-xl"
             >
               Apply Filter
             </button>
