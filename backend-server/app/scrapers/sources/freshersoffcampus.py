@@ -7,6 +7,7 @@ from app.scrapers.resolvers.resolver import resolve_apply_links
 from app.models.scraped_jobs import ScrapedJob
 from app.models.scraper_failures import ScraperFailure
 from app.services.message_ingestion import process_incoming_message
+from app.services.source_registry import SourceRegistry
 
 class FreshersoffcampusScraper(BaseTelegramScraper):
     source_name = "freshersoffcampus"
@@ -31,7 +32,8 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
             "/pro",
             "/free-resume-ats-checker/",
             "threads.com",
-            "threads.net"
+            "threads.net",
+            "linkedin.com/company/fresheroffcampus-o"
         ]
         
         for url in urls:
@@ -53,6 +55,10 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
         inserted, duplicates, failures = 0, 0, 0
         
         for article_url in article_links:
+            if SourceRegistry.is_processed(db, article_url):
+                print(f"[SKIP] Source already processed/resolved/deleted: {article_url}")
+                continue
+
             result = resolve_apply_links(article_url)
             
             if not result.get("success") or not result.get("apply_links"):
@@ -64,6 +70,7 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
                 db.add(failure)
                 db.commit()
                 failures += 1
+                SourceRegistry.mark_processed(db, article_url, status="failed")
                 continue
                 
             final_apply_links = result["apply_links"]
@@ -102,5 +109,7 @@ class FreshersoffcampusScraper(BaseTelegramScraper):
                 except Exception as e:
                     print(f"[ERROR] DB/Ingestion failed for {final_apply_link}: {e}")
                     failures += 1
+            
+            SourceRegistry.mark_processed(db, article_url, status="success")
                 
         return inserted, duplicates, failures

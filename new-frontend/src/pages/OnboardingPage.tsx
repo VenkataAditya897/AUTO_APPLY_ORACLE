@@ -21,7 +21,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import API from "@/services/api";
 import { motion, AnimatePresence } from "motion/react";
-import { cn } from "@/lib/utils";
+import { cn, processSkillsInput } from "@/lib/utils";
 
 const YEARS = Array.from({ length: 60 }, (_, i) => new Date().getFullYear() + 10 - i);
 
@@ -58,10 +58,11 @@ export default function OnboardingPage() {
 
   const addSkill = (e?: any) => {
     if (e) e.preventDefault();
-    if (skillInput.trim() && !formData.skills.includes(skillInput.trim())) {
+    if (skillInput.trim()) {
+      const updatedSkills = processSkillsInput(skillInput, formData.skills);
       setFormData((prev) => ({
         ...prev,
-        skills: [...prev.skills, skillInput.trim()],
+        skills: updatedSkills,
       }));
       setSkillInput("");
     }
@@ -471,7 +472,7 @@ export default function OnboardingPage() {
                         value={skillInput}
                         onChange={(e) => setSkillInput(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && addSkill(e)}
-                        placeholder="e.g. React, TypeScript"
+                        placeholder="e.g. React, TypeScript, Python (comma separated)"
                       />
                       <button
                         onClick={addSkill}

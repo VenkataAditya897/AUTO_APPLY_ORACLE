@@ -10,6 +10,7 @@ from app.models.scraper_runs import ScraperRun
 from app.models.user import User
 
 from app.services.message_ingestion import process_incoming_message
+from app.services.source_registry import SourceRegistry
 
 from app.scrapers.base import BaseScraper
 
@@ -125,6 +126,10 @@ def scrape_main_links(db) -> list[str]:
         if not url:
             continue
 
+        if SourceRegistry.is_processed(db, url):
+            print(f"[SKIP] Source already processed: {url}")
+            continue
+
         existing = db.query(ScrapedJob).filter(
             ScrapedJob.job_page == url
         ).first()
@@ -185,6 +190,10 @@ def extract_apply_links(db, job_links: list[str]):
    
 
     for job_page in job_links:
+        if SourceRegistry.is_processed(db, job_page):
+            print(f"[SKIP] Source already processed: {job_page}")
+            continue
+
         print(f"\n  Processing: {job_page}")
 
         try:
@@ -272,6 +281,7 @@ def extract_apply_links(db, job_links: list[str]):
                     user_id=1,
                     source_type="scraper"
                 )
+                SourceRegistry.mark_processed(db, job_page, status="success")
             else:
 
                 print(f"[FALLBACK] score={best_score} {job_page}")
@@ -285,6 +295,7 @@ def extract_apply_links(db, job_links: list[str]):
                 db.add(failure)
                 db.commit()
                 failures += 1
+                SourceRegistry.mark_processed(db, job_page, status="failed")
             
 
             
@@ -302,6 +313,7 @@ def extract_apply_links(db, job_links: list[str]):
             db.add(failure)
             db.commit()
             failures += 1
+            SourceRegistry.mark_processed(db, job_page, status="failed")
     return inserted, duplicates, failures
 
     

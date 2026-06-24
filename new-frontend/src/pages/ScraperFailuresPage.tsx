@@ -15,6 +15,8 @@ export default function ScraperFailuresPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [resolvingId, setResolvingId] = useState<number | null>(null);
   const [applyLinks, setApplyLinks] = useState<{ [key: number]: string }>({});
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [isDeletingBulk, setIsDeletingBulk] = useState(false);
 
   useEffect(() => {
     fetchFailures();
@@ -74,12 +76,74 @@ export default function ScraperFailuresPage() {
       await API.delete(`/admin/scraper-failures/${id}`);
       window.alert("Failure ignored successfully");
       setFailures(f => f.filter(failure => failure.id !== id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
     } catch (error) {
       console.error("Error deleting failure:", error);
       window.alert("Failed to delete failure");
     } finally {
       setResolvingId(null);
     }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (selectedIds.size === 0) return;
+    if (!window.confirm(`Are you sure you want to delete ${selectedIds.size} selected failures?`)) return;
+
+    try {
+      setIsDeletingBulk(true);
+      await API.post(`/admin/scraper-failures/bulk-delete`, {
+        failure_ids: Array.from(selectedIds)
+      });
+      setFailures(f => f.filter(failure => !selectedIds.has(failure.id)));
+      setSelectedIds(new Set());
+      window.alert("Selected failures deleted successfully");
+    } catch (error) {
+      console.error("Error deleting selected failures:", error);
+      window.alert("Failed to delete selected failures");
+    } finally {
+      setIsDeletingBulk(false);
+    }
+  };
+
+  const handleDeleteAll = async () => {
+    if (!window.confirm("Are you sure you want to delete ALL failures? This cannot be undone.")) return;
+
+    try {
+      setIsDeletingBulk(true);
+      await API.delete(`/admin/scraper-failures`);
+      setFailures([]);
+      setSelectedIds(new Set());
+      window.alert("All failures deleted successfully");
+    } catch (error) {
+      console.error("Error deleting all failures:", error);
+      window.alert("Failed to delete all failures");
+    } finally {
+      setIsDeletingBulk(false);
+    }
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === failures.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(failures.map(f => f.id)));
+    }
+  };
+
+  const toggleSelect = (id: number) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
   };
 
   const handleLinkChange = (id: number, val: string) => {
@@ -101,10 +165,32 @@ export default function ScraperFailuresPage() {
             Review articles where the scraper failed to find an apply link. Manually enter the correct link to dispatch it.
           </p>
         </div>
-        <div className="bg-bg-secondary px-4 py-2 rounded-xl border border-border flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-warning" />
-          <span className="font-semibold text-text-primary">{failures.length}</span>
-          <span className="text-sm text-text-muted">Pending Failures</span>
+        <div className="flex items-center gap-3">
+          {selectedIds.size > 0 && (
+            <button
+              onClick={handleDeleteSelected}
+              disabled={isDeletingBulk}
+              className="bg-danger/10 text-danger hover:bg-danger/20 px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              {isDeletingBulk ? "Deleting..." : `Delete Selected (${selectedIds.size})`}
+            </button>
+          )}
+          {failures.length > 0 && (
+            <button
+              onClick={handleDeleteAll}
+              disabled={isDeletingBulk}
+              className="bg-danger/10 text-danger hover:bg-danger/20 px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete All
+            </button>
+          )}
+          <div className="bg-bg-secondary px-4 py-2 rounded-xl border border-border flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 text-warning" />
+            <span className="font-semibold text-text-primary">{failures.length}</span>
+            <span className="text-sm text-text-muted">Pending Failures</span>
+          </div>
         </div>
       </div>
 
@@ -125,6 +211,14 @@ export default function ScraperFailuresPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-bg-secondary border-b border-border text-sm font-medium text-text-muted">
+                  <th className="px-6 py-4 w-12">
+                    <input
+                      type="checkbox"
+                      checked={failures.length > 0 && selectedIds.size === failures.length}
+                      onChange={toggleSelectAll}
+                      className="rounded border-border text-primary focus:ring-primary bg-surface cursor-pointer"
+                    />
+                  </th>
                   <th className="px-6 py-4">Source</th>
                   <th className="px-6 py-4">Article URL</th>
                   <th className="px-6 py-4">Reason</th>
@@ -135,20 +229,33 @@ export default function ScraperFailuresPage() {
                 {failures.map(failure => (
                   <tr key={failure.id} className="border-b border-border last:border-0 hover:bg-bg-secondary/50 transition-colors">
                     <td className="px-6 py-4">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(failure.id)}
+                        onChange={() => toggleSelect(failure.id)}
+                        className="rounded border-border text-primary focus:ring-primary bg-surface cursor-pointer"
+                      />
+                    </td>
+                    <td className="px-6 py-4">
                       <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 capitalize">
                         {failure.source}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <a 
-                        href={failure.job_page} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-primary hover:text-primary-dark font-medium flex items-center gap-1.5 transition-colors group text-sm max-w-[200px] truncate"
-                        title={failure.job_page}
-                      >
-                        Open Article <ExternalLink className="w-3.5 h-3.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform" />
-                      </a>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs text-text-muted font-mono break-all max-w-[300px] bg-bg-secondary px-2 py-1 rounded">
+                          {failure.job_page}
+                        </span>
+                        <a 
+                          href={failure.job_page} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-primary hover:text-primary-dark font-medium flex items-center gap-1.5 transition-colors group text-sm w-fit"
+                          title="Open in new tab"
+                        >
+                          Open Link <ExternalLink className="w-3.5 h-3.5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform" />
+                        </a>
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2 text-warning text-sm font-medium">

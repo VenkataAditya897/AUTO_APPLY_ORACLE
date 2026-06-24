@@ -11,6 +11,7 @@ from app.models.scraper_failures import ScraperFailure
 from app.models.scraper_runs import ScraperRun
 from app.models.user import User
 from app.services.message_ingestion import process_incoming_message
+from app.services.source_registry import SourceRegistry
 from app.scrapers.base import BaseScraper
 
 load_dotenv()
@@ -140,6 +141,10 @@ class BaseTelegramScraper(BaseScraper):
         """
         job_url = f"https://t.me/{self.target_channel}/{msg.id}"
         
+        if SourceRegistry.is_processed(db, job_url):
+            print(f"[SKIP] Source already processed/resolved/deleted: {job_url}")
+            return 0, 1, 0
+
         existing = db.query(ScrapedJob).filter(
             ScrapedJob.job_page == job_url
         ).first()
@@ -171,7 +176,9 @@ class BaseTelegramScraper(BaseScraper):
                 user_id=1,
                 source_type="scraper"
             )
+            SourceRegistry.mark_processed(db, job_url, status="success")
             return 1, 0, 0
         except Exception as e:
             print(f"[ERROR] Failed to process message {msg.id}: {e}")
+            SourceRegistry.mark_processed(db, job_url, status="failed")
             return 0, 0, 1

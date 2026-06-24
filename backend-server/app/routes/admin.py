@@ -10,6 +10,7 @@ from app.models.payment import Payment
 from app.models.scraper_failures import ScraperFailure
 from app.models.scraped_jobs import ScrapedJob
 from app.services.message_ingestion import process_incoming_message
+from app.services.source_registry import SourceRegistry
 from pydantic import BaseModel
 import os
 
@@ -195,7 +196,18 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
     db.query(TelegramAccount).filter(TelegramAccount.user_id == user.id).delete(synchronize_session=False)
 
     from app.models.skill import Skill
+    from app.models.education import Education
+    from app.models.experience import Experience
+    from app.models.project import Project
+    from app.models.certification import Certification
+    from app.models.google_account import GoogleAccount
+
     db.query(Skill).filter(Skill.user_id == user.id).delete(synchronize_session=False)
+    db.query(Education).filter(Education.user_id == user.id).delete(synchronize_session=False)
+    db.query(Experience).filter(Experience.user_id == user.id).delete(synchronize_session=False)
+    db.query(Project).filter(Project.user_id == user.id).delete(synchronize_session=False)
+    db.query(Certification).filter(Certification.user_id == user.id).delete(synchronize_session=False)
+    db.query(GoogleAccount).filter(GoogleAccount.user_id == user.id).delete(synchronize_session=False)
 
     profile = db.query(Profile).filter(Profile.user_id == user.id).first()
     if profile:
@@ -208,6 +220,9 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
 
 class ResolveFailureRequest(BaseModel):
     actual_apply_link: str
+
+class BulkDeleteFailureRequest(BaseModel):
+    failure_ids: list[int]
 
 @router.get("/scraper-failures")
 def get_scraper_failures(db: Session = Depends(get_db), user_id: int = Depends(get_current_user)):
@@ -267,6 +282,7 @@ def resolve_scraper_failure(
     except Exception as e:
         print(f"Error processing manually resolved link: {e}")
     
+    SourceRegistry.mark_processed(db, failure.job_page, status="resolved")
     db.delete(failure)
     db.commit()
     return {"status": "resolved"}
@@ -282,7 +298,35 @@ def delete_scraper_failure(
     if not failure:
         raise HTTPException(status_code=404, detail="Failure not found")
     
+    SourceRegistry.mark_processed(db, failure.job_page, status="deleted")
     db.delete(failure)
     db.commit()
     return {"status": "success"}
 
+@router.post("/scraper-failures/bulk-delete")
+def bulk_delete_scraper_failures(
+    req: BulkDeleteFailureRequest,
+    db: Session = Depends(get_db), 
+    user_id: int = Depends(get_current_user)
+):
+    check_admin(user_id, db)
+    if req.failure_ids:
+        failures = db.query(ScraperFailure).filter(ScraperFailure.id.in_(req.failure_ids)).all()
+        for f in failures:
+            SourceRegistry.mark_processed(db, f.job_page, status="deleted")
+            db.delete(f)
+        db.commit()
+    return {"status": "success"}
+
+@router.delete("/scraper-failures")
+def delete_all_scraper_failures(
+    db: Session = Depends(get_db), 
+    user_id: int = Depends(get_current_user)
+):
+    check_admin(user_id, db)
+    failures = db.query(ScraperFailure).all()
+    for f in failures:
+        SourceRegistry.mark_processed(db, f.job_page, status="deleted")
+        db.delete(f)
+    db.commit()
+    return {"status": "success"}

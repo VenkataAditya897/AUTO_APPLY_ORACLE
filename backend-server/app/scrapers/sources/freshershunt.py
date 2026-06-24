@@ -24,6 +24,7 @@ BLOCKED_EXACT_PATHS = [
 ]
 from app.models.scraper_failures import ScraperFailure
 from app.services.message_ingestion import process_incoming_message
+from app.services.source_registry import SourceRegistry
 
 class FreshershuntScraper(BaseTelegramScraper):
     source_name = "freshershunt"
@@ -68,6 +69,10 @@ class FreshershuntScraper(BaseTelegramScraper):
         inserted, duplicates, failures = 0, 0, 0
         
         for article_url in article_links:
+            if SourceRegistry.is_processed(db, article_url):
+                print(f"[SKIP] Source already processed/resolved/deleted: {article_url}")
+                continue
+
             result = resolve_apply_links(article_url)
             
             if not result.get("success") or not result.get("apply_links"):
@@ -79,6 +84,7 @@ class FreshershuntScraper(BaseTelegramScraper):
                 db.add(failure)
                 db.commit()
                 failures += 1
+                SourceRegistry.mark_processed(db, article_url, status="failed")
                 continue
                 
             final_apply_links = result.get("apply_links", [])
@@ -117,5 +123,7 @@ class FreshershuntScraper(BaseTelegramScraper):
                 except Exception as e:
                     print(f"[ERROR] DB/Ingestion failed for {final_apply_link}: {e}")
                     failures += 1
+            
+            SourceRegistry.mark_processed(db, article_url, status="success")
                 
         return inserted, duplicates, failures

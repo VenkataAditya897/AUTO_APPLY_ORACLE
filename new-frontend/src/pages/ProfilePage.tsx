@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import API from '@/services/api';
-import { cn } from '@/lib/utils';
+import { cn, processSkillsInput } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 
@@ -171,8 +171,9 @@ export default function ProfilePage() {
   };
 
   const addSkill = () => {
-    if (skillInput.trim() && !profile.skills.includes(skillInput.trim())) {
-      setProfile({ ...profile, skills: [...profile.skills, skillInput.trim()] });
+    if (skillInput.trim()) {
+      const updatedSkills = processSkillsInput(skillInput, profile.skills);
+      setProfile({ ...profile, skills: updatedSkills });
       setSkillInput('');
     }
   };
@@ -394,7 +395,7 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-5" id="input-skills">
               <div className="flex gap-2">
-                <input type="text" className={cn("input h-10 text-xs shadow-none", errors.skills && profile.skills.length === 0 && "border-red-500 focus:ring-red-500/20")} placeholder="e.g. React, Python, Cloud Arch..." value={skillInput} onChange={e => setSkillInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && addSkill()} />
+                <input type="text" className={cn("input h-10 text-xs shadow-none", errors.skills && profile.skills.length === 0 && "border-red-500 focus:ring-red-500/20")} placeholder="e.g. React, Python, Node.js (comma separated)" value={skillInput} onChange={e => setSkillInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && addSkill()} />
                 <button onClick={addSkill} className="w-10 h-10 bg-text-primary text-white rounded-lg flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-all shadow-md group">
                   <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
                 </button>

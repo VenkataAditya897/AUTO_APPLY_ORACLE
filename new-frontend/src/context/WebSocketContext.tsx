@@ -20,7 +20,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const connect = () => {
       // Get the current hostname to build the WS URL, usually http://localhost:5173 for frontend and 8000 for backend
       // But since API requests go to 127.0.0.1:8000 (usually set in API or Vite proxy), we use it directly.
-      const wsUrl = `ws://127.0.0.1:8000/ws/${user.id}`;
+      const wsUrl = `${import.meta.env.VITE_WS_URL}/ws/${user.id}`;
       ws = new WebSocket(wsUrl);
 
       ws.onmessage = (event) => {
