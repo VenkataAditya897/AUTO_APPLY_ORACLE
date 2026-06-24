@@ -123,7 +123,9 @@ export default function LandingPage() {
           <div className="hidden md:flex items-center gap-8">
             <a href="#how-it-works" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">How it works</a>
             <a href="#features" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Features</a>
-            <button onClick={() => navigate('/about')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">About</button>
+            <a href="/about" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">About</a>
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Terms</a>
             <div className="w-px h-4 bg-border mx-2" />
             <button onClick={() => navigate('/login')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">Login</button>
             <button onClick={() => navigate('/register')} className="btn-primary">Get Started Free</button>
@@ -139,7 +141,9 @@ export default function LandingPage() {
           <div className="md:hidden absolute top-full left-0 right-0 bg-white border-b border-border shadow-lg py-4 px-6 space-y-4">
             <a href="#how-it-works" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>How it works</a>
             <a href="#features" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>Features</a>
-            <button onClick={() => { navigate('/about'); setIsMenuOpen(false); }} className="block text-sm font-medium text-text-secondary">About</button>
+            <a href="/about" target="_blank" rel="noopener noreferrer" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>About</a>
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>Privacy Policy</a>
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="block text-sm font-medium text-text-secondary" onClick={() => setIsMenuOpen(false)}>Terms</a>
             <div className="flex gap-3 pt-2">
               <button onClick={() => navigate('/login')} className="btn-secondary flex-1 h-10 text-sm">Login</button>
               <button onClick={() => navigate('/register')} className="btn-primary flex-1 h-10 text-sm">Get Started</button>
@@ -420,7 +424,7 @@ export default function LandingPage() {
                   <Linkedin className="w-4 h-4 text-white" />
                 </a>
                 <a
-                  href="mailto:venkataaditya897@gmail.com"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer"
                   className="w-9 h-9 rounded-lg bg-white/10 hover:bg-primary flex items-center justify-center transition-colors"
                   aria-label="Email"
                 >
@@ -442,10 +446,10 @@ export default function LandingPage() {
               <div>
                 <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Company</h4>
                 <ul className="space-y-3">
-                  <li><button onClick={() => navigate('/about')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">About</button></li>
+                  <li><a href="/about" target="_blank" rel="noopener noreferrer" className="text-gray-400 text-sm hover:text-white transition-colors font-medium">About</a></li>
                   <li>
                     <a
-                      href="mailto:venkataaditya897@gmail.com"
+                      href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer"
                       className="text-gray-400 text-sm hover:text-white transition-colors font-medium"
                     >
                       Contact
@@ -456,8 +460,8 @@ export default function LandingPage() {
               <div>
                 <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4">Legal</h4>
                 <ul className="space-y-3">
-                  <li><button onClick={() => navigate('/privacy')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Privacy Policy</button></li>
-                  <li><button onClick={() => navigate('/terms')} className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Terms & Conditions</button></li>
+                  <li><a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Privacy Policy</a></li>
+                  <li><a href="/terms" target="_blank" rel="noopener noreferrer" className="text-gray-400 text-sm hover:text-white transition-colors font-medium">Terms & Conditions</a></li>
                 </ul>
               </div>
             </div>

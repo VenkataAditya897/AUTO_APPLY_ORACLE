@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Send, ArrowLeft } from 'lucide-react';
+import { Send } from 'lucide-react';
 
 export default function PrivacyPolicyPage() {
   const navigate = useNavigate();
@@ -15,12 +15,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
           </div>
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm font-medium text-text-muted hover:text-primary transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
+          <div className="w-16"></div> {/* Spacer for balance if needed, or just nothing */}
         </div>
       </nav>
 
@@ -39,7 +34,7 @@ export default function PrivacyPolicyPage() {
               AutoApply.ai ("we", "us", or "our") is an AI-powered job application automation platform. We help job seekers discover and respond to job opportunities posted in Telegram channels they explicitly follow, using AI to generate personalized application emails and LinkedIn outreach messages sent through their own connected Gmail account.
             </p>
             <p className="leading-relaxed mt-3">
-              For questions, contact us at: <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>
+              For questions, contact us at: <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>
             </p>
           </section>
 
@@ -108,7 +103,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention</h2>
             <p className="leading-relaxed">
-              Your data is retained for as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, encrypted API keys, application history, and integration tokens within 30 days.
+              Your data is retained for as long as your account remains active. You can request deletion of your account and all associated data by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. Upon deletion, we will remove your profile, encrypted API keys, application history, and integration tokens within 30 days.
             </p>
           </section>
 
@@ -135,7 +130,7 @@ export default function PrivacyPolicyPage() {
               <li>Disconnect integrations (Gmail, Telegram) at any time from Settings</li>
               <li>Remove your GROQ API key at any time from Settings</li>
             </ul>
-            <p className="mt-3 leading-relaxed">To exercise any of these rights, email us at <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>.</p>
+            <p className="mt-3 leading-relaxed">To exercise any of these rights, email us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>.</p>
           </section>
 
           <section>
@@ -149,7 +144,7 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-xl font-bold text-text-primary mb-3">9. Contact Us</h2>
             <p className="leading-relaxed">
               If you have questions, concerns, or requests related to this Privacy Policy, please contact:<br />
-              <a href="mailto:venkataaditya897@gmail.com" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>
+              <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>
             </p>
           </section>
         </div>
@@ -159,8 +154,8 @@ export default function PrivacyPolicyPage() {
         <div className="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-text-muted">© 2026 AutoApply.ai · All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <button onClick={() => navigate('/privacy')} className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</button>
-            <button onClick={() => navigate('/terms')} className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</button>
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</a>
           </div>
         </div>
       </footer>

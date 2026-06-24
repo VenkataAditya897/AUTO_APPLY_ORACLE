@@ -609,12 +609,12 @@ export default function SettingsPage() {
               is used only to generate AI content on your behalf.
             </p>
           </div>
-          <button
-            onClick={() => navigate('/privacy')}
-            className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0"
+          <a
+            href="/privacy" target="_blank" rel="noopener noreferrer"
+            className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0 flex items-center justify-center"
           >
             View Privacy Policy
-          </button>
+          </a>
         </div>
       </div>
     </div>

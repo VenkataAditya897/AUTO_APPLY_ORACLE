@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Send, ArrowLeft, Zap, ShieldCheck, Key, Users, Mail, Linkedin } from 'lucide-react';
+import { Send, Zap, ShieldCheck, Key, Users, Mail, Linkedin } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function AboutPage() {
@@ -16,12 +16,7 @@ export default function AboutPage() {
             </div>
             <span className="font-bold text-xl text-text-primary tracking-tight">AutoApply.ai</span>
           </div>
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm font-medium text-text-muted hover:text-primary transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
+          <div className="w-16"></div>
         </div>
       </nav>
 
@@ -113,7 +108,7 @@ export default function AboutPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="mailto:venkataaditya897@gmail.com"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer"
               className="btn-primary flex items-center gap-2 px-6 h-12"
             >
               <Mail className="w-4 h-4" />
@@ -136,8 +131,8 @@ export default function AboutPage() {
         <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-text-muted">© 2026 AutoApply.ai · All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <button onClick={() => navigate('/privacy')} className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</button>
-            <button onClick={() => navigate('/terms')} className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</button>
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted hover:text-primary transition-colors">Terms & Conditions</a>
           </div>
         </div>
       </footer>

@@ -119,7 +119,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-bg">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-bg">
       {/* Left Panel */}
       <div className="hidden lg:flex w-[45%] xl:w-[55%] bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-950 p-12 xl:p-20 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />

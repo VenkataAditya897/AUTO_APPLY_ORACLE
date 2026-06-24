@@ -13,6 +13,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [strength, setStrength] = useState(0);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const [showOTP, setShowOTP] = useState(false);
   const [otp, setOtp] = useState("");
@@ -41,6 +42,12 @@ export default function RegisterPage() {
     if (!isLoaded) return;
     setLoading(true);
     setError("");
+
+    if (!showOTP && !termsAccepted) {
+      setError("You must accept the Terms & Conditions and Privacy Policy to continue.");
+      setLoading(false);
+      return;
+    }
 
     if (showOTP) {
       try {
@@ -91,6 +98,10 @@ export default function RegisterPage() {
 
   const handleGoogleSSO = () => {
     if (!isLoaded) return;
+    if (!termsAccepted) {
+      setError("You must accept the Terms & Conditions and Privacy Policy to continue.");
+      return;
+    }
     signUp.authenticateWithRedirect({
       strategy: "oauth_google",
       redirectUrl: "/sso-callback",
@@ -99,7 +110,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col lg:flex-row bg-bg">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-bg">
       {/* Left Panel */}
       <div className="hidden lg:flex w-[45%] xl:w-[55%] bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-950 p-12 xl:p-20 flex-col justify-between relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />
@@ -226,6 +237,22 @@ export default function RegisterPage() {
                     placeholder="••••••••"
                   />
                 </div>
+              </div>
+
+              <div className="flex items-start gap-2 mt-2">
+                <input
+                  type="checkbox"
+                  id="terms"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary shrink-0"
+                />
+                <label htmlFor="terms" className="text-sm text-text-muted leading-snug">
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">Terms & Conditions</a>
+                  {" "}and{" "}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">Privacy Policy</a>
+                </label>
               </div>
 
               {error && (
