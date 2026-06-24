@@ -136,7 +136,10 @@ export default function EmailsPage() {
       await API.post(`/analytics/emails/regenerate/${id}`);
       // Mark as regenerated so the UI always shows a manual Send button
       setRegeneratedIds(prev => new Set(prev).add(id));
-      refreshData();
+      // ⚠️ Do NOT call refreshData() here — the regenerate endpoint only *queues*
+      // the job. Refreshing immediately returns stale null content. The WebSocket
+      // UPDATE event (fired by the worker when generation completes) will trigger
+      // lastUpdate → fetchEmails automatically with real data.
     } catch (error) {
       console.error('Failed to regenerate email', error);
     } finally {

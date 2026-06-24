@@ -64,6 +64,13 @@ def process_email_job(db, job, user_id, send_after_generate=True):
         subject = email.get("subject")
         body = email.get("body")
 
+        # ✅ PERSIST generated content immediately so frontend can show it
+        # regardless of whether the subsequent send step succeeds or is slow.
+        job.generated_subject = subject
+        job.generated_body = body
+        db.commit()
+        db.refresh(job)
+
         # ✅ SEND EMAIL (only if send_after_generate is True)
         if send_after_generate and job.emails and len(job.emails) > 0:
             profile = user_data.get("profile")
@@ -78,23 +85,18 @@ def process_email_job(db, job, user_id, send_after_generate=True):
                 attachment_path=resume_path
             )
         elif not send_after_generate:
-            # Generate only — save content but keep status as pending
-            job.generated_subject = subject
-            job.generated_body = body
+            # Generate only — content already saved above; keep status as pending
             job.status = "pending"
             db.commit()
             return True
         else:
             success = False
 
-        # ✅ UPDATE STATUS
+        # ✅ UPDATE STATUS (generated_subject/body already saved above)
         if success:
             job.status = "sent"
         else:
             job.status = "pending"
-
-        job.generated_subject = subject
-        job.generated_body = body
 
         db.commit()
 
