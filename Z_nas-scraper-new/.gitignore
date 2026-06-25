@@ -1,0 +1,6 @@
+nas_profile/
+error_screenshots/
+*.bak
+index copy.js
+node_modules/
+.env
