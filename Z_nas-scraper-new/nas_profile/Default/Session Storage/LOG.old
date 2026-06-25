@@ -1,0 +1,10 @@
+2026/06/25-11:25:43.657 5900 Reusing MANIFEST C:\Users\venka\Desktop\autoapply-ai200\Z_nas-scraper-new\nas_profile\Default\Session Storage/MANIFEST-000001
+2026/06/25-11:25:43.657 5900 Recovering log #3
+2026/06/25-11:25:43.661 5900 Level-0 table #3: started
+2026/06/25-11:25:43.676 5900 Level-0 table #3: 18805 bytes OK
+2026/06/25-11:25:43.678 5900 Recovering log #4
+2026/06/25-11:25:43.680 5900 Reusing old log C:\Users\venka\Desktop\autoapply-ai200\Z_nas-scraper-new\nas_profile\Default\Session Storage/000004.log 
+2026/06/25-11:25:43.686 5900 Delete type=0 #3
+2026/06/25-11:25:43.686 5900 Delete type=2 #5
+2026/06/25-11:30:09.479 2a90 Level-0 table #6: started
+2026/06/25-11:30:09.547 2a90 Level-0 table #6: 19086 bytes OK
