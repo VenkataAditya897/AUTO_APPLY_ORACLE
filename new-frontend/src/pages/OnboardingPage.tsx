@@ -123,11 +123,13 @@ export default function OnboardingPage() {
 
     // STEP 3
     if (step === 3) {
-      for (const exp of formData.experiences) {
-        if (!exp.company.trim() || !exp.role.trim() || !exp.start_date.trim() || !exp.end_date.trim() || !exp.description.trim()) {
-          alert("Please fill all fields for all experience entries");
-          return false;
-        }
+      for (let i = 0; i < formData.experiences.length; i++) {
+        const exp = formData.experiences[i];
+        if (!exp.company?.trim()) { alert(`Please enter the Company for experience entry ${i + 1}`); return false; }
+        if (!exp.role?.trim()) { alert(`Please enter the Role for experience entry ${i + 1}`); return false; }
+        if (!exp.start_date?.trim()) { alert(`Please enter the Start Date for experience entry ${i + 1}`); return false; }
+        if (!exp.end_date?.trim()) { alert(`Please enter the End Date (or check "Present") for experience entry ${i + 1}`); return false; }
+        if (!exp.description?.trim()) { alert(`Please enter a Description for experience entry ${i + 1}`); return false; }
       }
     }
 
@@ -562,7 +564,7 @@ export default function OnboardingPage() {
                         />
                       </div>
 
-                      <div className="grid md:grid-cols-2 gap-4">
+                      <div className="grid md:grid-cols-2 gap-4 items-start">
                         <input
                           type="month"
                           className="input"
@@ -579,21 +581,40 @@ export default function OnboardingPage() {
                           }}
                         />
 
-                        <input
-                          type="month"
-                          className="input"
-                          value={exp.end_date}
-                          onChange={(e) => {
-                            const updated = [...formData.experiences];
+                        <div className="flex flex-col gap-2">
+                          <input
+                            type="month"
+                            className="input"
+                            value={exp.end_date === "Present" ? "" : exp.end_date}
+                            disabled={exp.end_date === "Present"}
+                            onChange={(e) => {
+                              const updated = [...formData.experiences];
 
-                            updated[i].end_date = e.target.value;
+                              updated[i].end_date = e.target.value;
 
-                            setFormData({
-                              ...formData,
-                              experiences: updated,
-                            });
-                          }}
-                        />
+                              setFormData({
+                                ...formData,
+                                experiences: updated,
+                              });
+                            }}
+                          />
+                          <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
+                            <input 
+                              type="checkbox" 
+                              className="rounded border-border text-primary focus:ring-primary"
+                              checked={exp.end_date === "Present"}
+                              onChange={(e) => {
+                                const updated = [...formData.experiences];
+                                updated[i].end_date = e.target.checked ? "Present" : "";
+                                setFormData({
+                                  ...formData,
+                                  experiences: updated,
+                                });
+                              }}
+                            />
+                            I currently work here
+                          </label>
+                        </div>
                       </div>
 
                       <textarea

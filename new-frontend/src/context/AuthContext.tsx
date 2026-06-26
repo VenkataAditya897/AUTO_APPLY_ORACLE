@@ -40,17 +40,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isLoaded) return;
       
       if (isSignedIn) {
+        if (isMounted) setLoading(true); // Ensure loading is true when auth state changes to signed in
         try {
           const t = await getToken();
           if (isMounted) {
             setToken(t);
             if (t) {
               API.defaults.headers.common["Authorization"] = `Bearer ${t}`;
-              await refreshUser();
+              
+              // Retry logic to handle Clerk webhook race condition
+              let fetchedUser = null;
+              let retries = 0;
+              while (!fetchedUser && retries < 10) {
+                fetchedUser = await refreshUser();
+                if (!fetchedUser) {
+                  await new Promise(res => setTimeout(res, 1000)); // wait 1s before retry
+                  retries++;
+                }
+              }
             }
           }
         } catch (e) {
           console.error("Failed to get clerk token", e);
+        } finally {
           if (isMounted) setLoading(false);
         }
       } else {
@@ -110,8 +122,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return builtUser;
     } catch (error) {
       return null;
-    } finally {
-      setLoading(false);
     }
   };
 

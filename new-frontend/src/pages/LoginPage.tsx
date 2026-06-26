@@ -5,7 +5,7 @@ import { useSignIn, useAuth } from "@clerk/clerk-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function LoginPage() {
-  const [step, setStep] = useState<"signIn" | "forgotPasswordEmail" | "forgotPasswordCode">("signIn");
+  const [step, setStep] = useState<"signIn" | "forgotPasswordEmail" | "forgotPasswordCode" | "secondFactorCode">("signIn");
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,16 +42,51 @@ export default function LoginPage() {
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
         navigate("/dashboard");
+      } else if (result.status === "needs_second_factor") {
+        const emailCodeFactor = result.supportedSecondFactors?.find(f => f.strategy === "email_code");
+        if (emailCodeFactor) {
+          await signIn.prepareSecondFactor({ strategy: "email_code" });
+          setStep("secondFactorCode");
+          setError(""); // clear error
+        } else {
+          setError("Additional verification required. Please check your settings.");
+        }
       } else {
-        console.log(result);
-        setError("Further verification required. Please check your Clerk settings.");
+        console.log("Clerk Sign-In Response:", result);
+        setError("Further verification required. Please check your email for a verification code.");
       }
     } catch (err: any) {
+      console.error("Clerk Sign-In Error:", err);
       if (err.errors?.[0]?.code === 'session_exists') {
         navigate('/dashboard');
         return;
       }
       const errMessage = err.errors?.[0]?.message || "Invalid email or password";
+      setError(errMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSecondFactor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLoaded) return;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await signIn.attemptSecondFactor({
+        strategy: "email_code",
+        code: otp,
+      });
+      if (result.status === "complete") {
+        await setActive({ session: result.createdSessionId });
+        navigate("/dashboard");
+      } else {
+        setError("Further verification required.");
+      }
+    } catch (err: any) {
+      console.error("Clerk 2FA Error:", err);
+      const errMessage = err.errors?.[0]?.message || "Invalid verification code";
       setError(errMessage);
     } finally {
       setLoading(false);
@@ -99,11 +134,13 @@ export default function LoginPage() {
         await setActive({ session: result.createdSessionId });
         navigate("/dashboard");
       } else {
-        console.log(result);
+        console.log("Clerk Reset Password Response:", result);
         setError("Further verification required.");
       }
     } catch (err: any) {
-      setError(err.errors?.[0]?.message || "Invalid verification code or password not strong enough");
+      console.error("Clerk Reset Error:", err);
+      const errMessage = err.errors?.[0]?.message || "Invalid verification code or password not strong enough";
+      setError(errMessage);
     } finally {
       setLoading(false);
     }
@@ -218,9 +255,9 @@ export default function LoginPage() {
 
                 {error && (
                   <div className="flex flex-col gap-2 p-3 bg-danger-light text-danger rounded-lg border border-danger-border text-sm font-medium animate-in fade-in slide-in-from-top-1">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      {error}
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <pre className="whitespace-pre-wrap font-sans font-medium text-xs w-full overflow-x-auto">{error}</pre>
                     </div>
                     {error.toLowerCase().includes("breach") && (
                        <button
@@ -359,6 +396,44 @@ export default function LoginPage() {
                   <button 
                     type="button" 
                     onClick={() => { setStep("signIn"); setError(""); }}
+                    className="w-full flex items-center justify-center gap-2 py-2 text-sm font-bold text-text-muted hover:text-text-primary transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Back to sign in
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {step === "secondFactorCode" && (
+              <form onSubmit={handleSecondFactor} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold text-text-secondary mb-2">Device Verification</label>
+                  <p className="text-xs text-text-muted mb-3">To secure your account, we sent a 6-digit code to {email}</p>
+                  <input
+                    type="text"
+                    required
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    className="input text-center tracking-widest text-lg font-mono"
+                    placeholder="------"
+                    maxLength={6}
+                  />
+                </div>
+
+                {error && (
+                  <div className="flex items-start gap-2 p-3 bg-danger-light text-danger rounded-lg border border-danger-border text-sm font-medium">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    {error}
+                  </div>
+                )}
+                
+                <div className="pt-2 flex flex-col gap-3">
+                  <button type="submit" disabled={loading} className="w-full btn-primary py-2.5 flex items-center justify-center">
+                    {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : "Verify & Sign In"}
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => { setStep("signIn"); setOtp(""); setError(""); }}
                     className="w-full flex items-center justify-center gap-2 py-2 text-sm font-bold text-text-muted hover:text-text-primary transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4" /> Back to sign in
