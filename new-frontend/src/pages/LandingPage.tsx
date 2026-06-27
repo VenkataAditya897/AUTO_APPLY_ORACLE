@@ -36,7 +36,7 @@ export default function LandingPage() {
       step: "1",
       icon: Send,
       title: "Connect Telegram",
-      description: "Link your Telegram account and add the job channels you want to monitor. AutoApply watches them 24/7 so you don't have to.",
+      description: "Link your Telegram account to monitor job channels 24/7, or simply send specific job posts directly into AutoApply to track everything in one place.",
       color: "from-blue-500 to-indigo-600",
       bg: "bg-blue-50 text-blue-600"
     },
@@ -60,7 +60,7 @@ export default function LandingPage() {
       step: "4",
       icon: Bot,
       title: "AutoApply does the rest",
-      description: "Every time a job is posted, AutoApply reads it, generates a tailored application email using your profile, and sends it from your Gmail — automatically.",
+      description: "AutoApply finds top jobs daily, imports your forwarded posts, generates personalized emails, sends them automatically from Gmail, and tracks every application.",
       color: "from-emerald-500 to-teal-600",
       bg: "bg-emerald-50 text-emerald-600"
     },
@@ -68,40 +68,58 @@ export default function LandingPage() {
 
   const features = [
     {
-      title: "Monitors Job Channels",
-      description: "Watches multiple Telegram job groups around the clock and extracts every relevant opportunity.",
+      title: "Daily Job Discovery",
+      description: "Discovers high-quality jobs every day from across the web tailored to your skills.",
       icon: Zap,
       color: "bg-primary/10 text-primary"
     },
     {
-      title: "Writes Your Emails",
-      description: "Uses AI to write a professional application email for each job, tailored to your resume and experience.",
+      title: "Telegram Import",
+      description: "Forward job posts directly from Telegram into your dashboard to apply instantly.",
+      icon: Send,
+      color: "bg-blue-100 text-blue-600"
+    },
+    {
+      title: "Application Tracking",
+      description: "Tracks every single application in one unified dashboard with real-time status updates.",
+      icon: CheckCircle2,
+      color: "bg-emerald-100 text-emerald-600"
+    },
+    {
+      title: "AI-Powered Emails",
+      description: "Generates highly personalized application emails using your saved profile and resume.",
       icon: MessageSquare,
       color: "bg-success/10 text-success"
     },
     {
-      title: "Sends From Your Gmail",
-      description: "Sends applications directly from your own Gmail account so replies come straight to your inbox.",
+      title: "Gmail Automation",
+      description: "Sends applications automatically from your own Gmail account so replies come to your inbox.",
       icon: Mail,
       color: "bg-indigo-100 text-indigo-600"
     },
     {
+      title: "Browser Extension",
+      description: "Autofills repetitive application forms and text fields across job sites using your profile.",
+      icon: Bot,
+      color: "bg-purple-100 text-purple-600"
+    },
+    {
       title: "LinkedIn Outreach",
-      description: "Generates personalized LinkedIn messages for job contacts so you can reach out in one click.",
+      description: "Generates personalized LinkedIn connection and outreach messages in one click.",
       icon: Linkedin,
-      color: "bg-blue-100 text-blue-600"
+      color: "bg-sky-100 text-sky-600"
+    },
+    {
+      title: "Secure Authentication",
+      description: "Secured by Clerk and Google OAuth with completely encrypted API key storage.",
+      icon: ShieldCheck,
+      color: "bg-slate-100 text-slate-600"
     },
     {
       title: "Your Key, Your AI",
       description: "Uses your own free GROQ API key for AI — no subscription fees from us, ever.",
       icon: Key,
       color: "bg-amber-100 text-amber-600"
-    },
-    {
-      title: "Secure by Design",
-      description: "Your API key is encrypted before storage. We never expose keys in logs, APIs, or admin panels.",
-      icon: ShieldCheck,
-      color: "bg-emerald-100 text-emerald-600"
     },
   ];
 
@@ -185,7 +203,7 @@ export default function LandingPage() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="text-base sm:text-lg md:text-xl text-text-muted mb-4 max-w-2xl leading-relaxed"
             >
-              AutoApply AI watches Telegram job channels, reads job posts, and sends personalized application emails from your Gmail — all automatically, while you sleep.
+              AutoApply AI discovers high-quality jobs and referrals, monitors Telegram, generates personalized emails from your Gmail, and tracks everything — automatically, while you sleep.
             </motion.p>
 
             <motion.p
@@ -279,47 +297,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Google Integration & Privacy Premium Section */}
-      <section className="py-16 sm:py-24 bg-white relative z-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="card-premium overflow-hidden border border-border relative bg-white shadow-2xl rounded-3xl p-8 sm:p-12"
-          >
-            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-success to-emerald-400" />
-            <div className="text-center mb-10">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-success/10 text-success mb-6 shadow-sm border border-success/20">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight mb-3">Google Integration & Privacy</h2>
-              <p className="text-base sm:text-lg text-text-muted font-medium max-w-2xl mx-auto">
-                AutoApply AI only uses Google Gmail access to send job application emails on your behalf.
-              </p>
-            </div>
-            
-            <div className="grid sm:grid-cols-2 gap-y-5 gap-x-8 max-w-3xl mx-auto">
-              {[
-                "We only use Gmail to send job application emails",
-                "We do not read your inbox or personal emails",
-                "We do not sell Google user data",
-                "We do not use Google user data for advertising",
-                "We only request the minimum permissions required",
-                "You can disconnect your Google account at any time"
-              ].map((text, i) => (
-                <div key={i} className="flex items-start gap-3 group">
-                  <div className="w-6 h-6 rounded-full bg-success/10 flex items-center justify-center shrink-0 mt-0.5 border border-success/20 group-hover:scale-110 group-hover:bg-success/20 transition-all">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                  </div>
-                  <span className="text-sm sm:text-base font-bold text-text-secondary leading-snug">{text}</span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
       {/* How It Works */}
       <section id="how-it-works" className="py-20 md:py-32 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -393,6 +370,47 @@ export default function LandingPage() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Google Integration & Privacy Premium Section */}
+      <section className="py-16 sm:py-24 bg-white relative z-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="card-premium overflow-hidden border border-border relative bg-white shadow-2xl rounded-3xl p-8 sm:p-12"
+          >
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-success to-emerald-400" />
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-success/10 text-success mb-6 shadow-sm border border-success/20">
+                <ShieldCheck className="w-7 h-7" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight mb-3">Google Integration & Privacy</h2>
+              <p className="text-base sm:text-lg text-text-muted font-medium max-w-2xl mx-auto">
+                AutoApply AI only uses Google Gmail access to send job application emails on your behalf.
+              </p>
+            </div>
+            
+            <div className="grid sm:grid-cols-2 gap-y-5 gap-x-8 max-w-3xl mx-auto">
+              {[
+                "We only use Gmail to send job application emails",
+                "We do not read your inbox or personal emails",
+                "We do not sell Google user data",
+                "We do not use Google user data for advertising",
+                "We only request the minimum permissions required",
+                "You can disconnect your Google account at any time"
+              ].map((text, i) => (
+                <div key={i} className="flex items-start gap-3 group">
+                  <div className="w-6 h-6 rounded-full bg-success/10 flex items-center justify-center shrink-0 mt-0.5 border border-success/20 group-hover:scale-110 group-hover:bg-success/20 transition-all">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                  </div>
+                  <span className="text-sm sm:text-base font-bold text-text-secondary leading-snug">{text}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
