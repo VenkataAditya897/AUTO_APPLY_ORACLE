@@ -16,7 +16,7 @@ export default function AdminOverview({ stats }: { stats: any }) {
           { label: 'Total Users', value: stats.totalUsers || 0, icon: Users, color: 'text-blue-500', bg: 'bg-blue-500/10' },
           { label: 'With GROQ Key', value: stats.usersWithGroqKey || 0, icon: Key, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
           { label: 'Active Bots', value: stats.activeBots || 0, icon: TrendingUp, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-          { label: 'Jobs Today', value: stats.jobsToday || 0, icon: Briefcase, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+          { label: 'Jobs Scraped Today', value: stats.jobsToday || 0, icon: Briefcase, color: 'text-amber-500', bg: 'bg-amber-500/10' },
           { label: 'Emails Sent', value: stats.emailsToday || 0, icon: Mail, color: 'text-pink-500', bg: 'bg-pink-500/10' },
           { label: 'Broadcasts', value: stats.broadcastsToday || 0, icon: Send, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
         ].map((stat, i) => (
@@ -45,7 +45,7 @@ export default function AdminOverview({ stats }: { stats: any }) {
           <div className="mb-6 flex justify-between items-center">
             <div>
               <h3 className="text-sm font-bold text-text-primary uppercase tracking-tight">Platform Usage</h3>
-              <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Jobs Processed (Last 7 Days)</p>
+              <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Jobs Scraped (Last 7 Days)</p>
             </div>
           </div>
           <div className="h-[300px] w-full">

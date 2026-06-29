@@ -429,10 +429,6 @@ def regenerate_email(
     if not user.groq_api_key:
         return {"error": "Please add your GROQ API key in Settings to enable email generation."}
 
-    google = db.query(GoogleAccount).filter(GoogleAccount.user_id == user_id).first()
-    if not google or not google.access_token:
-        return {"error": "Gmail connection required"}
-
     # reset fields
     job.generated_subject = None
     job.generated_body = None

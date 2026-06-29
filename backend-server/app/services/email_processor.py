@@ -40,18 +40,9 @@ def process_email_job(db, job, user_id, send_after_generate=True):
             db.commit()
             return False
 
-        # ✅ CHECK: Gmail must be connected to send
+        # Check Gmail connection state (used later for sending)
         google = db.query(GoogleAccount).filter(GoogleAccount.user_id == user_id).first()
-        if not google or not google.access_token:
-            print(f"🚫 User {user.id} has no Gmail connected. Skipping email generation.")
-            job.status = "failed"
-            job.generated_subject = "Gmail Connection Required"
-            job.generated_body = (
-                "Gmail connection is required to generate and send emails. "
-                "Please connect your Gmail account in Settings."
-            )
-            db.commit()
-            return False
+        has_gmail = bool(google and google.access_token)
 
         # ✅ GENERATE EMAIL using user's own (decrypted) GROQ key ONLY if not already generated
         user_data = get_user_data(db, user_id)
@@ -79,6 +70,12 @@ def process_email_job(db, job, user_id, send_after_generate=True):
 
         # ✅ SEND EMAIL (only if send_after_generate is True)
         if send_after_generate and job.emails and len(job.emails) > 0:
+            if not has_gmail:
+                print(f"🚫 User {user.id} has no Gmail connected. Fallback to pending state.")
+                job.status = "pending"
+                db.commit()
+                return "generated_only"
+
             profile = user_data.get("profile")
             resume_path = profile.resume_url if profile else None
 

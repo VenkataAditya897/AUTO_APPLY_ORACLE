@@ -125,11 +125,6 @@ export default function EmailsPage() {
       navigate('/settings');
       return;
     }
-    if (!user?.isGoogleConnected) {
-      setShowAuthWarning(true);
-      setTimeout(() => navigate('/settings#google'), 2500);
-      return;
-    }
     setRegeneratingIds(prev => new Set(prev).add(id));
     try {
       // Only regenerate — never auto-send on regenerate
@@ -151,6 +146,15 @@ export default function EmailsPage() {
       console.error('Failed to regenerate email', error);
     } finally {
       setRegeneratingIds(prev => { const s = new Set(prev); s.delete(id); return s; });
+    }
+  };
+
+  const handleMarkAsComplete = async (id: string) => {
+    try {
+      await API.post('/analytics/bulk-complete', { job_ids: [id] });
+      handleBulkOptimisticUpdate('COMPLETE', [id]);
+    } catch (error) {
+      console.error('Failed to mark complete', error);
     }
   };
 
@@ -284,6 +288,27 @@ export default function EmailsPage() {
         )}
       </AnimatePresence>
 
+      {!user?.isGoogleConnected && (
+        <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+          <div className="flex gap-3">
+            <div className="bg-blue-100 p-2 rounded-lg shrink-0">
+              <Mail className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-blue-900 mb-1">📧 Gmail Not Connected</h3>
+              <p className="text-sm text-blue-800/80 leading-relaxed max-w-2xl">
+                You can still generate AI-powered application emails and copy them manually.<br/>
+                Connect Gmail only if you want Auto Send and one-click email delivery.<br/>
+                <span className="text-xs font-medium opacity-80 mt-1 block">We never permanently store your Gmail emails. Gmail access is only used to send the emails you approve.</span>
+              </p>
+            </div>
+          </div>
+          <button onClick={() => navigate('/settings#google')} className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition-colors whitespace-nowrap shadow-sm">
+            Connect Gmail
+          </button>
+        </div>
+      )}
+
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Applications</h1>
@@ -317,29 +342,46 @@ export default function EmailsPage() {
           </div>
           <div className="flex items-center gap-3">
             {/* Auto-Send Toggle */}
-            <button
-              onClick={toggleAutoSend}
-              title={autoSend ? 'Auto-Send is ON — emails are sent automatically' : 'Auto-Send is OFF — emails are generated and you send manually'}
-              className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-all duration-200 shadow-sm",
-                autoSend
-                  ? "bg-primary text-white border-primary shadow-primary/20"
-                  : "bg-white text-text-muted border-border hover:border-primary/40 hover:text-primary"
-              )}
-            >
-              <Zap className={cn("w-3 h-3", autoSend && "fill-white")} />
-              Auto-Send: {autoSend ? 'On' : 'Off'}
-              {/* Toggle pill */}
-              <span className={cn(
-                "relative inline-flex w-7 h-4 rounded-full transition-colors duration-200 flex-shrink-0",
-                autoSend ? "bg-white/30" : "bg-border"
-              )}>
+            {!user?.isGoogleConnected ? (
+              <div
+                title="Connect Gmail to enable automatic email sending."
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-all duration-200 shadow-sm bg-gray-50 text-text-placeholder border-border cursor-not-allowed"
+              >
+                <Zap className="w-3 h-3 fill-gray-200 text-text-placeholder" />
+                Auto-Send: Off
+                {/* Toggle pill disabled */}
+                <span className="relative inline-flex w-7 h-4 rounded-full transition-colors duration-200 flex-shrink-0 bg-gray-200">
+                  <span className="absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform duration-200 translate-x-0.5" />
+                </span>
+                <div className="ml-1 flex items-center justify-center" title="Connect Gmail to enable automatic email sending.">
+                  <span className="text-[10px]">🔒</span>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={toggleAutoSend}
+                title={autoSend ? 'Auto-Send is ON — emails are sent automatically' : 'Auto-Send is OFF — emails are generated and you send manually'}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-all duration-200 shadow-sm",
+                  autoSend
+                    ? "bg-primary text-white border-primary shadow-primary/20"
+                    : "bg-white text-text-muted border-border hover:border-primary/40 hover:text-primary"
+                )}
+              >
+                <Zap className={cn("w-3 h-3", autoSend && "fill-white")} />
+                Auto-Send: {autoSend ? 'On' : 'Off'}
+                {/* Toggle pill */}
                 <span className={cn(
-                  "absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform duration-200",
-                  autoSend ? "translate-x-3.5" : "translate-x-0.5"
-                )} />
-              </span>
-            </button>
+                  "relative inline-flex w-7 h-4 rounded-full transition-colors duration-200 flex-shrink-0",
+                  autoSend ? "bg-white/30" : "bg-border"
+                )}>
+                  <span className={cn(
+                    "absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform duration-200",
+                    autoSend ? "translate-x-3.5" : "translate-x-0.5"
+                  )} />
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -547,6 +589,21 @@ export default function EmailsPage() {
                                          <div className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
                                            <CheckCircle2 className="w-4 h-4" /> Sent!
                                          </div>
+                                       ) : !user?.isGoogleConnected ? (
+                                         <>
+                                           <button
+                                             onClick={() => handleMarkAsComplete(email.id)}
+                                             className="flex-1 btn-primary py-2.5 text-sm flex items-center justify-center gap-2"
+                                           >
+                                             <CheckCircle2 className="w-4 h-4" /> Mark as Sent
+                                           </button>
+                                           <button
+                                             onClick={() => navigate('/settings#google')}
+                                             className="flex-1 bg-white hover:bg-gray-50 text-text-secondary border border-border py-2.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                                           >
+                                             🔒 Connect Gmail
+                                           </button>
+                                         </>
                                        ) : (!autoSend || regeneratedIds.has(email.id)) ? (
                                          <button
                                            onClick={() => handleSend(email.id)}
@@ -709,6 +766,21 @@ export default function EmailsPage() {
                                <div className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-success bg-success/10 border border-success/20 rounded-xl">
                                  <CheckCircle2 className="w-3.5 h-3.5" /> Sent!
                                </div>
+                             ) : !user?.isGoogleConnected ? (
+                               <>
+                                 <button
+                                   onClick={() => handleMarkAsComplete(email.id)}
+                                   className="w-full btn-primary py-2.5 text-xs flex items-center justify-center gap-2"
+                                 >
+                                   <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Sent
+                                 </button>
+                                 <button
+                                   onClick={() => navigate('/settings#google')}
+                                   className="w-full bg-white hover:bg-gray-50 text-text-secondary border border-border py-2.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                                 >
+                                   🔒 Connect Gmail
+                                 </button>
+                               </>
                              ) : (!autoSend || regeneratedIds.has(email.id)) ? (
                                <button
                                  onClick={() => handleSend(email.id)}

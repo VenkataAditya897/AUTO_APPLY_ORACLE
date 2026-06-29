@@ -14,11 +14,6 @@ export default function ManualInput() {
 
   const handleSubmit = async () => {
     if (!content.trim()) return;
-    if (!user?.isGoogleConnected) {
-      setShowAuthWarning(true);
-      setTimeout(() => navigate('/settings#google'), 2500);
-      return;
-    }
     setLoading(true);
     try {
       const autoSend = localStorage.getItem('autoSend') === 'true';

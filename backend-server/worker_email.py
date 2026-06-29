@@ -26,7 +26,11 @@ while True:
             send_after_generate = job_data.get("send_after_generate", True)
             success = process_email_job(db, job, job.user_id, send_after_generate=send_after_generate)
 
-            if success:
+            if success == "generated_only":
+                print(f"📝 Job {job.id} generated (fallback to pending due to missing Gmail)")
+                # Status already set to pending in process_email_job
+                notify_frontend(job.user_id)
+            elif success:
                 if send_after_generate:
                     # Email was generated AND sent — mark as sent
                     print(f"✅ Job {job.id} sent")

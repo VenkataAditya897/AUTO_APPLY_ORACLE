@@ -166,36 +166,14 @@ export default function AdminUsers({ users, setUsers, stats }: { users: any[], s
               <div className="p-6 space-y-8 flex-1">
                 {/* Usage Metrics */}
                 <div className="space-y-3">
-                  <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-2"><Zap className="w-3.5 h-3.5" /> Usage</h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 bg-bg-secondary rounded-lg border border-border">
-                      <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-1">Status</p>
-                      <p className={cn("text-xs font-bold", !selectedUser.is_active ? "text-danger" : "text-success")}>
-                        {!selectedUser.is_active ? 'SUSPENDED' : selectedUser.status}
-                      </p>
-                    </div>
-                    <div className="p-3 bg-bg-secondary rounded-lg border border-border">
-                      <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-1">GROQ Key</p>
-                      <p className={cn("text-xs font-bold flex items-center gap-1", selectedUser.has_groq_key ? "text-success" : "text-text-muted")}>
-                        {selectedUser.has_groq_key ? <><CheckCircle2 className="w-3 h-3" /> Configured</> : <><Key className="w-3 h-3" /> Not Set</>}
-                      </p>
-                    </div>
-                    <div className="p-3 bg-bg-secondary rounded-lg border border-border">
-                      <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-1">Last Login</p>
-                      <p className="text-[10px] font-bold text-text-primary">{selectedUser.last_login}</p>
-                    </div>
-                    <div className="p-3 bg-bg-secondary rounded-lg border border-border">
-                      <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mb-1">Bot Status</p>
-                      <p className="text-[10px] font-bold text-text-primary">{selectedUser.bot_status}</p>
-                    </div>
-                  </div>
+                  <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-2"><Zap className="w-3.5 h-3.5" /> Usage Metrics</h4>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="card p-4 bg-bg-secondary border border-border shadow-none">
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Total Jobs</p>
+                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Total Jobs Received</p>
                       <p className="text-2xl font-extrabold text-text-primary">{selectedUser.total_jobs}</p>
                     </div>
                     <div className="card p-4 bg-bg-secondary border border-border shadow-none">
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Emails Sent</p>
+                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Total Jobs Applied</p>
                       <p className="text-2xl font-extrabold text-success">{selectedUser.completed_jobs}</p>
                     </div>
                   </div>

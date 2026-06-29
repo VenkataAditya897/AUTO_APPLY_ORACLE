@@ -25,13 +25,7 @@ export default function Layout({ children }: LayoutProps) {
   }, [location.pathname]);
 
   useEffect(() => {
-    // Check if modal should be shown (first dashboard visit and not connected)
-    if (location.pathname === '/dashboard' && user && !user.isGoogleConnected) {
-      const shown = localStorage.getItem('google_connect_modal_shown');
-      if (!shown) {
-        setShowModal(true);
-      }
-    }
+    // GoogleConnectModal forced popup removed
   }, [location.pathname, user]);
 
   return (

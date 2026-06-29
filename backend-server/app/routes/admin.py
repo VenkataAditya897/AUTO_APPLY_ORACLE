@@ -39,9 +39,14 @@ def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_
 
     import datetime
     today = datetime.datetime.now(datetime.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    jobs_today = db.query(Job).filter(Job.created_at >= today).count()
-
     from app.models.telegram_message import TelegramMessage
+
+    jobs_today = db.query(TelegramMessage).filter(
+        TelegramMessage.created_at >= today,
+        TelegramMessage.source != 'Admin Broadcast'
+    ).count()
+
+
     broadcasts_today = db.query(TelegramMessage).filter(
         TelegramMessage.created_at >= today,
         TelegramMessage.source == 'Admin Broadcast'
@@ -59,9 +64,10 @@ def get_stats(db: Session = Depends(get_db), user_id: int = Depends(get_current_
         day_start = today - datetime.timedelta(days=i)
         day_end = day_start + datetime.timedelta(days=1)
 
-        daily_jobs = db.query(Job).filter(
-            Job.created_at >= day_start,
-            Job.created_at < day_end
+        daily_jobs = db.query(TelegramMessage).filter(
+            TelegramMessage.created_at >= day_start,
+            TelegramMessage.created_at < day_end,
+            TelegramMessage.source != 'Admin Broadcast'
         ).count()
 
         chart_data.append({
