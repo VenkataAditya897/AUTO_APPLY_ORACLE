@@ -20,7 +20,7 @@ import FeedbackModal from '@/components/FeedbackModal';
 const navItems = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Emails', path: '/emails', icon: Mail },
-  { name: 'Others', path: '/others', icon: MoreHorizontal },
+  { name: 'Job Links', path: '/others', icon: MoreHorizontal },
   { name: 'Telegram', path: '/telegram', icon: Send },
   { name: 'Profile', path: '/profile', icon: User },
   { name: 'Settings', path: '/settings', icon: Settings },

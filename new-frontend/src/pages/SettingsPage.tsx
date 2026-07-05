@@ -22,13 +22,15 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
+import { isMobileApp } from "@/mobile/utils/platform";
+import MobileSettings from "@/mobile/pages/MobileSettings";
 
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"groq" | "google" | "telegram">(
-    "groq"
+  const [activeTab, setActiveTab] = useState<"groq" | "google" | "telegram" | "">(
+    isMobileApp() ? "" : "groq"
   );
 
   const [phone, setPhone] = useState("");
@@ -188,6 +190,21 @@ export default function SettingsPage() {
       setLoading(false);
     }
   };
+
+  if (isMobileApp()) {
+    return (
+      <MobileSettings
+        activeTab={activeTab} setActiveTab={setActiveTab}
+        phone={phone} setPhone={setPhone} otp={otp} setOtp={setOtp} step={step} setStep={setStep}
+        loading={loading} error={error} success={success}
+        groqKey={groqKey} setGroqKey={setGroqKey} showKey={showKey} setShowKey={setShowKey}
+        maskedKey={maskedKey} groqLoading={groqLoading}
+        handleSaveGroqKey={handleSaveGroqKey} handleDeleteGroqKey={handleDeleteGroqKey}
+        handleGoogleConnect={handleGoogleConnect} handleSendOtp={handleSendOtp} handleVerifyOtp={handleVerifyOtp}
+        handleGoogleDisconnect={handleGoogleDisconnect} handleTelegramDisconnect={handleTelegramDisconnect}
+      />
+    );
+  }
 
   const tabs = [
     { id: "groq" as const, label: "GROQ API Key", icon: Key, highlight: !user?.hasGroqKey },

@@ -9,6 +9,9 @@ import { cn, processSkillsInput } from '@/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 
+import { isMobileApp } from '@/mobile/utils/platform';
+import MobileProfile from '@/mobile/pages/MobileProfile';
+
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
@@ -218,6 +221,31 @@ export default function ProfilePage() {
     setProfile({ ...profile, [field]: [...profile[field], template] });
     setExpandedSection(field);
   };
+
+  if (isMobileApp()) {
+    return (
+      <MobileProfile
+        user={user}
+        profile={profile}
+        setProfile={setProfile}
+        loading={loading}
+        saving={saving}
+        saved={saved}
+        errors={errors}
+        handleSave={handleSave}
+        skillInput={skillInput}
+        setSkillInput={setSkillInput}
+        addSkill={addSkill}
+        handleResumeUpload={handleResumeUpload}
+        handleResumeDelete={handleResumeDelete}
+        handleArrayChange={handleArrayChange}
+        removeArrayItem={removeArrayItem}
+        addArrayItem={addArrayItem}
+        expandedSection={expandedSection}
+        setExpandedSection={setExpandedSection}
+      />
+    );
+  }
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">

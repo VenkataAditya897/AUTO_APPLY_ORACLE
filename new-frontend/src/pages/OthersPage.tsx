@@ -19,12 +19,14 @@ import {
 import API from '@/services/api';
 import { useTimeline } from '@/context/TimelineContext';
 import { cn } from '@/lib/utils';
+import MobilePullToRefresh from '@/mobile/components/MobilePullToRefresh';
 import { motion, AnimatePresence } from 'motion/react';
 import TimelineFilter from '@/components/TimelineFilter';
 import Pagination from '@/components/Pagination';
 import BulkActionBar from '@/components/BulkActionBar';
 import { useWebSocket } from '@/context/WebSocketContext';
-
+import { isMobileApp } from '@/mobile/utils/platform';
+import MobileOthers from '@/mobile/pages/MobileOthers';
 
 interface OtherAction {
   id: string;
@@ -54,7 +56,7 @@ function TypeFilterDropdown({ value, onChange }: { value: string, onChange: (v: 
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const content = () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const options = [
@@ -292,9 +294,11 @@ export default function OthersPage() {
 
   return (
     <div className={cn("space-y-6 animate-fade-in relative transition-all duration-300", isSelectionMode ? "pb-[160px] md:pb-[100px]" : "pb-8")}>
-      <header>
-        <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Other Opportunities</h1>
-        <p className="text-xs text-text-muted mt-1 font-medium">Alternative job application links and contact methods.</p>
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-text-primary tracking-tight">Job Links</h1>
+          <p className="text-xs text-text-muted mt-1 font-medium">Review and manage job links found in your communications.</p>
+        </div>
       </header>
 
       <div className="lg:sticky lg:top-0 z-40 -mx-4 px-4 py-2 md:py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 lg:backdrop-blur-xl lg:bg-white/80 border-b border-border lg:shadow-sm mb-3 lg:mb-6 flex flex-col gap-2.5 lg:gap-4 bg-transparent lg:bg-white/80">
@@ -305,7 +309,7 @@ export default function OthersPage() {
             </div>
             <button 
               onClick={refreshData}
-              className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer shrink-0"
+              className={cn("p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer shrink-0", isMobileApp() && "hidden")}
               title="Refresh Data"
             >
               <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />
@@ -347,15 +351,17 @@ export default function OthersPage() {
                 setCurrentPage(1);
               }}
             />
-            <button 
-              onClick={() => {
-                setIsSelectionMode(!isSelectionMode);
-                if (isSelectionMode) setSelectedIds(new Set());
-              }}
-              className="px-3 py-1.5 h-9 text-xs font-bold rounded-lg border border-border shadow-sm bg-white text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0"
-            >
-              {isSelectionMode ? 'Cancel Selection' : 'Select'}
-            </button>
+            {!isMobileApp() && (
+              <button 
+                onClick={() => {
+                  setIsSelectionMode(!isSelectionMode);
+                  if (isSelectionMode) setSelectedIds(new Set());
+                }}
+                className="px-3 py-1.5 h-9 text-xs font-bold rounded-lg border border-border shadow-sm bg-white text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0"
+              >
+                {isSelectionMode ? 'Cancel Selection' : 'Select'}
+              </button>
+            )}
             <div className="relative w-full md:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-placeholder" />
               <input 
@@ -566,158 +572,180 @@ export default function OthersPage() {
       </div>
 
       {/* Mobile View */}
-      <div className="md:hidden space-y-4">
-        {filteredActions.length === 0 ? (
-          <div className="card bg-white p-8 text-center border-border shadow-sm flex flex-col items-center">
-            <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4 border border-border">
-              <LayoutGrid className="w-8 h-8 text-text-placeholder" />
+      {isMobileApp() ? (
+        <MobilePullToRefresh onRefresh={refreshData} isRefreshing={loading}>
+          <MobileOthers 
+            actions={filteredActions}
+            expandedId={expandedId}
+            setExpandedId={setExpandedId}
+            copiedId={copiedId}
+            setCopiedId={setCopiedId}
+            selectedIds={selectedIds}
+            toggleSelect={toggleSelect}
+            isSelectionMode={isSelectionMode}
+            setIsSelectionMode={setIsSelectionMode}
+            handleComplete={handleComplete}
+            currentPage={currentPage}
+            totalPages={Math.ceil(totalItems / limit)}
+            setCurrentPage={setCurrentPage}
+          />
+        </MobilePullToRefresh>
+      ) : (
+        <div className="md:hidden space-y-4">
+          {filteredActions.length === 0 ? (
+            <div className="card bg-white p-8 text-center border-border shadow-sm flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4 border border-border">
+                <LayoutGrid className="w-8 h-8 text-text-placeholder" />
+              </div>
+              <h4 className="font-bold text-text-primary mb-1">No opportunities found</h4>
+              <p className="text-sm text-text-muted">New opportunities will appear here when they are found.</p>
             </div>
-            <h4 className="font-bold text-text-primary mb-1">No opportunities found</h4>
-            <p className="text-sm text-text-muted">New opportunities will appear here when they are found.</p>
-          </div>
-        ) : (
-          filteredActions.map((action) => (
-            <div key={action.id} className={cn("card border shadow-sm overflow-hidden transition-all", selectedIds.has(action.id) ? "border-primary bg-primary/5" : "bg-white border-border")}>
-              <div 
-                className={cn("p-4 flex flex-col gap-3 cursor-pointer select-none", expandedId === action.id ? "bg-bg-secondary" : "hover:bg-gray-50")}
-                onClick={() => setExpandedId(expandedId === action.id ? null : action.id)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {isSelectionMode && (
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <input 
-                          type="checkbox" 
-                          className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
-                          checked={selectedIds.has(action.id)}
-                          onChange={(e) => toggleSelect(action.id, e as any)}
-                        />
+          ) : (
+            filteredActions.map((action) => (
+              <div key={action.id} className={cn("card border shadow-sm overflow-hidden transition-all", selectedIds.has(action.id) ? "border-primary bg-primary/5" : "bg-white border-border")}>
+                <div 
+                  className={cn("p-4 flex flex-col gap-3 cursor-pointer select-none", expandedId === action.id ? "bg-bg-secondary" : "hover:bg-gray-50")}
+                  onClick={() => setExpandedId(expandedId === action.id ? null : action.id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {isSelectionMode && (
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <input 
+                            type="checkbox" 
+                            className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                            checked={selectedIds.has(action.id)}
+                            onChange={(e) => toggleSelect(action.id, e as any)}
+                          />
+                        </div>
+                      )}
+                      <div className={cn("badge h-6 gap-1 px-2.5", getBadgeType(action.type))}>
+                        {getTypeIcon(action.type)}
+                        <span className="text-[10px] uppercase tracking-wider font-bold">{action.type}</span>
                       </div>
-                    )}
-                    <div className={cn("badge h-6 gap-1 px-2.5", getBadgeType(action.type))}>
-                      {getTypeIcon(action.type)}
-                      <span className="text-[10px] uppercase tracking-wider font-bold">{action.type}</span>
                     </div>
+                    {action.status === 'COMPLETED' ? (
+                      <span className="badge badge-green gap-1.5 font-bold text-[9px] px-2 py-0.5">
+                        <CheckCircle className="w-3 h-3" /> COMPLETED
+                      </span>
+                    ) : (
+                      <span className="badge badge-amber gap-1.5 font-bold text-[9px] px-2 py-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" /> PENDING
+                      </span>
+                    )}
                   </div>
-                  {action.status === 'COMPLETED' ? (
-                    <span className="badge badge-green gap-1.5 font-bold text-[9px] px-2 py-0.5">
-                      <CheckCircle className="w-3 h-3" /> COMPLETED
-                    </span>
-                  ) : (
-                    <span className="badge badge-amber gap-1.5 font-bold text-[9px] px-2 py-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" /> PENDING
-                    </span>
-                  )}
+                  
+                  <div className="flex items-start gap-3">
+                    <div className="text-sm font-medium text-text-secondary break-words line-clamp-2 flex-1">{action.content}</div>
+                    {extractUrl(action.content) && (
+                      <a 
+                        href={extractUrl(action.content)!} 
+                        target="_blank" 
+                        rel="noreferrer" 
+                        className="p-1.5 bg-white hover:bg-bg-secondary border border-border rounded-lg shadow-sm shrink-0 transition-colors" 
+                        onClick={(e) => e.stopPropagation()}
+                        title="Open Link"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-primary" />
+                      </a>
+                    )}
+                  </div>
+  
+                  <div className="flex items-center justify-between mt-1">
+                    <div className="font-semibold text-xs text-text-muted flex items-center gap-2">
+                      <span>{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleDateString('en-IN', { month: 'short', day: '2-digit', timeZone: 'Asia/Kolkata' }) : '-'}</span>
+                      <span className="opacity-60">{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''}</span>
+                    </div>
+                    {expandedId === action.id ? <ChevronDown className="w-4 h-4 text-primary" /> : <ChevronRight className="w-4 h-4 text-text-placeholder" />}
+                  </div>
                 </div>
                 
-                <div className="flex items-start gap-3">
-                  <div className="text-sm font-medium text-text-secondary break-words line-clamp-2 flex-1">{action.content}</div>
-                  {extractUrl(action.content) && (
-                    <a 
-                      href={extractUrl(action.content)!} 
-                      target="_blank" 
-                      rel="noreferrer" 
-                      className="p-1.5 bg-white hover:bg-bg-secondary border border-border rounded-lg shadow-sm shrink-0 transition-colors" 
-                      onClick={(e) => e.stopPropagation()}
-                      title="Open Link"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-primary" />
-                    </a>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between mt-1">
-                  <div className="font-semibold text-xs text-text-muted flex items-center gap-2">
-                    <span>{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleDateString('en-IN', { month: 'short', day: '2-digit', timeZone: 'Asia/Kolkata' }) : '-'}</span>
-                    <span className="opacity-60">{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''}</span>
-                  </div>
-                  {expandedId === action.id ? <ChevronDown className="w-4 h-4 text-primary" /> : <ChevronRight className="w-4 h-4 text-text-placeholder" />}
-                </div>
-              </div>
-              
-              {expandedId === action.id && (
-                <motion.div 
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="border-t border-border bg-gray-50/50 p-4 space-y-6">
-                    <div className="space-y-3">
-                      <h5 className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                        <Info className="w-3.5 h-3.5 text-text-placeholder" /> Details
-                      </h5>
-                      <div className="p-4 bg-white border border-border rounded-xl text-xs text-text-secondary whitespace-pre-line leading-relaxed shadow-inner italic break-words overflow-x-auto no-scrollbar">
-                        {action.message}
+                {expandedId === action.id && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="border-t border-border bg-gray-50/50 p-4 space-y-6">
+                      <div className="space-y-3">
+                        <h5 className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                          <Info className="w-3.5 h-3.5 text-text-placeholder" /> Details
+                        </h5>
+                        <div className="p-4 bg-white border border-border rounded-xl text-xs text-text-secondary whitespace-pre-line leading-relaxed shadow-inner italic break-words overflow-x-auto no-scrollbar">
+                          {action.message}
+                        </div>
                       </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <h5 className="text-[10px] font-bold uppercase tracking-wider text-text-primary">Actions</h5>
-                      <div className="card p-4 bg-white shadow-sm space-y-4">
-                        <div>
-                          <label className="block text-[10px] font-bold text-text-muted uppercase mb-2">Contact / Link</label>
-                          <div className="flex items-start justify-between gap-3 p-3 bg-bg-secondary rounded-xl border border-border">
-                            <span className="text-xs font-bold text-text-primary break-all line-clamp-3">{action.content}</span>
+  
+                      <div className="space-y-3">
+                        <h5 className="text-[10px] font-bold uppercase tracking-wider text-text-primary">Actions</h5>
+                        <div className="card p-4 bg-white shadow-sm space-y-4">
+                          <div>
+                            <label className="block text-[10px] font-bold text-text-muted uppercase mb-2">Contact / Link</label>
+                            <div className="flex items-start justify-between gap-3 p-3 bg-bg-secondary rounded-xl border border-border">
+                              <span className="text-xs font-bold text-text-primary break-all line-clamp-3">{action.content}</span>
+                              <button 
+                                onClick={() => {
+                                  navigator.clipboard.writeText(action.content);
+                                  setCopiedId(action.id);
+                                  setTimeout(() => setCopiedId(null), 2000);
+                                }}
+                                className="text-text-placeholder hover:text-text-primary transition-all active:scale-95 shrink-0"
+                                title={copiedId === action.id ? "Copied!" : "Copy to clipboard"}
+                              >
+                                {copiedId === action.id ? <CheckCircle className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-3">
+                            {(() => {
+                              const url = extractUrl(action.content) || extractUrl(action.message);
+                              if (url && action.type !== 'PHONE') {
+                                return (
+                                  <a href={url} target="_blank" rel="noreferrer" className="btn-primary w-full py-2.5 flex items-center justify-center gap-2 text-xs">
+                                    Open Link <ExternalLink className="w-3.5 h-3.5" />
+                                  </a>
+                                );
+                              }
+                              return null;
+                            })()}
+                            {action.type === 'PHONE' && (
+                              <a href={`tel:${action.content}`} className="btn-primary w-full py-2.5 flex items-center justify-center gap-2 text-xs">
+                                Dial Number <Phone className="w-3.5 h-3.5" />
+                              </a>
+                            )}
                             <button 
-                              onClick={() => {
-                                navigator.clipboard.writeText(action.content);
-                                setCopiedId(action.id);
-                                setTimeout(() => setCopiedId(null), 2000);
-                              }}
-                              className="text-text-placeholder hover:text-text-primary transition-all active:scale-95 shrink-0"
-                              title={copiedId === action.id ? "Copied!" : "Copy to clipboard"}
+                              onClick={() => handleComplete(action.id)}
+                              disabled={action.status === 'COMPLETED'}
+                              className={cn(
+                                "w-full py-2.5 flex items-center justify-center gap-2 text-xs font-bold rounded-xl transition-all shadow-sm",
+                                action.status === 'COMPLETED' 
+                                  ? "bg-bg-secondary text-text-placeholder border border-border cursor-not-allowed"
+                                  : "btn-secondary"
+                              )}
                             >
-                              {copiedId === action.id ? <CheckCircle className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                              <CheckCircle className="w-3.5 h-3.5" />
+                              {action.status === 'COMPLETED' ? 'Task Completed' : 'Mark as Completed'}
                             </button>
                           </div>
                         </div>
-                        <div className="flex flex-col gap-3">
-                          {(() => {
-                            const url = extractUrl(action.content) || extractUrl(action.message);
-                            if (url && action.type !== 'PHONE') {
-                              return (
-                                <a href={url} target="_blank" rel="noreferrer" className="btn-primary w-full py-2.5 flex items-center justify-center gap-2 text-xs">
-                                  Open Link <ExternalLink className="w-3.5 h-3.5" />
-                                </a>
-                              );
-                            }
-                            return null;
-                          })()}
-                          {action.type === 'PHONE' && (
-                            <a href={`tel:${action.content}`} className="btn-primary w-full py-2.5 flex items-center justify-center gap-2 text-xs">
-                              Dial Number <Phone className="w-3.5 h-3.5" />
-                            </a>
-                          )}
-                          <button 
-                            onClick={() => handleComplete(action.id)}
-                            disabled={action.status === 'COMPLETED'}
-                            className={cn(
-                              "w-full py-2.5 flex items-center justify-center gap-2 text-xs font-bold rounded-xl transition-all shadow-sm",
-                              action.status === 'COMPLETED' 
-                                ? "bg-bg-secondary text-text-placeholder border border-border cursor-not-allowed"
-                                : "btn-secondary"
-                            )}
-                          >
-                            <CheckCircle className="w-3.5 h-3.5" />
-                            {action.status === 'COMPLETED' ? 'Task Completed' : 'Mark as Completed'}
-                          </button>
-                        </div>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+                  </motion.div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
       
-      <Pagination 
-        currentPage={currentPage}
-        totalPages={Math.ceil(totalItems / limit)}
-        onPageChange={setCurrentPage}
-      />
+      {!isMobileApp() && (
+        <Pagination 
+          currentPage={currentPage}
+          totalPages={Math.ceil(totalItems / limit)}
+          onPageChange={setCurrentPage}
+        />
+      )}
       <BulkActionBar 
         selectedIds={selectedIds} 
         isSelectionMode={isSelectionMode}

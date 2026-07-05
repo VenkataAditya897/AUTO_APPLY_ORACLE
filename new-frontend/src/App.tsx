@@ -10,6 +10,8 @@ import AuthGuard from '@/components/AuthGuard';
 import DashboardLayout from '@/components/DashboardLayout';
 import AdminGuard from '@/components/AdminGuard';
 import { WebSocketProvider } from '@/context/WebSocketContext';
+import { useMobileInit } from '@/mobile/hooks/useMobileInit';
+import { isMobileApp } from '@/mobile/utils/platform';
 
 // Pages
 import LandingPage from '@/pages/LandingPage';
@@ -30,6 +32,8 @@ import TermsPage from '@/pages/TermsPage';
 import AboutPage from '@/pages/AboutPage';
 
 export default function App() {
+  useMobileInit();
+
   return (
     <Router>
       <TimelineProvider>
@@ -37,7 +41,7 @@ export default function App() {
           <WebSocketProvider>
           <Routes>
           {/* Public Routes */}
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={isMobileApp() ? <Navigate to="/login" replace /> : <LandingPage />} />
           <Route
             path="/login"
             element={

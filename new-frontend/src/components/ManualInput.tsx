@@ -4,6 +4,8 @@ import API from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
+import { isMobileApp } from '@/mobile/utils/platform';
+import MobileManualEntry from '@/mobile/components/MobileManualEntry';
 
 export default function ManualInput() {
   const [content, setContent] = useState('');
@@ -25,6 +27,18 @@ export default function ManualInput() {
       setLoading(false);
     }
   };
+
+  if (isMobileApp()) {
+    return (
+      <MobileManualEntry 
+        content={content} 
+        setContent={setContent} 
+        loading={loading} 
+        handleSubmit={handleSubmit} 
+        showAuthWarning={showAuthWarning} 
+      />
+    );
+  }
 
   return (
     <div className="card p-5 bg-white border border-border shadow-sm group relative overflow-hidden">

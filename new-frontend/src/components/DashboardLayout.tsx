@@ -1,5 +1,7 @@
 import { ReactNode, useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
+import MobileDrawer from '@/mobile/components/MobileDrawer';
+import { isMobileApp } from '@/mobile/utils/platform';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import GoogleConnectModal from './GoogleConnectModal';
@@ -30,22 +32,30 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-bg-secondary flex relative">
-      {/* Mobile Backdrop */}
-      <AnimatePresence>
-        {isSidebarOpen && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[45] lg:hidden"
-          />
-        )}
-      </AnimatePresence>
-
-      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      {isMobileApp() ? (
+        <MobileDrawer isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      ) : (
+        <>
+          {/* Mobile Backdrop for web */}
+          <AnimatePresence>
+            {isSidebarOpen && (
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsSidebarOpen(false)}
+                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[45] lg:hidden"
+              />
+            )}
+          </AnimatePresence>
+          <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+        </>
+      )}
       
-      <main className="flex-1 min-w-0 lg:ml-[280px] min-h-screen flex flex-col pt-16 lg:pt-0">
+      <main className={cn(
+        "flex-1 min-w-0 min-h-screen flex flex-col pt-16 lg:pt-0",
+        !isMobileApp() && "lg:ml-[280px]"
+      )}>
         <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-surface/95 backdrop-blur-md border-b border-border flex items-center justify-between px-4 z-[40]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center">

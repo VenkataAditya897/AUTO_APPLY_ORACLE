@@ -1,0 +1,94 @@
+/* Scoped CSS for the Capacitor mobile app */
+.is-mobile-app {
+  /* Prevent horizontal overflow on mobile devices */
+  overflow-x: hidden;
+  width: 100vw;
+  /* Ensure momentum scrolling on iOS */
+  -webkit-overflow-scrolling: touch;
+  /* none allows our JS pull-to-refresh to intercept at the top */
+  overscroll-behavior-y: none;
+}
+
+/* Remove hover effects on mobile to prevent sticky hover states after tapping */
+@media (hover: none) {
+  .is-mobile-app * {
+    cursor: default !important;
+  }
+}
+
+/* Base resets for mobile */
+.is-mobile-app body {
+  background-color: #F9FAFB !important; /* Lighter background for native feel */
+}
+
+/* Ensure horizontal scroll areas don't show scrollbars but can scroll */
+.is-mobile-app .overflow-x-auto {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.is-mobile-app .overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+
+/* Increase touch targets slightly and round out edges */
+.is-mobile-app .card,
+.is-mobile-app .card-premium {
+  border-radius: 1.5rem !important; /* Softer, larger corners */
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.02) !important; /* Premium subtle shadow */
+  border: 1px solid rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Ensure buttons are large enough for touch */
+.is-mobile-app .btn-primary,
+.is-mobile-app .btn-secondary,
+.is-mobile-app button:not(.rounded-full):not(.badge):not(.p-1):not(.p-2) {
+  border-radius: 1rem !important;
+  min-height: 48px !important; /* Minimum 48px height */
+}
+
+.is-mobile-app input,
+.is-mobile-app select,
+.is-mobile-app textarea {
+  font-size: 16px !important; /* Prevents iOS auto-zoom */
+  min-height: 48px !important;
+  border-radius: 1rem !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.is-mobile-app input:focus,
+.is-mobile-app select:focus,
+.is-mobile-app textarea:focus {
+  transform: scale(1.01);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+/* Safe area padding for newer iPhones/Androids */
+.is-mobile-app main {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 80px) !important;
+}
+
+/* Adjust general spacing for fingers */
+.is-mobile-app .p-4 {
+  padding: 1.25rem !important;
+}
+
+.is-mobile-app .p-6 {
+  padding: 1.5rem !important;
+}
+
+/* Typography adjustments */
+.is-mobile-app h1, 
+.is-mobile-app h2, 
+.is-mobile-app h3, 
+.is-mobile-app h4 {
+  letter-spacing: -0.01em;
+}
+
+.is-mobile-app p {
+  line-height: 1.6;
+}
+
+/* Lists and Lists spacing */
+.is-mobile-app .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1.25rem;
+}

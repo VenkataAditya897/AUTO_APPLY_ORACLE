@@ -3,7 +3,7 @@ import os
 OUTPUT_FILE = "project_structure_report.txt"
 
 # Folders to ignore completely
-IGNORE_DIRS = {"__pycache__", ".venv","venv",".git", "node_modules","extensions","nas-scraper",".next","frontend-server","extensions","Z_FresherOffCampus_scraping","Z_freshershunt_scraper","Z_nas-scraper","Z_offcampus_scraping","alembic"}
+IGNORE_DIRS = {"__pycache__", ".venv","venv",".git", "node_modules","extensions","nas-scraper",".next","frontend-server","extensions","Z_FresherOffCampus_scraping","Z_freshershunt_scraper","Z_nas-scraper","Z_offcampus_scraping","alembic","ZZ_ALL_SCRAPERS","Z_nas-scraper-new","Z_nas-scraper-newserver","Z_techrise",".pytest_cache","mobile_app",".gradle",".idea","build"}
 
 # File extensions to ignore (binary / unnecessary)
 IGNORE_EXTENSIONS = {
@@ -17,7 +17,8 @@ IGNORE_FILES = {
     OUTPUT_FILE,          # Ignore the generated report itself
     "project_inspector.py",  # Ignore this script file
     ".env",
-    "project_structure_report.txt"
+    "project_structure_report.txt",
+    "alembic.ini"
 }
 
 

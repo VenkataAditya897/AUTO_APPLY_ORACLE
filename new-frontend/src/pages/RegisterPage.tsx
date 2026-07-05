@@ -4,6 +4,7 @@ import { Mail, Lock, Send, CheckCircle2, AlertCircle, Eye, EyeOff, ArrowRight } 
 import { useSignUp, useAuth } from "@clerk/clerk-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { getOAuthRedirectUrl } from "../mobile/utils/auth";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -104,7 +105,7 @@ export default function RegisterPage() {
     }
     signUp.authenticateWithRedirect({
       strategy: "oauth_google",
-      redirectUrl: "/sso-callback",
+      redirectUrl: getOAuthRedirectUrl(),
       redirectUrlComplete: "/dashboard",
     });
   };
@@ -137,8 +138,24 @@ export default function RegisterPage() {
       </div>
 
       {/* Right Panel */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 lg:p-6 bg-bg-secondary relative">
-        <div className="w-full max-w-md mt-16 lg:mt-0">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 lg:p-6 bg-slate-50 relative overflow-hidden">
+        {/* Subtle Ambient Background */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl mix-blend-multiply" />
+          <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-3xl mix-blend-multiply" />
+        </div>
+
+        <div className="w-full max-w-md mt-10 lg:mt-0 relative z-10">
+          {/* Mobile Branding */}
+          <div className="flex lg:hidden items-center justify-center mb-8 cursor-pointer" onClick={() => navigate("/")}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center shadow-md">
+                <Send className="w-5 h-5 text-white" />
+              </div>
+              <span className="font-bold text-2xl text-text-primary tracking-tight">AutoApply AI</span>
+            </div>
+          </div>
+
           <div className="mb-6 lg:mb-8 text-center lg:text-left">
             <h1 className="text-3xl font-extrabold text-text-primary mb-2 tracking-tight">Create an account</h1>
             <p className="text-sm font-medium text-text-muted">

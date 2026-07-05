@@ -24,6 +24,8 @@ import ManualInput from "@/components/ManualInput";
 import TimelineFilter from "@/components/TimelineFilter";
 import { useWebSocket } from "@/context/WebSocketContext";
 import { useNavigate } from "react-router-dom";
+import { isMobileApp } from "@/mobile/utils/platform";
+import MobileDashboard from "@/mobile/pages/MobileDashboard";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -185,6 +187,23 @@ export default function DashboardPage() {
     return <div className="card p-6 text-red-500 bg-red-50/50 border-red-100">{error}</div>;
   }
 
+  if (isMobileApp()) {
+    return (
+      <MobileDashboard 
+        user={user}
+        stats={stats}
+        navigate={navigate}
+        showGmailNotice={showGmailNotice}
+        setShowGmailNotice={setShowGmailNotice}
+        greeting={greeting}
+        totalCompleted={totalCompleted}
+        pendingCount={pendingCount}
+        completionRate={completionRate}
+        statCards={statCards}
+      />
+    );
+  }
+
   return (
     <div className="space-y-5 animate-fade-in pb-8 relative">
       {/* Background ambient glows */}
@@ -195,10 +214,6 @@ export default function DashboardPage() {
 
       <header className="flex flex-col pb-4 border-b border-border/50">
         <div className="flex flex-col">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold w-fit mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Overview</span>
-          </div>
           
           <h1 className="text-3xl md:text-4xl font-extrabold text-text-primary tracking-tight flex flex-wrap items-center gap-x-2 sm:gap-x-3 w-full leading-tight">
             <span className="shrink-0">{greeting},</span>
@@ -218,7 +233,7 @@ export default function DashboardPage() {
           </div>
           <button 
             onClick={refreshData}
-            className="p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer shrink-0"
+            className={cn("p-2 bg-white text-text-muted hover:text-primary hover:bg-primary/10 border border-border shadow-sm rounded-lg transition-colors cursor-pointer shrink-0", isMobileApp() && "hidden")}
             title="Refresh Dashboard"
           >
             <RefreshCw className={cn("w-4 h-4", loading && "animate-spin text-primary")} />

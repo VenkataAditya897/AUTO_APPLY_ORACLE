@@ -3,6 +3,8 @@ import { useTimeline, TimelineOption } from '@/context/TimelineContext';
 import { cn } from '@/lib/utils';
 import { Calendar, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { isMobileApp } from '@/mobile/utils/platform';
+import MobileTimelineFilter from '@/mobile/components/MobileTimelineFilter';
 
 const options: { label: string; value: TimelineOption }[] = [
   { label: 'Today', value: 'TODAY' },
@@ -14,6 +16,10 @@ const options: { label: string; value: TimelineOption }[] = [
 ];
 
 export default function TimelineFilter() {
+  if (isMobileApp()) {
+    return <MobileTimelineFilter />;
+  }
+
   const { selectedTimeline, setTimeline, dateRange, setCustomRange } = useTimeline();
   const [showCustomPicker, setShowCustomPicker] = useState(false);
   const [tempRange, setTempRange] = useState({
