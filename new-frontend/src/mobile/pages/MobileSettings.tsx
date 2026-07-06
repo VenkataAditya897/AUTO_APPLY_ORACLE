@@ -61,18 +61,8 @@ export default function MobileSettings({
   handleGoogleConnect, handleSendOtp, handleVerifyOtp,
   handleGoogleDisconnect, handleTelegramDisconnect
 }: MobileSettingsProps) {
-  const { user, logout, refreshUser } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
-
-  React.useEffect(() => {
-    const onGmailConnected = () => {
-      refreshUser();
-    };
-    window.addEventListener('gmailConnected', onGmailConnected);
-    return () => {
-      window.removeEventListener('gmailConnected', onGmailConnected);
-    };
-  }, [refreshUser]);
 
   const handleLogout = () => {
     logout();

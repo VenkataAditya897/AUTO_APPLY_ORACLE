@@ -56,6 +56,18 @@ export default function SettingsPage() {
     }
   }, [location.hash]);
 
+  // Listen for mobile Gmail connect callback to refresh state and clear loading
+  useEffect(() => {
+    const onGmailConnected = async () => {
+      await refreshUser();
+      setLoading(false);
+    };
+    window.addEventListener('gmailConnected', onGmailConnected);
+    return () => {
+      window.removeEventListener('gmailConnected', onGmailConnected);
+    };
+  }, [refreshUser]);
+
   // Load existing GROQ key status
   useEffect(() => {
     const fetchGroqStatus = async () => {
