@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from app.core.db import get_db
 from app.models.device import Device
-from app.core.security import get_current_user
+from app.core.deps import get_current_user
 from app.models.user import User
 
 router = APIRouter()

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "328813650619",
+    "project_id": "autoapply-ai-b056b",
+    "storage_bucket": "autoapply-ai-b056b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:328813650619:android:e3afecd87e3a6b4d28ff9e",
+        "android_client_info": {
+          "package_name": "com.venkata.autoapplyai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBoVcZ62lAFBjOPHhsXPnr9sgee6sZ2iiQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
