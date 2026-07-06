@@ -16,6 +16,8 @@ import {
   X,
   Check
 } from 'lucide-react';
+import { PushNotifications } from '@capacitor/push-notifications';
+import { isMobileApp } from '@/mobile/utils/platform';
 import API from '@/services/api';
 import { useTimeline } from '@/context/TimelineContext';
 import { cn } from '@/lib/utils';
@@ -25,7 +27,6 @@ import TimelineFilter from '@/components/TimelineFilter';
 import Pagination from '@/components/Pagination';
 import BulkActionBar from '@/components/BulkActionBar';
 import { useWebSocket } from '@/context/WebSocketContext';
-import { isMobileApp } from '@/mobile/utils/platform';
 import MobileOthers from '@/mobile/pages/MobileOthers';
 
 interface OtherAction {
@@ -129,6 +130,17 @@ export default function OthersPage() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isSelectionMode, setIsSelectionMode] = useState(false);
+
+  // Clear mobile app badge count when viewing this page
+  useEffect(() => {
+    if (isMobileApp()) {
+      try {
+        PushNotifications.removeAllDeliveredNotifications();
+      } catch (e) {
+        console.warn('Failed to clear notifications badge', e);
+      }
+    }
+  }, []);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);

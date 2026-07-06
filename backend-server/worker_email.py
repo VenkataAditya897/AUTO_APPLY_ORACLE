@@ -4,6 +4,7 @@ from app.models.job import Job
 from app.services.email_processor import process_email_job
 from app.queue import pop_job, push_job
 from app.notify import notify_frontend
+from app.services.notification_service import NotificationService
 import time
 print("📧 Email Worker Started...")
 
@@ -30,6 +31,7 @@ while True:
                 print(f"📝 Job {job.id} generated (fallback to pending due to missing Gmail)")
                 # Status already set to pending in process_email_job
                 notify_frontend(job.user_id)
+                NotificationService.enqueue_job(job.user_id, job.id)
             elif success:
                 if send_after_generate:
                     # Email was generated AND sent — mark as sent
@@ -40,11 +42,13 @@ while True:
                     print(f"📝 Job {job.id} generated (pending manual send)")
                 db.commit()
                 notify_frontend(job.user_id)
+                NotificationService.enqueue_job(job.user_id, job.id)
             else:
                 if job.status == "failed":
                     print(f"❌ Job {job.id} failed permanently")
                     db.commit()
                     notify_frontend(job.user_id)
+                    NotificationService.enqueue_job(job.user_id, job.id)
                 else:
                     job.retry_count = (job.retry_count or 0) + 1
                     db.commit()
@@ -60,6 +64,7 @@ while True:
                     else:
                         print(f"❌ Job {job.id} failed")
                         notify_frontend(job.user_id)
+                        NotificationService.enqueue_job(job.user_id, job.id)
 
 
     except Exception as e:

@@ -12,6 +12,7 @@ import AdminGuard from '@/components/AdminGuard';
 import { WebSocketProvider } from '@/context/WebSocketContext';
 import { useMobileInit } from '@/mobile/hooks/useMobileInit';
 import { isMobileApp } from '@/mobile/utils/platform';
+import InAppBanner from '@/mobile/components/InAppBanner';
 
 // Pages
 import LandingPage from '@/pages/LandingPage';
@@ -41,6 +42,7 @@ export default function App() {
       <TimelineProvider>
         <AuthProvider>
           <WebSocketProvider>
+          {isMobileApp() && <InAppBanner />}
           <Routes>
           {/* Public Routes */}
           <Route path="/" element={isMobileApp() ? <Navigate to="/login" replace /> : <LandingPage />} />

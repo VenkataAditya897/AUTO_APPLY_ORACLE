@@ -23,6 +23,7 @@ from app.routes import process
 from app.routes import autofill
 from app.routes import google_form_autofill
 from app.routes import ws
+from app.routes import devices
 from app.routes import admin, admin_logs, admin_broadcast
 from app.models import feedback as feedback_model
 from app.routes import feedback
@@ -64,6 +65,7 @@ app.include_router(feedback.router, prefix="/feedback")
 app.include_router(settings.router, prefix="/settings")
 app.include_router(webhooks.router, prefix="/webhooks")
 app.include_router(applications.router, prefix="/applications")
+app.include_router(devices.router, prefix="/devices")
 
 @app.get("/health")
 def health_check():

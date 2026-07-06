@@ -9,6 +9,7 @@ import TrialBanner from './TrialBanner';
 import { useAuth } from '@/context/AuthContext';
 import { Send, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useMobilePushSetup } from '@/mobile/hooks/useMobilePushSetup';
 
 interface LayoutProps {
   children: ReactNode;
@@ -20,6 +21,9 @@ export default function Layout({ children }: LayoutProps) {
   const { user } = useAuth();
   const [showModal, setShowModal] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // Initialize push notifications on mobile
+  useMobilePushSetup();
 
   useEffect(() => {
     // Close sidebar on route change
