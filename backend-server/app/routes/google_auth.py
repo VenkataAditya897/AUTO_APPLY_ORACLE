@@ -18,8 +18,9 @@ FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 
 @router.get("/google/login")
-def google_login(user_id: int = Depends(get_current_user)):
-    url = f"https://accounts.google.com/o/oauth2/v2/auth?client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}&response_type=code&scope=https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email&access_type=offline&prompt=consent&state={user_id}"
+def google_login(user_id: int = Depends(get_current_user), mobile: bool = False):
+    state_val = f"{user_id}_mobile" if mobile else str(user_id)
+    url = f"https://accounts.google.com/o/oauth2/v2/auth?client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}&response_type=code&scope=https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/userinfo.email&access_type=offline&prompt=consent&state={state_val}"
     
     return {"url": url}
 # ---------------- SSO LOGIN ----------------
@@ -97,7 +98,9 @@ def google_callback(
     else:
         # Standard Gmail connection for existing user
         try:
-            user_id = int(state)
+            state_parts = state.split("_")
+            user_id = int(state_parts[0])
+            is_mobile = len(state_parts) > 1 and state_parts[1] == "mobile"
         except ValueError:
             return RedirectResponse(f"{FRONTEND_URL}/dashboard?error=invalid_state")
             
@@ -118,6 +121,8 @@ def google_callback(
             db.add(acc)
 
         db.commit()
+        if is_mobile:
+            return RedirectResponse(f"{FRONTEND_URL}/gmailconnected")
         return RedirectResponse(f"{FRONTEND_URL}/dashboard")
 
 @router.get("/google/status")

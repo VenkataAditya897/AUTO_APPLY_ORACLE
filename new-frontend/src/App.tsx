@@ -30,6 +30,8 @@ import SettingsPage from '@/pages/SettingsPage';
 import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
 import TermsPage from '@/pages/TermsPage';
 import AboutPage from '@/pages/AboutPage';
+import LoginSuccessPage from '@/pages/LoginSuccessPage';
+import GmailConnectedPage from '@/pages/GmailConnectedPage';
 
 export default function App() {
   useMobileInit();
@@ -65,6 +67,12 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
+
+          {/* Mobile OAuth success fallback — served at https://autoapply-ai.duckdns.org/loginsuccess */}
+          {/* Chrome Custom Tab lands here instead of the localhost error page.            */}
+          {/* No AuthGuard: this page is public and renders in Chrome, not the app WebView. */}
+          <Route path="/loginsuccess" element={<LoginSuccessPage />} />
+          <Route path="/gmailconnected" element={<GmailConnectedPage />} />
 
           {/* Onboarding */}
           <Route

@@ -219,6 +219,16 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
+
+    // Explicitly handle /loginsuccess to ensure it is served by the frontend
+    app.get('/loginsuccess', (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+
+    app.get('/gmailconnected', (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });

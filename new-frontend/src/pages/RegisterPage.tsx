@@ -4,7 +4,8 @@ import { Mail, Lock, Send, CheckCircle2, AlertCircle, Eye, EyeOff, ArrowRight } 
 import { useSignUp, useAuth } from "@clerk/clerk-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { getOAuthRedirectUrl } from "../mobile/utils/auth";
+import { getOAuthRedirectUrl, startMobileGoogleSignUp } from "../mobile/utils/auth";
+import { isMobileApp } from "../mobile/utils/platform";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -97,12 +98,33 @@ export default function RegisterPage() {
     }
   };
 
-  const handleGoogleSSO = () => {
+  const handleGoogleSSO = async () => {
     if (!isLoaded) return;
     if (!termsAccepted) {
       setError("You must accept the Terms & Conditions and Privacy Policy to continue.");
       return;
     }
+
+    // --- Mobile (Capacitor) ---
+    // Open OAuth in a Chrome Custom Tab via @capacitor/browser.
+    // signUp.create() fetches the OAuth URL from Clerk WITHOUT navigating
+    // the WebView, so Capacitor's localhost origin is never involved.
+    if (isMobileApp()) {
+      setLoading(true);
+      setError("");
+      try {
+        await startMobileGoogleSignUp(signUp);
+        // Browser tab is now open — appUrlOpen will handle the rest.
+      } catch (err: any) {
+        console.error("Mobile Google Sign-Up SSO error:", err);
+        setError(err.errors?.[0]?.message || "Failed to start Google authentication. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    // --- Web (unchanged) ---
     signUp.authenticateWithRedirect({
       strategy: "oauth_google",
       redirectUrl: getOAuthRedirectUrl(),

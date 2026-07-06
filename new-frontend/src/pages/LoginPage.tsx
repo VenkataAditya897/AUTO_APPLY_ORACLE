@@ -3,7 +3,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { Send, Mail, Lock, Eye, EyeOff, AlertCircle, ArrowLeft } from "lucide-react";
 import { useSignIn, useAuth } from "@clerk/clerk-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getOAuthRedirectUrl } from "../mobile/utils/auth";
+import { getOAuthRedirectUrl, startMobileGoogleSignIn } from "../mobile/utils/auth";
+import { isMobileApp } from "../mobile/utils/platform";
 
 export default function LoginPage() {
   const [step, setStep] = useState<"signIn" | "forgotPasswordEmail" | "forgotPasswordCode" | "secondFactorCode">("signIn");
@@ -147,8 +148,31 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleSSO = () => {
+  const handleGoogleSSO = async () => {
     if (!isLoaded) return;
+
+    // --- Mobile (Capacitor) ---
+    // Open OAuth in a Chrome Custom Tab via @capacitor/browser.
+    // signIn.create() fetches the OAuth URL from Clerk WITHOUT navigating
+    // the WebView, so Capacitor's localhost origin is never involved.
+    // Android intercepts autoapplyai://sso-callback via the intent filter
+    // and fires appUrlOpen, which processes the Clerk handshake internally.
+    if (isMobileApp()) {
+      setLoading(true);
+      setError("");
+      try {
+        await startMobileGoogleSignIn(signIn);
+        // Browser tab is now open — appUrlOpen will handle the rest.
+      } catch (err: any) {
+        console.error("Mobile Google SSO error:", err);
+        setError(err.errors?.[0]?.message || "Failed to start Google authentication. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    // --- Web (unchanged) ---
     signIn.authenticateWithRedirect({
       strategy: "oauth_google",
       redirectUrl: getOAuthRedirectUrl(),

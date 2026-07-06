@@ -114,7 +114,8 @@ export default function SettingsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await API.get("/auth/google/login");
+      const endpoint = isMobileApp() ? "/auth/google/login?mobile=true" : "/auth/google/login";
+      const res = await API.get(endpoint);
       const { url } = res.data;
       window.location.href = url;
     } catch (err: any) {
