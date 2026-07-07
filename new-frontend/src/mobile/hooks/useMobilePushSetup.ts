@@ -16,11 +16,15 @@ export function useMobilePushSetup() {
 
     const registerPush = async () => {
       try {
-        // Request permission
+        // Request permission contextually
         let permStatus = await PushNotifications.checkPermissions();
         
         if (permStatus.receive === 'prompt') {
-          permStatus = await PushNotifications.requestPermissions();
+          if (user?.isTelegramConnected) {
+            permStatus = await PushNotifications.requestPermissions();
+          } else {
+            return; // Don't ask immediately on login
+          }
         }
 
         if (permStatus.receive !== 'granted') {

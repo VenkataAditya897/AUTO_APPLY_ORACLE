@@ -16,7 +16,9 @@ import {
   Trash2,
   Info,
   LogOut,
-  FileText
+  FileText,
+  TriangleAlert,
+  ShieldAlert
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
@@ -49,6 +51,10 @@ interface MobileSettingsProps {
   handleVerifyOtp: () => void;
   handleGoogleDisconnect: () => void;
   handleTelegramDisconnect: () => void;
+  handleDeleteAccount: () => void;
+  isDeleteDialogOpen: boolean;
+  setIsDeleteDialogOpen: (val: boolean) => void;
+  deleteLoading: boolean;
 }
 
 export default function MobileSettings({
@@ -59,7 +65,8 @@ export default function MobileSettings({
   maskedKey, groqLoading,
   handleSaveGroqKey, handleDeleteGroqKey,
   handleGoogleConnect, handleSendOtp, handleVerifyOtp,
-  handleGoogleDisconnect, handleTelegramDisconnect
+  handleGoogleDisconnect, handleTelegramDisconnect,
+  handleDeleteAccount, isDeleteDialogOpen, setIsDeleteDialogOpen, deleteLoading
 }: MobileSettingsProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -274,12 +281,85 @@ export default function MobileSettings({
         </div>
       </div>
 
+      {/* Danger Zone */}
+      <div className="px-4 space-y-2 mt-4">
+        <h3 className="text-xs font-bold text-danger uppercase tracking-wider pl-2 flex items-center gap-1">
+          <TriangleAlert className="w-3 h-3" /> Danger Zone
+        </h3>
+        <button
+          onClick={() => setIsDeleteDialogOpen(true)}
+          className="w-full bg-white border-2 border-danger text-danger rounded-2xl p-4 font-bold flex items-center justify-between shadow-sm"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-danger-light flex items-center justify-center shrink-0">
+              <Trash2 className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="text-sm font-bold text-danger">Delete Account</span>
+              <span className="text-[10px] font-semibold text-danger/70">Permanently delete everything</span>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 opacity-50" />
+        </button>
+      </div>
+
       {/* Logout */}
       <div className="px-4 pt-4">
-        <button onClick={handleLogout} className="w-full bg-white border border-danger/20 text-danger rounded-2xl p-4 font-bold flex items-center justify-center gap-2 shadow-sm">
+        <button onClick={handleLogout} className="w-full bg-white border border-border text-text-primary rounded-2xl p-4 font-bold flex items-center justify-center gap-2 shadow-sm">
           <LogOut className="w-5 h-5" /> Sign Out
         </button>
       </div>
+
+      {/* Delete Confirmation Dialog for Mobile */}
+      {isDeleteDialogOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col">
+            <div className="p-6 bg-danger-light flex flex-col items-center justify-center text-center space-y-3">
+              <div className="w-16 h-16 bg-white text-danger rounded-2xl flex items-center justify-center shadow-sm">
+                <ShieldAlert className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-text-primary tracking-tight">Delete Account?</h3>
+              <p className="text-xs font-bold text-danger uppercase tracking-wider">This action is permanent.</p>
+            </div>
+            
+            <div className="p-6 space-y-4 max-h-[40vh] overflow-y-auto">
+              <p className="text-sm text-text-secondary font-medium">
+                Deleting your account will permanently remove:
+              </p>
+              <ul className="text-xs text-text-secondary space-y-2 font-medium bg-gray-50 p-4 rounded-xl border border-border">
+                <li>• your AutoApply AI profile</li>
+                <li>• your authentication account</li>
+                <li>• your email address</li>
+                <li>• onboarding information</li>
+                <li>• Gmail connection</li>
+                <li>• Telegram connection</li>
+                <li>• resumes</li>
+                <li>• generated emails</li>
+                <li>• saved settings</li>
+                <li>• notification tokens</li>
+                <li>• every database record</li>
+              </ul>
+            </div>
+
+            <div className="p-4 border-t border-border flex flex-col gap-2 bg-gray-50">
+              <button 
+                onClick={handleDeleteAccount}
+                disabled={deleteLoading}
+                className="w-full bg-danger text-white hover:bg-danger/90 py-3.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+              >
+                {deleteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Trash2 className="w-4 h-4" /> Delete Forever</>}
+              </button>
+              <button 
+                onClick={() => setIsDeleteDialogOpen(false)}
+                disabled={deleteLoading}
+                className="w-full bg-white border border-border py-3.5 rounded-xl font-bold text-sm text-text-secondary"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

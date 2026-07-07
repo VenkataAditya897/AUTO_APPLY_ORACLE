@@ -118,9 +118,9 @@ export default function PrivacyPolicyPage() {
 
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention & Deletion</h2>
-            <p className="leading-relaxed">
-              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. You may request for your data to be deleted by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. When the data retention period expires or upon account deletion, we will securely delete or destroy your profile, encrypted API keys, application history, and integration tokens within 30 days.
-            </p>
+              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. 
+              Users may permanently delete their account at any time directly from the Settings page within the application.
+              Deleting an account permanently removes your authentication account, profile, uploaded resumes, Gmail connection, Telegram connection, stored preferences, generated emails, and all associated user data from our databases. This action is completely irreversible.
           </section>
 
           <section>
