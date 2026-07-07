@@ -141,7 +141,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">10. Account Termination</h2>
             <p className="leading-relaxed">
-              We reserve the right to suspend or terminate accounts that violate these Terms. Users may permanently delete their account at any time from within the application Settings. Deletion permanently removes the account and all associated data from AutoApply AI systems. After deletion, the account cannot be recovered.
+              We reserve the right to suspend or terminate accounts that violate these Terms. 
+            </p>
+            <p className="leading-relaxed mt-3">
+              You may voluntarily delete your account and all associated data at any time by navigating to the <strong>Danger Zone</strong> section within your Account Settings. Account deletion is permanent and irreversible. Upon termination, your data will be securely destroyed in accordance with our Privacy Policy.
             </p>
           </section>
 

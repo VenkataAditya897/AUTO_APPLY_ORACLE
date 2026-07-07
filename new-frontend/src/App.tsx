@@ -30,7 +30,6 @@ import ScraperFailuresPage from '@/pages/ScraperFailuresPage';
 import SettingsPage from '@/pages/SettingsPage';
 import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
 import TermsPage from '@/pages/TermsPage';
-import DeleteAccountPage from '@/pages/DeleteAccountPage';
 import AboutPage from '@/pages/AboutPage';
 import LoginSuccessPage from '@/pages/LoginSuccessPage';
 import GmailConnectedPage from '@/pages/GmailConnectedPage';
@@ -70,7 +69,6 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsPage />} />
-          <Route path="/delete-account" element={<DeleteAccountPage />} />
 
           {/* Mobile OAuth success fallback — served at https://autoapply-ai.duckdns.org/loginsuccess */}
           {/* Chrome Custom Tab lands here instead of the localhost error page.            */}

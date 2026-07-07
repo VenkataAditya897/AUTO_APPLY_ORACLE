@@ -15,8 +15,6 @@ import {
   ExternalLink,
   Trash2,
   Info,
-  ShieldAlert,
-  TriangleAlert
 } from "lucide-react";
 import API from "@/services/api";
 
@@ -28,7 +26,7 @@ import { isMobileApp } from "@/mobile/utils/platform";
 import MobileSettings from "@/mobile/pages/MobileSettings";
 
 export default function SettingsPage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"groq" | "google" | "telegram" | "">(
@@ -48,6 +46,12 @@ export default function SettingsPage() {
   const [maskedKey, setMaskedKey] = useState<string | null>(null);
   const [groqLoading, setGroqLoading] = useState(false);
 
+  // Deletion state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteEmail, setDeleteEmail] = useState("");
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   useEffect(() => {
     if (location.hash === "#telegram") {
       setActiveTab("telegram");
@@ -57,9 +61,6 @@ export default function SettingsPage() {
       setActiveTab("google");
     }
   }, [location.hash]);
-
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Listen for mobile Gmail connect callback to refresh state and clear loading
   useEffect(() => {
@@ -196,21 +197,6 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    setDeleteLoading(true);
-    try {
-      await API.delete("/settings/account");
-      localStorage.clear();
-      await refreshUser(); // or let auth context handle logout
-      window.location.href = "/login";
-    } catch (err) {
-      setError("Failed to delete account. Please try again.");
-      setIsDeleteDialogOpen(false);
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
-
   const handleTelegramDisconnect = async () => {
     setLoading(true);
     try {
@@ -221,6 +207,25 @@ export default function SettingsPage() {
       setError("Failed to disconnect Telegram.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteEmail !== user?.email || deleteConfirmText !== "DELETE") {
+      setError("Please type your exact email and DELETE to confirm.");
+      return;
+    }
+    setDeleteLoading(true);
+    setError(null);
+    try {
+      await API.delete("/auth/me");
+      localStorage.clear();
+      await logout();
+      navigate("/login");
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "Failed to delete account.");
+      setDeleteLoading(false);
+      setShowDeleteModal(false);
     }
   };
 
@@ -235,9 +240,10 @@ export default function SettingsPage() {
         handleSaveGroqKey={handleSaveGroqKey} handleDeleteGroqKey={handleDeleteGroqKey}
         handleGoogleConnect={handleGoogleConnect} handleSendOtp={handleSendOtp} handleVerifyOtp={handleVerifyOtp}
         handleGoogleDisconnect={handleGoogleDisconnect} handleTelegramDisconnect={handleTelegramDisconnect}
-        handleDeleteAccount={handleDeleteAccount}
-        isDeleteDialogOpen={isDeleteDialogOpen} setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-        deleteLoading={deleteLoading}
+        showDeleteModal={showDeleteModal} setShowDeleteModal={setShowDeleteModal}
+        deleteEmail={deleteEmail} setDeleteEmail={setDeleteEmail}
+        deleteConfirmText={deleteConfirmText} setDeleteConfirmText={setDeleteConfirmText}
+        deleteLoading={deleteLoading} handleDeleteAccount={handleDeleteAccount}
       />
     );
   }
@@ -682,79 +688,73 @@ export default function SettingsPage() {
       </div>
 
       {/* Danger Zone */}
-      <div className="card p-8 border border-danger/20 bg-danger-light/10 shadow-sm relative overflow-hidden mt-8">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div className="space-y-2">
-            <h4 className="text-lg font-bold text-danger tracking-tight flex items-center gap-2">
-              <TriangleAlert className="w-5 h-5" /> Danger Zone
-            </h4>
-            <p className="text-text-secondary text-sm font-medium leading-relaxed max-w-xl">
-              Permanently delete your account and all associated data. This action cannot be undone.
-            </p>
-          </div>
-          <button
-            onClick={() => setIsDeleteDialogOpen(true)}
-            className="h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest bg-white border-2 border-danger text-danger hover:bg-danger hover:text-white transition-colors flex-shrink-0 flex items-center justify-center gap-2"
-          >
-            <Trash2 className="w-4 h-4" /> Delete Account
-          </button>
-        </div>
+      <div className="card p-8 bg-white border border-danger/20 shadow-sm mt-8">
+        <h4 className="text-lg font-bold text-danger tracking-tight mb-2">Danger Zone</h4>
+        <p className="text-sm text-text-muted mb-6">
+          Permanently delete your account and all associated data. This action cannot be undone.
+        </p>
+        <button
+          onClick={() => setShowDeleteModal(true)}
+          className="bg-danger/10 text-danger font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl hover:bg-danger hover:text-white transition-colors"
+        >
+          Delete Account
+        </button>
       </div>
 
-      {/* Delete Confirmation Dialog */}
-      {isDeleteDialogOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col">
-            <div className="p-6 bg-danger-light flex flex-col items-center justify-center text-center space-y-3">
-              <div className="w-16 h-16 bg-white text-danger rounded-2xl flex items-center justify-center shadow-sm">
-                <ShieldAlert className="w-8 h-8" />
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl">
+            <h3 className="text-xl font-bold text-danger mb-2">Delete Account</h3>
+            <p className="text-sm text-text-muted mb-6">
+              This action is <strong>irreversible</strong>. It will delete your profile, generated resumes, and integrations forever.
+            </p>
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="text-xs font-bold text-text-muted uppercase mb-1 block">Type your email ({user?.email})</label>
+                <input
+                  type="email"
+                  value={deleteEmail}
+                  onChange={e => setDeleteEmail(e.target.value)}
+                  className="input h-12 text-sm"
+                  placeholder={user?.email}
+                />
               </div>
-              <h3 className="text-2xl font-bold text-text-primary tracking-tight">Delete Account?</h3>
-              <p className="text-sm font-bold text-danger uppercase tracking-wider">This action is permanent.</p>
+              <div>
+                <label className="text-xs font-bold text-text-muted uppercase mb-1 block">Type DELETE to confirm</label>
+                <input
+                  type="text"
+                  value={deleteConfirmText}
+                  onChange={e => setDeleteConfirmText(e.target.value)}
+                  className="input h-12 text-sm uppercase"
+                  placeholder="DELETE"
+                />
+              </div>
             </div>
-            
-            <div className="p-6 space-y-4">
-              <p className="text-sm text-text-secondary font-medium">
-                Deleting your account will permanently remove:
-              </p>
-              <ul className="text-sm text-text-secondary space-y-2 font-medium bg-gray-50 p-4 rounded-xl border border-border">
-                <li className="flex items-center gap-2">• your AutoApply AI profile</li>
-                <li className="flex items-center gap-2">• your authentication account</li>
-                <li className="flex items-center gap-2">• your email address</li>
-                <li className="flex items-center gap-2">• onboarding information</li>
-                <li className="flex items-center gap-2">• Gmail connection</li>
-                <li className="flex items-center gap-2">• Telegram connection</li>
-                <li className="flex items-center gap-2">• resumes</li>
-                <li className="flex items-center gap-2">• generated emails</li>
-                <li className="flex items-center gap-2">• saved settings</li>
-                <li className="flex items-center gap-2">• notification tokens</li>
-                <li className="flex items-center gap-2">• every database record associated with your account</li>
-              </ul>
-              <p className="text-sm font-bold text-danger text-center uppercase tracking-wider pt-2">
-                This action cannot be undone.
-              </p>
-            </div>
-
-            <div className="p-4 border-t border-border flex gap-3 bg-gray-50">
-              <button 
-                onClick={() => setIsDeleteDialogOpen(false)}
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeleteEmail("");
+                  setDeleteConfirmText("");
+                }}
                 disabled={deleteLoading}
-                className="flex-1 btn-secondary py-3 rounded-xl font-bold text-sm"
+                className="px-4 py-2 text-sm font-bold text-text-muted hover:text-text-primary transition-colors"
               >
                 Cancel
               </button>
-              <button 
+              <button
                 onClick={handleDeleteAccount}
-                disabled={deleteLoading}
-                className="flex-[2] bg-danger text-white hover:bg-danger/90 py-3 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                disabled={deleteLoading || deleteEmail !== user?.email || deleteConfirmText !== "DELETE"}
+                className="px-4 py-2 bg-danger text-white text-sm font-bold rounded-lg disabled:opacity-50 hover:bg-red-600 transition-colors flex items-center gap-2"
               >
-                {deleteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Trash2 className="w-4 h-4" /> Delete Forever</>}
+                {deleteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                Confirm Delete
               </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }
