@@ -26,14 +26,14 @@ def register_device(
     
     if device:
         # Update user and last_seen if it already exists (e.g., user changed accounts on same device)
-        device.user_id = current_user.id
+        device.user_id = current_user
         device.platform = request.platform
         device.device_name = request.device_name
         device.last_seen = datetime.utcnow()
     else:
         # Create new device
         device = Device(
-            user_id=current_user.id,
+            user_id=current_user,
             fcm_token=request.fcm_token,
             platform=request.platform,
             device_name=request.device_name,
