@@ -19,7 +19,7 @@ from app.models.certification import Certification
 from app.models.google_account import GoogleAccount
 from app.models.profile import Profile
 from app.models.device import Device
-from app.models.feedback import Feedback
+from app.models.telegram_message import TelegramMessage
 from app.models.user_channel import UserChannel
 
 router = APIRouter(tags=["Settings"])
@@ -162,7 +162,7 @@ def delete_user_account(
         db.query(Certification).filter(Certification.user_id == user.id).delete(synchronize_session=False)
         db.query(GoogleAccount).filter(GoogleAccount.user_id == user.id).delete(synchronize_session=False)
         db.query(Device).filter(Device.user_id == user.id).delete(synchronize_session=False)
-        db.query(Feedback).filter(Feedback.user_id == user.id).delete(synchronize_session=False)
+        db.query(TelegramMessage).filter(TelegramMessage.user_id == user.id).delete(synchronize_session=False)
         db.query(UserChannel).filter(UserChannel.user_id == user.id).delete(synchronize_session=False)
 
         profile = db.query(Profile).filter(Profile.user_id == user.id).first()
@@ -176,5 +176,7 @@ def delete_user_account(
         return {"status": "success", "message": "Account permanently deleted."}
     except Exception as e:
         db.rollback()
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail="Failed to clean up database records.")
 
