@@ -70,3 +70,36 @@ app.include_router(devices.router, prefix="/devices")
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+# ---------------------------------------------------------------------------
+# Mobile OAuth success redirect
+# ---------------------------------------------------------------------------
+# After Clerk completes Google OAuth in a Chrome Custom Tab, it redirects the
+# tab to the `redirectUrl` configured in mobile/utils/auth.ts:
+#   https://autoapply-ai.duckdns.org/loginsuccess
+#
+# This is the backend domain, but /loginsuccess is a React frontend route.
+# FastAPI had no handler for it and was returning {"detail": "Not Found"},
+# showing an ugly JSON page inside the Chrome Custom Tab.
+#
+# This route transparently forwards the request (including any Clerk query
+# params) to the React frontend at FRONTEND_URL/loginsuccess, where the
+# existing LoginSuccessPage renders a polished success UI and auto-triggers
+# autoapplyai:// to resume the Capacitor app.
+#
+# Web flow: completely unaffected — web users never hit this endpoint.
+# Gmail OAuth: unaffected — that flow uses /auth/google/callback → /gmailconnected.
+# ---------------------------------------------------------------------------
+import os as _os
+from fastapi import Request as _Request
+from fastapi.responses import RedirectResponse as _RedirectResponse
+
+@app.get("/loginsuccess")
+def mobile_oauth_success(request: _Request):
+    frontend_url = _os.getenv("FRONTEND_URL", "").rstrip("/")
+    query_string = str(request.url.query)
+    target = f"{frontend_url}/loginsuccess"
+    if query_string:
+        target = f"{target}?{query_string}"
+    return _RedirectResponse(url=target, status_code=302)

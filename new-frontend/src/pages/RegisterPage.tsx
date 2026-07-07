@@ -25,10 +25,16 @@ export default function RegisterPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isLoaded && isSignedIn) {
+    // Early redirect for already-authenticated users landing on /register.
+    // Guard: skip when showOTP=true — the OTP completion handler owns navigation
+    // at that point. Without this guard, setActive() inside the OTP handler
+    // makes isSignedIn=true, which triggers this effect to navigate("/dashboard"),
+    // overriding the explicit navigate("/onboarding") call in the handler.
+    if (isLoaded && isSignedIn && !showOTP) {
       navigate("/dashboard");
     }
-  }, [isLoaded, isSignedIn, navigate]);
+  }, [isLoaded, isSignedIn, showOTP, navigate]);
+
 
   useEffect(() => {
     let s = 0;
@@ -66,7 +72,12 @@ export default function RegisterPage() {
 
         if (completeSignUp.status === 'complete') {
           await setActive({ session: completeSignUp.createdSessionId });
-          navigate("/dashboard");
+          // New users must complete onboarding before reaching the dashboard.
+          // On web, AuthGuard was catching this (user.isOnboarded===false → redirect).
+          // On mobile, the Clerk webhook race means user===null when AuthGuard fires,
+          // so the `user && !user.isOnboarded` guard never triggers. Routing explicitly
+          // to /onboarding is correct for both platforms.
+          navigate("/onboarding");
         }
       } catch (err: any) {
         setError(err.errors?.[0]?.message || "Invalid verification code");

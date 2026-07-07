@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isLoaded) return;
       
       if (isSignedIn) {
-        if (isMounted) setLoading(true); // Ensure loading is true when auth state changes to signed in
+        if (isMounted) setLoading(true);
         try {
           const t = await getToken();
           if (isMounted) {
@@ -48,16 +48,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (t) {
               API.defaults.headers.common["Authorization"] = `Bearer ${t}`;
               
-              // Retry logic to handle Clerk webhook race condition
+              // Retry logic to handle Clerk webhook race condition.
+              // On mobile, the backend webhook may take 1-10s to create the user
+              // record after Clerk fires the session.created event.
+              // We keep loading=true throughout the retry loop so that AuthGuard
+              // shows a spinner rather than rendering protected routes with user===null.
               let fetchedUser = null;
               let retries = 0;
               while (!fetchedUser && retries < 10) {
                 fetchedUser = await refreshUser();
                 if (!fetchedUser) {
-                  await new Promise(res => setTimeout(res, 1000)); // wait 1s before retry
+                  await new Promise(res => setTimeout(res, 1000));
                   retries++;
                 }
               }
+              // loading is set to false only after we have a result (user or exhausted retries).
+              // If user is still null here, AuthGuard's isWaitingForUser guard will hold the
+              // spinner until the next refreshUser() call (e.g. triggered by route render).
             }
           }
         } catch (e) {
@@ -78,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     syncToken();
     return () => { isMounted = false; };
   }, [isLoaded, isSignedIn, getToken]);
+
 
   const buildUser = (
     meData: any,

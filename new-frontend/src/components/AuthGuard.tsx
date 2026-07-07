@@ -15,8 +15,13 @@ export default function AuthGuard({
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Webhook race guard: token is valid but backend user not yet created/synced.
+  // This happens on mobile where Clerk webhook latency is higher than on web.
+  // Treat as still-loading so we never render protected pages with user===null.
+  const isWaitingForUser = !loading && token !== null && user === null;
+
   useEffect(() => {
-    if (loading) return;
+    if (loading || isWaitingForUser) return;
 
     if (requireAuth) {
       if (!token) {
@@ -40,9 +45,9 @@ export default function AuthGuard({
         }
       }
     }
-  }, [loading, token, user, navigate, location.pathname, requireAuth]);
+  }, [loading, isWaitingForUser, token, user, navigate, location.pathname, requireAuth]);
 
-  if (loading) {
+  if (loading || isWaitingForUser) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-bg">
         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
@@ -56,3 +61,4 @@ export default function AuthGuard({
 
   return <>{children}</>;
 }
+

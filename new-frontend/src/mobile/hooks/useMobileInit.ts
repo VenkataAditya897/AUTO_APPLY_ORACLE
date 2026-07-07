@@ -124,19 +124,32 @@ export function useMobileInit() {
         return;
       }
 
-      console.log('[mobile:browserFinished] OAuth tab closed.');
-      
-      // If we know this was a Gmail flow (via some state), we could trigger an event here too.
-      // But we can safely always fire the event. Any listening SettingsPage will refresh, 
-      // and if they aren't on SettingsPage, it does nothing.
-      window.dispatchEvent(new Event('gmailConnected'));
+      console.log('[mobile:browserFinished] OAuth tab closed. Current path:', window.location.pathname);
 
-      // However, if it was a login flow, they need to navigate to dashboard.
-      // Since browserFinished is a fallback, we navigate to dashboard by default if they are on /login or /sso-callback.
-      if (window.location.pathname === '/login' || window.location.pathname === '/sso-callback' || window.location.pathname === '/') {
-        console.log('[mobile:browserFinished] Navigating to /dashboard');
+      // Auth flows (sign-in and sign-up) — navigate to dashboard.
+      // AuthGuard will redirect to /onboarding for new users who are not yet onboarded.
+      //
+      // Paths covered:
+      //   /login        — Google sign-in
+      //   /register     — Google sign-up (NEW: was previously missing, causing new users to get stuck)
+      //   /sso-callback — OAuth callback page (rare mobile edge case)
+      //   /             — Root redirect
+      //
+      // At this point Clerk's session already exists server-side (completed in the
+      // Chrome Custom Tab). The WebView full-reload triggers ClerkProvider to re-init
+      // and pick up the existing session from Clerk's backend.
+      const authPaths = ['/login', '/register', '/sso-callback', '/'];
+      if (authPaths.includes(window.location.pathname)) {
+        console.log('[mobile:browserFinished] Auth flow → navigating to /dashboard');
         window.location.href = '/dashboard';
+        return;
       }
+
+      // Settings page — Gmail OAuth connected.
+      // Only dispatch gmailConnected when returning from an OAuth flow triggered
+      // from a non-auth page (i.e., the Gmail connection flow in Settings).
+      console.log('[mobile:browserFinished] Non-auth path — dispatching gmailConnected event');
+      window.dispatchEvent(new Event('gmailConnected'));
     });
 
     // -----------------------------------------------------------------------
