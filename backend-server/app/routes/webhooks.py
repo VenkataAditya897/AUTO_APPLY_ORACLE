@@ -79,6 +79,14 @@ async def clerk_webhook(request: Request):
                         is_verified=True
                     )
                     db.add(user)
+                    
+                    # Notify admin of new user
+                    try:
+                        from app.services.notification_service import NotificationService
+                        NotificationService.notify_admin_new_user(email)
+                    except Exception as e:
+                        print(f"Failed to notify admin: {e}")
+                        
                 db.commit()
 
         elif event_type == "user.deleted":

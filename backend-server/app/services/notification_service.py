@@ -26,3 +26,59 @@ class NotificationService:
             print(f"🔔 Notification queued for user {user_id}, job {job_id}")
         except Exception as e:
             print(f"ERROR: Failed to enqueue notification for user {user_id}: {e}")
+
+    @staticmethod
+    def notify_admin_new_user(email: str):
+        """
+        Sends an instant push notification to the admin (user_id=1) 
+        when a new user signs up.
+        """
+        import os
+        from app.models.device import Device
+        from app.core.db import SessionLocal
+        
+        try:
+            import firebase_admin
+            from firebase_admin import credentials, messaging
+        except ImportError:
+            return
+
+        db = SessionLocal()
+        try:
+            devices = db.query(Device).filter_by(user_id=1).all()
+            if not devices:
+                return
+                
+            firebase_cred_path = os.getenv("FIREBASE_CREDENTIALS")
+            if not firebase_admin._apps:
+                try:
+                    if firebase_cred_path and os.path.exists(firebase_cred_path):
+                        cred = credentials.Certificate(firebase_cred_path)
+                        firebase_admin.initialize_app(cred)
+                    else:
+                        firebase_admin.initialize_app()
+                except Exception as e:
+                    print(f"Firebase Init Error: {e}")
+                    return
+                    
+            for device in devices:
+                try:
+                    message = messaging.Message(
+                        data={
+                            "type": "new_user",
+                            "email": email,
+                            "navigate": "/admin"
+                        },
+                        token=device.fcm_token,
+                    )
+                    message.notification = messaging.Notification(
+                        title="New User Signup! 🎉",
+                        body=f"{email} just joined the platform."
+                    )
+                    messaging.send(message)
+                except Exception as e:
+                    print(f"FCM Admin Send Error: {e}")
+        except Exception as e:
+            print(f"FCM Admin DB Error: {e}")
+        finally:
+            db.close()

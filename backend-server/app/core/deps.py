@@ -62,6 +62,14 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
                                     is_verified=True
                                 )
                                 db.add(user)
+                                
+                                # Notify admin of new JIT user
+                                try:
+                                    from app.services.notification_service import NotificationService
+                                    NotificationService.notify_admin_new_user(email)
+                                except Exception as e:
+                                    print(f"Failed to notify admin (JIT): {e}")
+                                    
                             db.commit()
                             return user.id
 
