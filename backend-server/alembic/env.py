@@ -27,7 +27,8 @@ from app.models import (
     job,
     user_channel,
     feedback,
-    payment
+    payment,
+    device
 )
 from app.models.scraped_jobs import ScrapedJob
 from app.models.scraper_failures import ScraperFailure
