@@ -649,12 +649,20 @@ export default function SettingsPage() {
               is used only to generate AI content on your behalf.
             </p>
           </div>
-          <a
-            href="/privacy" target="_blank" rel="noopener noreferrer"
-            className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0 flex items-center justify-center"
-          >
-            View Privacy Policy
-          </a>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href="https://autoapplyai.duckdns.org/terms" target="_blank" rel="noopener noreferrer"
+              className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0 flex items-center justify-center"
+            >
+              Terms of Service
+            </a>
+            <a
+              href="https://autoapplyai.duckdns.org/privacy" target="_blank" rel="noopener noreferrer"
+              className="btn-secondary h-12 px-6 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform flex-shrink-0 flex items-center justify-center"
+            >
+              View Privacy Policy
+            </a>
+          </div>
         </div>
       </div>
 
