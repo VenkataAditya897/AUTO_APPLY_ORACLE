@@ -4,35 +4,6 @@ import { Capacitor } from '@capacitor/core';
 import { useAuth } from '@/context/AuthContext';
 import API from '@/services/api';
 
-export const requestPushPermission = async (): Promise<boolean> => {
-  if (!Capacitor.isNativePlatform()) return false;
-  try {
-    let permStatus = await PushNotifications.checkPermissions();
-    if (permStatus.receive === 'prompt') {
-      permStatus = await PushNotifications.requestPermissions();
-    }
-    if (permStatus.receive !== 'granted') {
-      console.warn('[mobile:push] User denied push notification permissions');
-      return false;
-    }
-    await PushNotifications.register();
-    return true;
-  } catch (e) {
-    console.error('[mobile:push] Failed to request permissions:', e);
-    return false;
-  }
-};
-
-export const checkPushPermission = async (): Promise<boolean> => {
-  if (!Capacitor.isNativePlatform()) return false;
-  try {
-    const permStatus = await PushNotifications.checkPermissions();
-    return permStatus.receive === 'granted';
-  } catch (e) {
-    return false;
-  }
-};
-
 export function useMobilePushSetup() {
   const { user, token } = useAuth();
   const [fcmToken, setFcmToken] = useState<string | null>(null);
@@ -43,23 +14,36 @@ export function useMobilePushSetup() {
 
     let isSubscribed = true;
 
-    const checkAndRegister = async () => {
-      const isGranted = await checkPushPermission();
-      if (isGranted) {
-        try {
-          await PushNotifications.register();
-        } catch (e) {
-          console.error('[mobile:push] Failed to register:', e);
+    const registerPush = async () => {
+      try {
+        // Request permission
+        let permStatus = await PushNotifications.checkPermissions();
+        
+        if (permStatus.receive === 'prompt') {
+          permStatus = await PushNotifications.requestPermissions();
         }
+
+        if (permStatus.receive !== 'granted') {
+          console.warn('[mobile:push] User denied push notification permissions');
+          return;
+        }
+
+        // Register with Apple / Google to receive token
+        await PushNotifications.register();
+      } catch (e) {
+        console.error('[mobile:push] Failed to register for push:', e);
       }
     };
 
+    // Listeners must only be registered once.
+    // If they were already registered, they will be overwritten by the new ones.
     const addListeners = async () => {
       await PushNotifications.addListener('registration', async (pushToken) => {
         if (!isSubscribed) return;
         console.log('[mobile:push] Registration token: ', pushToken.value);
         setFcmToken(pushToken.value);
         
+        // Send token to our backend
         try {
           if (token) {
             await API.post('/devices/register', {
@@ -69,6 +53,7 @@ export function useMobilePushSetup() {
             }, {
               headers: { Authorization: `Bearer ${token}` }
             });
+            console.log('[mobile:push] ✅ Token registered with backend');
           }
         } catch (e) {
           console.error('[mobile:push] ❌ Failed to register token with backend:', e);
@@ -80,25 +65,31 @@ export function useMobilePushSetup() {
       });
 
       await PushNotifications.addListener('pushNotificationReceived', (notification) => {
+        console.log('[mobile:push] Push notification received: ', notification);
+        // Show in-app banner for foreground notification
         const count = notification.data?.count ? parseInt(notification.data.count, 10) : 1;
         window.dispatchEvent(new CustomEvent('showInAppBanner', { detail: { count } }));
       });
 
       await PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
+        console.log('[mobile:push] Push notification action performed', notification.actionId, notification.inputValue);
+        
+        // Navigate based on data payload
         const navigateTo = notification.notification.data?.navigate;
         if (navigateTo) {
-          window.location.href = navigateTo; 
+          window.location.href = navigateTo; // Full page navigation or we could use React Router if injected
         } else {
           window.location.href = '/others';
         }
       });
     };
 
-    checkAndRegister();
+    registerPush();
     addListeners();
 
     return () => {
       isSubscribed = false;
+      // Ideally remove listeners, but Capacitor manages them globally.
       PushNotifications.removeAllListeners();
     };
   }, [user, token]);

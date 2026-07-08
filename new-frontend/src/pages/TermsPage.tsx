@@ -141,10 +141,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">10. Account Termination</h2>
             <p className="leading-relaxed">
-              We reserve the right to suspend or terminate accounts that violate these Terms. 
-            </p>
-            <p className="leading-relaxed mt-3">
-              You may voluntarily delete your account and all associated data at any time by navigating to the <strong>Danger Zone</strong> section within your Account Settings. Account deletion is permanent and irreversible. Upon termination, your data will be securely destroyed in accordance with our Privacy Policy.
+              We reserve the right to suspend or terminate accounts that violate these Terms. You may delete your account at any time by contacting us. Upon termination, your data will be deleted in accordance with our Privacy Policy.
             </p>
           </section>
 

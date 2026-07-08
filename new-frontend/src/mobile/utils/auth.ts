@@ -81,8 +81,8 @@ export async function startMobileGoogleSignIn(signIn: any): Promise<void> {
   // of authenticateWithRedirect() which would navigate the WebView.
   const attempt = await signIn.create({
     strategy: 'oauth_google',
-    redirectUrl: 'http://autoapplyai.duckdns.org/loginsuccess',
-    actionCompleteRedirectUrl: 'http://autoapplyai.duckdns.org/loginsuccess',
+    redirectUrl: 'https://autoapply-ai.duckdns.org/loginsuccess',
+    actionCompleteRedirectUrl: 'https://autoapply-ai.duckdns.org/loginsuccess',
   });
 
   // Clerk returns the Google OAuth URL in firstFactorVerification.
@@ -111,8 +111,8 @@ export async function startMobileGoogleSignIn(signIn: any): Promise<void> {
 export async function startMobileGoogleSignUp(signUp: any): Promise<void> {
   const attempt = await signUp.create({
     strategy: 'oauth_google',
-    redirectUrl: 'http://autoapplyai.duckdns.org/loginsuccess',
-    actionCompleteRedirectUrl: 'http://autoapplyai.duckdns.org/loginsuccess',
+    redirectUrl: 'https://autoapply-ai.duckdns.org/loginsuccess',
+    actionCompleteRedirectUrl: 'https://autoapply-ai.duckdns.org/loginsuccess',
   });
 
   // For sign-up, Clerk puts the URL in verifications.externalAccount.

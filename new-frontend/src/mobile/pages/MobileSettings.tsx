@@ -16,15 +16,13 @@ import {
   Trash2,
   Info,
   LogOut,
-  FileText,
-  Bell
+  FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { openExternalUrl } from "@/mobile/utils/platform";
-import { requestPushPermission, checkPushPermission } from "@/mobile/hooks/useMobilePushSetup";
 
 interface MobileSettingsProps {
   activeTab: string;
@@ -51,14 +49,6 @@ interface MobileSettingsProps {
   handleVerifyOtp: () => void;
   handleGoogleDisconnect: () => void;
   handleTelegramDisconnect: () => void;
-  showDeleteModal: boolean;
-  setShowDeleteModal: (val: boolean) => void;
-  deleteEmail: string;
-  setDeleteEmail: (val: string) => void;
-  deleteConfirmText: string;
-  setDeleteConfirmText: (val: string) => void;
-  deleteLoading: boolean;
-  handleDeleteAccount: () => void;
 }
 
 export default function MobileSettings({
@@ -69,29 +59,10 @@ export default function MobileSettings({
   maskedKey, groqLoading,
   handleSaveGroqKey, handleDeleteGroqKey,
   handleGoogleConnect, handleSendOtp, handleVerifyOtp,
-  handleGoogleDisconnect, handleTelegramDisconnect,
-  showDeleteModal, setShowDeleteModal,
-  deleteEmail, setDeleteEmail,
-  deleteConfirmText, setDeleteConfirmText,
-  deleteLoading, handleDeleteAccount
+  handleGoogleDisconnect, handleTelegramDisconnect
 }: MobileSettingsProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [pushStatus, setPushStatus] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    checkPushPermission().then(setPushStatus);
-  }, []);
-
-  const handleEnablePush = async () => {
-    const granted = await requestPushPermission();
-    setPushStatus(granted);
-    if (granted) {
-      alert("Push notifications enabled!");
-    } else {
-      alert("Permission denied or unavailable. Please enable in OS settings.");
-    }
-  };
 
   const handleLogout = () => {
     logout();
@@ -275,38 +246,6 @@ export default function MobileSettings({
               </div>
             )}
           </div>
-
-          {/* Push Notifications */}
-          <div className="flex flex-col">
-            <button onClick={() => setActiveTab(activeTab === 'push' ? '' : 'push')} className="flex items-center justify-between p-4 active:bg-gray-50 transition-colors text-left border-t border-border">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
-                  <Bell className="w-4 h-4" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-bold text-text-primary">Push Notifications</span>
-                  <span className={cn("text-xs font-semibold", pushStatus ? "text-success" : "text-text-muted")}>
-                    {pushStatus ? "Enabled" : "Disabled"}
-                  </span>
-                </div>
-              </div>
-              <ChevronRight className={cn("w-5 h-5 text-text-placeholder transition-transform", activeTab === 'push' && "rotate-90")} />
-            </button>
-            {activeTab === 'push' && (
-              <div className="p-4 bg-gray-50 border-t border-border space-y-4">
-                <p className="text-xs text-text-secondary leading-relaxed font-medium">Receive real-time alerts for new job matches and applications.</p>
-                
-                {pushStatus ? (
-                  <p className="text-xs text-success font-bold py-2 text-center">Notifications are active.</p>
-                ) : (
-                  <button onClick={handleEnablePush} className="w-full bg-purple-600 text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
-                    <Bell className="w-4 h-4" /> Enable Notifications
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
         </div>
       </div>
 
@@ -341,70 +280,6 @@ export default function MobileSettings({
           <LogOut className="w-5 h-5" /> Sign Out
         </button>
       </div>
-
-      {/* Danger Zone */}
-      <div className="px-4 pt-8">
-        <div className="bg-danger/5 border border-danger/20 rounded-2xl p-4">
-          <h4 className="text-lg font-bold text-danger mb-2">Danger Zone</h4>
-          <p className="text-xs text-danger/80 mb-4 font-medium">Permanently delete your account and all data. This cannot be undone.</p>
-          <button 
-            onClick={() => setShowDeleteModal(true)}
-            className="w-full bg-danger text-white font-bold py-3 rounded-xl text-sm shadow-md"
-          >
-            Delete Account
-          </button>
-        </div>
-      </div>
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl">
-            <h3 className="text-xl font-bold text-danger mb-2">Delete Account</h3>
-            <p className="text-sm text-text-muted mb-6">
-              This action is <strong>irreversible</strong>.
-            </p>
-            <div className="space-y-4 mb-6">
-              <div>
-                <label className="text-[10px] font-bold text-text-muted uppercase mb-1 block">Type your email ({user?.email})</label>
-                <input
-                  type="email"
-                  value={deleteEmail}
-                  onChange={e => setDeleteEmail(e.target.value)}
-                  className="w-full border border-border p-3 rounded-xl text-sm"
-                  placeholder={user?.email}
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-text-muted uppercase mb-1 block">Type DELETE to confirm</label>
-                <input
-                  type="text"
-                  value={deleteConfirmText}
-                  onChange={e => setDeleteConfirmText(e.target.value)}
-                  className="w-full border border-border p-3 rounded-xl text-sm uppercase"
-                  placeholder="DELETE"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => { setShowDeleteModal(false); setDeleteEmail(""); setDeleteConfirmText(""); }}
-                disabled={deleteLoading}
-                className="flex-1 py-3 text-sm font-bold border border-border rounded-xl"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDeleteAccount}
-                disabled={deleteLoading || deleteEmail !== user?.email || deleteConfirmText !== "DELETE"}
-                className="flex-[2] py-3 bg-danger text-white text-sm font-bold rounded-xl disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {deleteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
     </div>
   );

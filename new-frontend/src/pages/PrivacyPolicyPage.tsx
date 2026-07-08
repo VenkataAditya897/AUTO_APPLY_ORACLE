@@ -119,13 +119,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention & Deletion</h2>
             <p className="leading-relaxed">
-              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. 
-            </p>
-            <p className="leading-relaxed mt-3">
-              <strong>Account Deletion:</strong> You have the right to permanently delete your account and all associated data at any time. You can do this directly within the app by navigating to <strong>Settings &gt; Danger Zone</strong> and following the automated deletion process. Alternatively, you may request deletion by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. 
-            </p>
-            <p className="leading-relaxed mt-3">
-              Upon account deletion, our automated systems immediately cascade-delete your profile, generated resumes, active Telegram monitoring sessions, connected integrations, and application history from our databases.
+              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. You may request for your data to be deleted by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. When the data retention period expires or upon account deletion, we will securely delete or destroy your profile, encrypted API keys, application history, and integration tokens within 30 days.
             </p>
           </section>
 

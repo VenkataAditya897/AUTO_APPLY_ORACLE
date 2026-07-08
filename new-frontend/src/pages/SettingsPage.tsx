@@ -26,7 +26,7 @@ import { isMobileApp } from "@/mobile/utils/platform";
 import MobileSettings from "@/mobile/pages/MobileSettings";
 
 export default function SettingsPage() {
-  const { user, refreshUser, logout } = useAuth();
+  const { user, refreshUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"groq" | "google" | "telegram" | "">(
@@ -45,12 +45,6 @@ export default function SettingsPage() {
   const [showKey, setShowKey] = useState(false);
   const [maskedKey, setMaskedKey] = useState<string | null>(null);
   const [groqLoading, setGroqLoading] = useState(false);
-
-  // Deletion state
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleteEmail, setDeleteEmail] = useState("");
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     if (location.hash === "#telegram") {
@@ -210,25 +204,6 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    if (deleteEmail !== user?.email || deleteConfirmText !== "DELETE") {
-      setError("Please type your exact email and DELETE to confirm.");
-      return;
-    }
-    setDeleteLoading(true);
-    setError(null);
-    try {
-      await API.delete("/auth/me");
-      localStorage.clear();
-      await logout();
-      navigate("/login");
-    } catch (err: any) {
-      setError(err.response?.data?.detail || "Failed to delete account.");
-      setDeleteLoading(false);
-      setShowDeleteModal(false);
-    }
-  };
-
   if (isMobileApp()) {
     return (
       <MobileSettings
@@ -240,10 +215,6 @@ export default function SettingsPage() {
         handleSaveGroqKey={handleSaveGroqKey} handleDeleteGroqKey={handleDeleteGroqKey}
         handleGoogleConnect={handleGoogleConnect} handleSendOtp={handleSendOtp} handleVerifyOtp={handleVerifyOtp}
         handleGoogleDisconnect={handleGoogleDisconnect} handleTelegramDisconnect={handleTelegramDisconnect}
-        showDeleteModal={showDeleteModal} setShowDeleteModal={setShowDeleteModal}
-        deleteEmail={deleteEmail} setDeleteEmail={setDeleteEmail}
-        deleteConfirmText={deleteConfirmText} setDeleteConfirmText={setDeleteConfirmText}
-        deleteLoading={deleteLoading} handleDeleteAccount={handleDeleteAccount}
       />
     );
   }
@@ -686,75 +657,6 @@ export default function SettingsPage() {
           </a>
         </div>
       </div>
-
-      {/* Danger Zone */}
-      <div className="card p-8 bg-white border border-danger/20 shadow-sm mt-8">
-        <h4 className="text-lg font-bold text-danger tracking-tight mb-2">Danger Zone</h4>
-        <p className="text-sm text-text-muted mb-6">
-          Permanently delete your account and all associated data. This action cannot be undone.
-        </p>
-        <button
-          onClick={() => setShowDeleteModal(true)}
-          className="bg-danger/10 text-danger font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl hover:bg-danger hover:text-white transition-colors"
-        >
-          Delete Account
-        </button>
-      </div>
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl">
-            <h3 className="text-xl font-bold text-danger mb-2">Delete Account</h3>
-            <p className="text-sm text-text-muted mb-6">
-              This action is <strong>irreversible</strong>. It will delete your profile, generated resumes, and integrations forever.
-            </p>
-            <div className="space-y-4 mb-6">
-              <div>
-                <label className="text-xs font-bold text-text-muted uppercase mb-1 block">Type your email ({user?.email})</label>
-                <input
-                  type="email"
-                  value={deleteEmail}
-                  onChange={e => setDeleteEmail(e.target.value)}
-                  className="input h-12 text-sm"
-                  placeholder={user?.email}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-text-muted uppercase mb-1 block">Type DELETE to confirm</label>
-                <input
-                  type="text"
-                  value={deleteConfirmText}
-                  onChange={e => setDeleteConfirmText(e.target.value)}
-                  className="input h-12 text-sm uppercase"
-                  placeholder="DELETE"
-                />
-              </div>
-            </div>
-            <div className="flex gap-3 justify-end">
-              <button
-                onClick={() => {
-                  setShowDeleteModal(false);
-                  setDeleteEmail("");
-                  setDeleteConfirmText("");
-                }}
-                disabled={deleteLoading}
-                className="px-4 py-2 text-sm font-bold text-text-muted hover:text-text-primary transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDeleteAccount}
-                disabled={deleteLoading || deleteEmail !== user?.email || deleteConfirmText !== "DELETE"}
-                className="px-4 py-2 bg-danger text-white text-sm font-bold rounded-lg disabled:opacity-50 hover:bg-red-600 transition-colors flex items-center gap-2"
-              >
-                {deleteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                Confirm Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

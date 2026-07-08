@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Send, Mail, Lock, Eye, EyeOff, AlertCircle, ArrowLeft } from "lucide-react";
-import { useSignIn, useSignUp, useAuth } from "@clerk/clerk-react";
+import { useSignIn, useAuth } from "@clerk/clerk-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getOAuthRedirectUrl, startMobileGoogleSignUp } from "../mobile/utils/auth";
+import { getOAuthRedirectUrl, startMobileGoogleSignIn } from "../mobile/utils/auth";
 import { isMobileApp } from "../mobile/utils/platform";
 
 export default function LoginPage() {
@@ -20,7 +20,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   
   const { signIn, setActive, isLoaded } = useSignIn();
-  const { signUp, isLoaded: isSignUpLoaded } = useSignUp();
   const { isSignedIn } = useAuth();
   const navigate = useNavigate();
 
@@ -150,19 +149,19 @@ export default function LoginPage() {
   };
 
   const handleGoogleSSO = async () => {
-    if (!isLoaded || !isSignUpLoaded) return;
+    if (!isLoaded) return;
 
     // --- Mobile (Capacitor) ---
     // Open OAuth in a Chrome Custom Tab via @capacitor/browser.
-    // signUp.create() seamlessly handles BOTH new and existing users.
-    // New users will enter the onboarding flow; existing users will go to dashboard.
-    // Capacitor's localhost origin is never involved.
-    // Android intercepts autoapplyai://sso-callback via the intent filter.
+    // signIn.create() fetches the OAuth URL from Clerk WITHOUT navigating
+    // the WebView, so Capacitor's localhost origin is never involved.
+    // Android intercepts autoapplyai://sso-callback via the intent filter
+    // and fires appUrlOpen, which processes the Clerk handshake internally.
     if (isMobileApp()) {
       setLoading(true);
       setError("");
       try {
-        await startMobileGoogleSignUp(signUp);
+        await startMobileGoogleSignIn(signIn);
         // Browser tab is now open — appUrlOpen will handle the rest.
       } catch (err: any) {
         console.error("Mobile Google SSO error:", err);
