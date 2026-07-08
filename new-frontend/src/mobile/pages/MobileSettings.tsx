@@ -253,7 +253,7 @@ export default function MobileSettings({
       <div className="px-4 space-y-2">
         <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider pl-2">About</h3>
         <div className="bg-white rounded-2xl overflow-hidden border border-border shadow-sm divide-y divide-border">
-          <button onClick={() => openExternalUrl('https://autoapply-ai.duckdns.org/privacy')} className="flex items-center justify-between p-4 active:bg-gray-50 transition-colors w-full text-left">
+          <button onClick={() => openExternalUrl('https://autoapplyai.duckdns.org/privacy')} className="flex items-center justify-between p-4 active:bg-gray-50 transition-colors w-full text-left">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />
@@ -262,7 +262,7 @@ export default function MobileSettings({
             </div>
             <ChevronRight className="w-5 h-5 text-text-placeholder" />
           </button>
-          <button onClick={() => openExternalUrl('https://autoapply-ai.duckdns.org/terms')} className="flex items-center justify-between p-4 active:bg-gray-50 transition-colors w-full text-left">
+          <button onClick={() => openExternalUrl('https://autoapplyai.duckdns.org/terms')} className="flex items-center justify-between p-4 active:bg-gray-50 transition-colors w-full text-left">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />

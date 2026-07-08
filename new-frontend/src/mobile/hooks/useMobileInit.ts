@@ -170,7 +170,7 @@ export function useMobileInit() {
           const url = new URL(target.href);
           if (url.pathname === '/privacy' || url.pathname === '/terms') {
             e.preventDefault();
-            openExternalUrl('https://autoapply-ai.duckdns.org' + url.pathname);
+            openExternalUrl('https://autoapplyai.duckdns.org' + url.pathname);
           }
         } catch {
           // Ignore invalid URLs
