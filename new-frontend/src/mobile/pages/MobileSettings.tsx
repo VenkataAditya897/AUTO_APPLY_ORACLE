@@ -274,13 +274,104 @@ export default function MobileSettings({
         </div>
       </div>
 
+      {/* Danger Zone Group */}
+      <div className="px-4 space-y-2">
+        <h3 className="text-xs font-bold text-danger uppercase tracking-wider pl-2">Danger Zone</h3>
+        <div className="bg-white rounded-2xl overflow-hidden border border-danger/20 shadow-sm">
+          <MobileAccountDeleteFlow userEmail={user?.primaryEmailAddress?.emailAddress || ""} />
+        </div>
+      </div>
+
       {/* Logout */}
       <div className="px-4 pt-4">
-        <button onClick={handleLogout} className="w-full bg-white border border-danger/20 text-danger rounded-2xl p-4 font-bold flex items-center justify-center gap-2 shadow-sm">
+        <button onClick={handleLogout} className="w-full bg-white border border-border text-text-secondary hover:text-text-primary hover:bg-gray-50 transition-colors rounded-2xl p-4 font-bold flex items-center justify-center gap-2 shadow-sm">
           <LogOut className="w-5 h-5" /> Sign Out
         </button>
       </div>
 
+    </div>
+  );
+}
+
+import API from "@/services/api";
+
+function MobileAccountDeleteFlow({ userEmail }: { userEmail: string }) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [confirmText, setConfirmText] = React.useState("");
+  const [isDeleting, setIsDeleting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const expectedText = `DELETE ${userEmail}`;
+  const isMatch = confirmText.trim() === expectedText;
+
+  const handleDelete = async () => {
+    if (!isMatch) return;
+    setIsDeleting(true);
+    setError(null);
+    try {
+      await API.delete("/settings/account");
+      localStorage.clear();
+      sessionStorage.clear();
+      await signOut();
+      navigate("/login");
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "An unexpected error occurred during account deletion.");
+      setIsDeleting(false);
+    }
+  };
+
+  if (!isOpen) {
+    return (
+      <button onClick={() => setIsOpen(true)} className="flex items-center justify-between p-4 active:bg-danger/5 transition-colors w-full text-left">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl bg-danger/10 text-danger flex items-center justify-center shrink-0">
+            <Trash2 className="w-4 h-4" />
+          </div>
+          <span className="text-sm font-bold text-danger">Delete Account</span>
+        </div>
+        <ChevronRight className="w-5 h-5 text-danger/50" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="p-4 space-y-4">
+      <div className="flex items-start gap-3">
+        <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+        <div>
+          <h4 className="text-sm font-bold text-danger">Are you sure?</h4>
+          <p className="text-xs text-text-secondary mt-1">This action cannot be undone. All your data will be permanently wiped.</p>
+        </div>
+      </div>
+      
+      <div className="space-y-2">
+        <label className="text-xs font-semibold text-text-muted">Type <strong>{expectedText}</strong></label>
+        <input 
+          type="text"
+          value={confirmText}
+          onChange={(e) => setConfirmText(e.target.value)}
+          placeholder={expectedText}
+          className="w-full bg-white border border-danger/30 p-3 rounded-xl text-sm outline-none focus:border-danger"
+          disabled={isDeleting}
+        />
+      </div>
+
+      {error && (
+        <div className="p-3 bg-danger/10 border border-danger/20 rounded-lg text-xs font-semibold text-danger">
+          {error}
+        </div>
+      )}
+
+      <div className="flex gap-2">
+        <button onClick={() => { setIsOpen(false); setConfirmText(""); setError(null); }} disabled={isDeleting} className="flex-1 bg-gray-100 text-text-secondary font-bold py-3 rounded-xl text-sm">
+          Cancel
+        </button>
+        <button onClick={handleDelete} disabled={!isMatch || isDeleting} className="flex-[2] bg-danger text-white font-bold py-3 rounded-xl text-sm disabled:opacity-50 flex justify-center items-center">
+          {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Delete Account"}
+        </button>
+      </div>
     </div>
   );
 }

@@ -657,6 +657,126 @@ export default function SettingsPage() {
           </a>
         </div>
       </div>
+
+      {/* Danger Zone */}
+      <div className="card p-8 bg-white border border-danger/20 shadow-sm relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-danger/[0.03] rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-danger/10 flex items-center justify-center text-danger">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-lg font-bold text-danger tracking-tight">
+                Danger Zone
+              </h4>
+              <p className="text-text-muted text-sm font-medium leading-relaxed">
+                Permanently delete your account and all associated data.
+              </p>
+            </div>
+          </div>
+          
+          <div className="mt-6 border-t border-border pt-6">
+            <p className="text-sm text-text-muted mb-4">
+              Once you delete your account, there is no going back. Please be certain. All your jobs, API keys, telegram integrations, and data will be permanently wiped.
+            </p>
+            
+            <AccountDeleteFlow userEmail={user?.primaryEmailAddress?.emailAddress || ""} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AccountDeleteFlow({ userEmail }: { userEmail: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const expectedText = `DELETE ${userEmail}`;
+  const isMatch = confirmText.trim() === expectedText;
+
+  const handleDelete = async () => {
+    if (!isMatch) return;
+    setIsDeleting(true);
+    setError(null);
+    try {
+      await API.delete("/settings/account");
+      // Clear all local data
+      localStorage.clear();
+      sessionStorage.clear();
+      // Sign out of Clerk to clear cookies and auth state
+      await signOut();
+      navigate("/login");
+    } catch (err: any) {
+      setError(err.response?.data?.detail || "An unexpected error occurred during account deletion.");
+      setIsDeleting(false);
+    }
+  };
+
+  if (!isOpen) {
+    return (
+      <button 
+        onClick={() => setIsOpen(true)}
+        className="px-4 py-2 border border-danger text-danger font-semibold rounded-lg hover:bg-danger hover:text-white transition-colors text-sm"
+      >
+        Delete Account
+      </button>
+    );
+  }
+
+  return (
+    <div className="bg-danger/5 border border-danger/20 rounded-xl p-5 mt-4">
+      <h5 className="font-bold text-danger mb-2">Are you absolutely sure?</h5>
+      <p className="text-sm text-text-secondary mb-4">
+        This action <strong>cannot</strong> be undone. This will permanently delete your account, profile, resume, generated emails, connected integrations, and remove your data from our servers.
+      </p>
+      
+      <div className="mb-4">
+        <label className="block text-xs font-semibold text-text-muted mb-1">
+          Please type <strong>{expectedText}</strong> to confirm.
+        </label>
+        <input 
+          type="text" 
+          value={confirmText}
+          onChange={(e) => setConfirmText(e.target.value)}
+          className="input w-full md:w-96 border-danger/30 focus:ring-danger/20"
+          placeholder={expectedText}
+          disabled={isDeleting}
+        />
+      </div>
+
+      {error && (
+        <div className="mb-4 text-sm text-danger font-semibold bg-danger/10 p-3 rounded-lg border border-danger/20 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={handleDelete}
+          disabled={!isMatch || isDeleting}
+          className="btn-primary bg-danger hover:bg-red-700 disabled:opacity-50 disabled:hover:bg-danger px-6 py-2.5 flex items-center justify-center min-w-[140px] text-sm"
+        >
+          {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Delete this account"}
+        </button>
+        <button
+          onClick={() => {
+            setIsOpen(false);
+            setConfirmText("");
+            setError(null);
+          }}
+          disabled={isDeleting}
+          className="px-4 py-2 text-sm font-semibold text-text-muted hover:text-text-primary transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
     </div>
   );
 }

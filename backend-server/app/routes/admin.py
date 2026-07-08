@@ -197,6 +197,56 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
     if user.email == os.getenv("ADMIN_USERNAME"):
         raise HTTPException(status_code=403, detail="Cannot delete admin user")
 
+    # Delete from Supabase if a resume exists
+    profile = db.query(Profile).filter(Profile.user_id == user.id).first()
+    if profile and profile.resume_url:
+        try:
+            from supabase import create_client, Client
+            supabase_url = os.environ.get("SUPABASE_URL")
+            supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_ANON_KEY")
+            if supabase_url and supabase_key and "supabase.co" in profile.resume_url:
+                supabase: Client = create_client(supabase_url, supabase_key)
+                filename = profile.resume_url.split("/")[-1]
+                supabase.storage.from_("resumes").remove([filename])
+        except Exception as e:
+            print(f"Error deleting resume from Supabase for user {user.id}: {e}")
+
+    try:
+        from app.models.skill import Skill
+        from app.models.education import Education
+        from app.models.experience import Experience
+        from app.models.project import Project
+        from app.models.certification import Certification
+        from app.models.google_account import GoogleAccount
+        from app.models.telegram_message import TelegramMessage
+        from app.models.user_channel import UserChannel
+        from app.models.device import Device
+        from app.models.feedback import Feedback
+
+        db.query(Job).filter(Job.user_id == user.id).delete(synchronize_session=False)
+        db.query(Payment).filter(Payment.user_id == user.id).delete(synchronize_session=False)
+        db.query(TelegramAccount).filter(TelegramAccount.user_id == user.id).delete(synchronize_session=False)
+        db.query(TelegramMessage).filter(TelegramMessage.user_id == user.id).delete(synchronize_session=False)
+        db.query(UserChannel).filter(UserChannel.user_id == user.id).delete(synchronize_session=False)
+        db.query(Device).filter(Device.user_id == user.id).delete(synchronize_session=False)
+        db.query(Feedback).filter(Feedback.user_id == user.id).delete(synchronize_session=False)
+        db.query(Skill).filter(Skill.user_id == user.id).delete(synchronize_session=False)
+        db.query(Education).filter(Education.user_id == user.id).delete(synchronize_session=False)
+        db.query(Experience).filter(Experience.user_id == user.id).delete(synchronize_session=False)
+        db.query(Project).filter(Project.user_id == user.id).delete(synchronize_session=False)
+        db.query(Certification).filter(Certification.user_id == user.id).delete(synchronize_session=False)
+        db.query(GoogleAccount).filter(GoogleAccount.user_id == user.id).delete(synchronize_session=False)
+
+        if profile:
+            db.delete(profile)
+
+        db.delete(user)
+        db.flush()
+    except Exception as e:
+        db.rollback()
+        print(f"Database error during admin account deletion for user {user.id}: {e}")
+        raise HTTPException(status_code=500, detail="Failed to delete account data from database.")
+
     # 1. DELETE USER FROM CLERK FIRST
     import httpx
     clerk_secret = os.getenv("CLERK_SECRET_KEY")
@@ -211,34 +261,13 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
                     print(f"Warning: User {user.clerk_id} already missing in Clerk. Continuing local cleanup.")
                 elif res.status_code != 200:
                     print(f"Failed to delete Clerk user {user.clerk_id}: {res.text}")
+                    db.rollback()
                     raise HTTPException(status_code=400, detail="Failed to delete Clerk account. Local deletion aborted to prevent mismatch.")
         except httpx.RequestError as e:
             print(f"Network error when deleting Clerk user: {e}")
+            db.rollback()
             raise HTTPException(status_code=500, detail="Network error contacting Clerk. Local deletion aborted.")
 
-    db.query(Job).filter(Job.user_id == user.id).delete(synchronize_session=False)
-    db.query(Payment).filter(Payment.user_id == user.id).delete(synchronize_session=False)
-    db.query(TelegramAccount).filter(TelegramAccount.user_id == user.id).delete(synchronize_session=False)
-
-    from app.models.skill import Skill
-    from app.models.education import Education
-    from app.models.experience import Experience
-    from app.models.project import Project
-    from app.models.certification import Certification
-    from app.models.google_account import GoogleAccount
-
-    db.query(Skill).filter(Skill.user_id == user.id).delete(synchronize_session=False)
-    db.query(Education).filter(Education.user_id == user.id).delete(synchronize_session=False)
-    db.query(Experience).filter(Experience.user_id == user.id).delete(synchronize_session=False)
-    db.query(Project).filter(Project.user_id == user.id).delete(synchronize_session=False)
-    db.query(Certification).filter(Certification.user_id == user.id).delete(synchronize_session=False)
-    db.query(GoogleAccount).filter(GoogleAccount.user_id == user.id).delete(synchronize_session=False)
-
-    profile = db.query(Profile).filter(Profile.user_id == user.id).first()
-    if profile:
-        db.delete(profile)
-
-    db.delete(user)
     db.commit()
 
     return {"status": "success", "message": "User permanently deleted from system"}
