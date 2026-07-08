@@ -23,7 +23,7 @@ export default function TermsPage() {
         <div className="mb-12">
           <p className="text-xs font-bold text-primary uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-extrabold text-text-primary tracking-tight mb-4">Terms & Conditions</h1>
-          <p className="text-text-muted text-sm font-medium">Last updated: June 7, 2026</p>
+          <p className="text-text-muted text-sm font-medium">Last updated: July 8, 2026</p>
         </div>
 
         <div className="space-y-10 text-text-secondary">
@@ -141,7 +141,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">10. Account Termination</h2>
             <p className="leading-relaxed">
-              We reserve the right to suspend or terminate accounts that violate these Terms. You may delete your account at any time by contacting us. Upon termination, your data will be deleted in accordance with our Privacy Policy.
+              We reserve the right to suspend or terminate accounts that violate these Terms. You may permanently delete your account and all associated data at any time from the Settings page. Upon deletion or termination, your data will be permanently wiped in accordance with our Privacy Policy.
             </p>
           </section>
 

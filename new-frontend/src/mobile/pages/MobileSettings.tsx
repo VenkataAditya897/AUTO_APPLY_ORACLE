@@ -278,7 +278,7 @@ export default function MobileSettings({
       <div className="px-4 space-y-2">
         <h3 className="text-xs font-bold text-danger uppercase tracking-wider pl-2">Danger Zone</h3>
         <div className="bg-white rounded-2xl overflow-hidden border border-danger/20 shadow-sm">
-          <MobileAccountDeleteFlow userEmail={user?.primaryEmailAddress?.emailAddress || ""} />
+          <MobileAccountDeleteFlow userEmail={user?.email || ""} />
         </div>
       </div>
 
@@ -300,7 +300,7 @@ function MobileAccountDeleteFlow({ userEmail }: { userEmail: string }) {
   const [confirmText, setConfirmText] = React.useState("");
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const { signOut } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const expectedText = `DELETE ${userEmail}`;
@@ -314,7 +314,7 @@ function MobileAccountDeleteFlow({ userEmail }: { userEmail: string }) {
       await API.delete("/settings/account");
       localStorage.clear();
       sessionStorage.clear();
-      await signOut();
+      logout();
       navigate("/login");
     } catch (err: any) {
       setError(err.response?.data?.detail || "An unexpected error occurred during account deletion.");

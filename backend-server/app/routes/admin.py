@@ -229,7 +229,6 @@ def delete_user(target_user_id: int, db: Session = Depends(get_db), current_user
         db.query(TelegramMessage).filter(TelegramMessage.user_id == user.id).delete(synchronize_session=False)
         db.query(UserChannel).filter(UserChannel.user_id == user.id).delete(synchronize_session=False)
         db.query(Device).filter(Device.user_id == user.id).delete(synchronize_session=False)
-        db.query(Feedback).filter(Feedback.user_id == user.id).delete(synchronize_session=False)
         db.query(Skill).filter(Skill.user_id == user.id).delete(synchronize_session=False)
         db.query(Education).filter(Education.user_id == user.id).delete(synchronize_session=False)
         db.query(Experience).filter(Experience.user_id == user.id).delete(synchronize_session=False)

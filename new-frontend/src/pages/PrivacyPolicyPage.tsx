@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
         <div className="mb-12">
           <p className="text-xs font-bold text-primary uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-extrabold text-text-primary tracking-tight mb-4">Privacy Policy</h1>
-          <p className="text-text-muted text-sm font-medium">Last updated: June 7, 2026</p>
+          <p className="text-text-muted text-sm font-medium">Last updated: July 8, 2026</p>
         </div>
 
         <div className="space-y-10 text-text-secondary">
@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2 className="text-xl font-bold text-text-primary mb-3">5. Data Retention & Deletion</h2>
             <p className="leading-relaxed">
-              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. You may request for your data to be deleted by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. When the data retention period expires or upon account deletion, we will securely delete or destroy your profile, encrypted API keys, application history, and integration tokens within 30 days.
+              We store your personal information for a period of time that is consistent with our business purposes. Your data is retained for as long as your account remains active. You may permanently delete your account and all associated data at any time from the Settings page. You may also request for your data to be deleted by contacting us at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=venkataaditya897@gmail.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline">venkataaditya897@gmail.com</a>. When the data retention period expires or upon account deletion, we will securely delete or destroy your profile, encrypted API keys, application history, and integration tokens.
             </p>
           </section>
 

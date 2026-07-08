@@ -681,7 +681,7 @@ export default function SettingsPage() {
               Once you delete your account, there is no going back. Please be certain. All your jobs, API keys, telegram integrations, and data will be permanently wiped.
             </p>
             
-            <AccountDeleteFlow userEmail={user?.primaryEmailAddress?.emailAddress || ""} />
+            <AccountDeleteFlow userEmail={user?.email || ""} />
           </div>
         </div>
       </div>
@@ -694,7 +694,7 @@ function AccountDeleteFlow({ userEmail }: { userEmail: string }) {
   const [confirmText, setConfirmText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { signOut } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const expectedText = `DELETE ${userEmail}`;
@@ -710,7 +710,7 @@ function AccountDeleteFlow({ userEmail }: { userEmail: string }) {
       localStorage.clear();
       sessionStorage.clear();
       // Sign out of Clerk to clear cookies and auth state
-      await signOut();
+      logout();
       navigate("/login");
     } catch (err: any) {
       setError(err.response?.data?.detail || "An unexpected error occurred during account deletion.");
