@@ -22,6 +22,26 @@ function CheckIcon() {
   );
 }
 
+function SpinnerIcon() {
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ width: 56, height: 56 }}
+      className="spin-anim"
+    >
+      <circle cx="28" cy="28" r="22" stroke="#e0e7ff" strokeWidth="6" />
+      <path
+        d="M50 28C50 15.8497 40.1503 6 28 6"
+        stroke="#6366f1"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function LogoIcon() {
   return (
     <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 32, height: 32 }}>
@@ -43,22 +63,31 @@ export default function MobileSuccessPage() {
   // Dynamic content based on type
   const content = {
     login: {
-      title: searchParams.get("title") || "Successfully signed in",
-      description: searchParams.get("description") || "Your account has been authenticated successfully.",
-      badge: "Authentication successful",
-      actionText: "Please return to the AutoApply AI app."
+      title: "Preparing AutoApply AI",
+      description: "We're getting everything ready for you.",
+      badge: null,
+      actionText: "If the app doesn't open automatically, tap the button below to continue.",
+      buttonText: "Open AutoApply AI",
+      showCheck: false,
+      pulseColor: "#6366f1"
     },
     gmail: {
       title: searchParams.get("title") || "Gmail Connected",
       description: searchParams.get("description") || "Your Gmail account has been connected successfully.",
       badge: "Integration successful",
-      actionText: "You can now return to AutoApply AI."
+      actionText: "You can now return to AutoApply AI.\nYou may now safely close this browser.",
+      buttonText: "Return to AutoApply AI",
+      showCheck: true,
+      pulseColor: "#22c55e"
     }
   }[type as 'login' | 'gmail'] || {
     title: searchParams.get("title") || "Success",
     description: searchParams.get("description") || "Operation completed successfully.",
     badge: "Success",
-    actionText: "Please return to the AutoApply AI app."
+    actionText: "Please return to the AutoApply AI app.\nYou may now safely close this browser.",
+    buttonText: "Return to AutoApply AI",
+    showCheck: true,
+    pulseColor: "#22c55e"
   };
 
   // Auto-attempt to open the app after a short delay
@@ -93,15 +122,17 @@ export default function MobileSuccessPage() {
         @keyframes scaleIn { 0% { opacity: 0; transform: scale(0.5); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
         @keyframes pulse-ring { 0% { transform: scale(0.85); opacity: 0.6; } 50% { transform: scale(1.15); opacity: 0; } 100% { transform: scale(0.85); opacity: 0; } }
         @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .spin-anim { animation: spin 1s linear infinite; }
         .page-wrapper { animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; width: 100%; max-width: 400px; }
         .card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; padding: 40px 32px 36px; box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.08), 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04); text-align: center; }
         .logo-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 32px; }
         .logo-name { font-size: 17px; font-weight: 700; color: #1e1b4b; letter-spacing: -0.3px; }
         .check-wrapper { position: relative; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 24px; animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both; }
-        .pulse-ring { position: absolute; inset: -10px; border-radius: 50%; border: 3px solid #22c55e; animation: pulse-ring 1.6s ease-out infinite; pointer-events: none; }
+        .pulse-ring { position: absolute; inset: -10px; border-radius: 50%; border: 3px solid var(--pulse-color, #22c55e); animation: pulse-ring 1.6s ease-out infinite; pointer-events: none; }
         .headline { font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.5px; margin-bottom: 10px; line-height: 1.25; }
         .subtext { font-size: 14px; color: #6b7280; line-height: 1.65; margin-bottom: 8px; }
-        .subtext-close { font-size: 13px; color: #9ca3af; line-height: 1.5; margin-bottom: 32px; font-weight: 500; }
+        .subtext-close { font-size: 13px; color: #9ca3af; line-height: 1.5; margin-bottom: 32px; font-weight: 500; white-space: pre-wrap; }
         .divider { height: 1px; background: linear-gradient(to right, transparent, #e5e7eb, transparent); margin-bottom: 28px; }
         .btn-return { display: block; width: 100%; padding: 15px 24px; border-radius: 14px; border: none; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; letter-spacing: -0.1px; transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, #6366f1, #818cf8); box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4), 0 1px 3px rgba(99, 102, 241, 0.3); }
         .btn-return::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent); border-radius: inherit; }
@@ -121,14 +152,21 @@ export default function MobileSuccessPage() {
           </div>
 
           <div className="check-wrapper">
-            {pulseActive && <div className="pulse-ring" />}
-            <CheckIcon />
+            {pulseActive && (
+              <div 
+                className="pulse-ring" 
+                style={{ "--pulse-color": content.pulseColor } as React.CSSProperties} 
+              />
+            )}
+            {content.showCheck ? <CheckIcon /> : <SpinnerIcon />}
           </div>
 
-          <div className="status-badge">
-            <div className="dot-green" />
-            {content.badge}
-          </div>
+          {content.badge && (
+            <div className="status-badge">
+              <div className="dot-green" />
+              {content.badge}
+            </div>
+          )}
 
           <h1 className="headline">{content.title}</h1>
 
@@ -136,8 +174,7 @@ export default function MobileSuccessPage() {
             {content.description}
           </p>
           <p className="subtext-close">
-            {content.actionText}<br/>
-            You may now safely close this browser.
+            {content.actionText}
           </p>
 
           <div className="divider" />
@@ -146,7 +183,7 @@ export default function MobileSuccessPage() {
             className={`btn-return${status === "attempting" ? " shimmer-anim" : ""}`}
             onClick={attemptOpenApp}
           >
-            {status === "attempting" ? "Opening AutoApply AI…" : "Return to AutoApply AI"}
+            {status === "attempting" ? "Opening AutoApply AI…" : content.buttonText}
           </button>
         </div>
       </div>
