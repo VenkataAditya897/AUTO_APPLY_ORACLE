@@ -87,7 +87,8 @@ export function useMobileInit() {
             console.log('[mobile:appUrlOpen] → Gmail connected. Refreshing settings state.');
             window.dispatchEvent(new Event('gmailConnected'));
           } else {
-            const target = '/dashboard';
+            // Include any query parameters (like __clerk_handshake or __clerk_status)
+            const target = '/sso-callback' + parsedUrl.search;
             console.log('[mobile:appUrlOpen] → Navigating WebView to:', target);
             window.location.href = target;
           }
@@ -140,8 +141,8 @@ export function useMobileInit() {
       // and pick up the existing session from Clerk's backend.
       const authPaths = ['/login', '/register', '/sso-callback', '/'];
       if (authPaths.includes(window.location.pathname)) {
-        console.log('[mobile:browserFinished] Auth flow → navigating to /dashboard');
-        window.location.href = '/dashboard';
+        console.log('[mobile:browserFinished] Auth flow → navigating to /sso-callback');
+        window.location.href = '/sso-callback';
         return;
       }
 

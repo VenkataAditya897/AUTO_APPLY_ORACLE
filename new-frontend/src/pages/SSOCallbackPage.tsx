@@ -50,9 +50,10 @@ export default function SSOCallbackPage() {
     }
 
     if (!hasHandshake) {
-      // No session, no handshake — nothing to process. Go back to login.
-      console.log('[SSOCallbackPage:mobile] ❌ No session, no handshake → /login');
-      navigate('/login', { replace: true });
+      // No session, no handshake — it's likely a new user who needs to complete sign-up.
+      // Route them to the sign-up flow instead of falling back to login.
+      console.log('[SSOCallbackPage:mobile] ❌ No session, no handshake → /register (new user flow)');
+      navigate('/register', { replace: true });
     }
 
     // If !isSignedIn && hasHandshake: let AuthenticateWithRedirectCallback below handle it.

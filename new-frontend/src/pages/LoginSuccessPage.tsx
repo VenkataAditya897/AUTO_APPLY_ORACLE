@@ -8,28 +8,27 @@ import { useEffect, useState } from "react";
 //   → Clerk redirects to https://autoapply-ai.duckdns.org/loginsuccess
 //   → This page auto-attempts to open autoapplyai://
 //   → If Android intercepts it: app opens, browserFinished fires, /dashboard loads
-//   → If not: user sees friendly success UI with "Return to AutoApply AI" button
+//   → If not: user sees friendly UI with "Open AutoApply AI" button
 //
 // WEB FLOW: Completely unaffected. Web users never reach this route.
 
 const APP_SCHEME_URL = "autoapplyai://";
 
-function CheckIcon() {
+function SpinnerIcon() {
   return (
     <svg
       viewBox="0 0 56 56"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       style={{ width: 56, height: 56 }}
+      className="spin-anim"
     >
-      <circle cx="28" cy="28" r="28" fill="#dcfce7" />
-      <circle cx="28" cy="28" r="22" fill="#22c55e" />
+      <circle cx="28" cy="28" r="22" stroke="#e0e7ff" strokeWidth="6" />
       <path
-        d="M18 28.5L24.5 35L38 21"
-        stroke="white"
-        strokeWidth="3"
+        d="M50 28C50 15.8497 40.1503 6 28 6"
+        stroke="#6366f1"
+        strokeWidth="6"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   );
@@ -121,6 +120,15 @@ export default function LoginSuccessPage() {
           100% { background-position: 200% center; }
         }
 
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        .spin-anim {
+          animation: spin 1s linear infinite;
+        }
+
         .page-wrapper {
           animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
           width: 100%;
@@ -168,7 +176,7 @@ export default function LoginSuccessPage() {
           position: absolute;
           inset: -10px;
           border-radius: 50%;
-          border: 3px solid #22c55e;
+          border: 3px solid #6366f1;
           animation: pulse-ring 1.6s ease-out infinite;
           pointer-events: none;
         }
@@ -261,20 +269,19 @@ export default function LoginSuccessPage() {
             <span className="logo-name">AutoApply AI</span>
           </div>
 
-          {/* Success check icon */}
+          {/* Progress icon */}
           <div className="check-wrapper">
             {pulseActive && <div className="pulse-ring" />}
-            <CheckIcon />
+            <SpinnerIcon />
           </div>
 
           {/* Headline */}
-          <h1 className="headline">Successfully Signed In</h1>
+          <h1 className="headline">Preparing AutoApply AI</h1>
 
           {/* Body copy */}
           <p className="subtext">
-            Your login has completed successfully.<br /><br />
-            You may now close this browser and return to the AutoApply AI app.<br /><br />
-            Your session has already been created.
+            We're getting everything ready for you.<br /><br />
+            If the app doesn't open automatically, tap the button below to continue.
           </p>
 
           <div className="divider" />
@@ -284,7 +291,7 @@ export default function LoginSuccessPage() {
             className={`btn-return${status === "attempting" ? " shimmer-anim" : ""}`}
             onClick={attemptOpenApp}
           >
-            {status === "attempting" ? "Opening AutoApply AI…" : "Return to AutoApply AI"}
+            {status === "attempting" ? "Opening AutoApply AI…" : "Open AutoApply AI"}
           </button>
         </div>
 
