@@ -3,6 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt
 from app.core.db import SessionLocal
 from app.models.user import User
+from sqlalchemy.exc import IntegrityError
 
 security = HTTPBearer()
 
@@ -62,6 +63,21 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
                                     is_verified=True
                                 )
                                 db.add(user)
+                                
+                                try:
+                                    db.commit()
+                                except IntegrityError:
+                                    db.rollback()
+                                    # Concurrent creation happened (e.g. from webhook), fetch the created user
+                                    user = db.query(User).filter((User.clerk_id == clerk_id) | (User.email == email)).first()
+                                    if not user:
+                                        raise HTTPException(status_code=500, detail="Failed to provision user idempotently.")
+                                    # Ensure clerk_id is updated if it was created via email only
+                                    if not user.clerk_id:
+                                        user.clerk_id = clerk_id
+                                        db.commit()
+                                    return user.id
+
                                 
                                 # Notify admin of new JIT user
                                 try:

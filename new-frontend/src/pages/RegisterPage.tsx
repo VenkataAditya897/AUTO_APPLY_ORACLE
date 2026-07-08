@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, Send, CheckCircle2, AlertCircle, Eye, EyeOff, ArrowRight } from "lucide-react";
-import { useSignUp, useAuth } from "@clerk/clerk-react";
+import { useSignUp, useAuth, useClerk } from "@clerk/clerk-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { getOAuthRedirectUrl, startMobileGoogleSignUp } from "../mobile/utils/auth";
@@ -20,8 +20,9 @@ export default function RegisterPage() {
   const [showOTP, setShowOTP] = useState(false);
   const [otp, setOtp] = useState("");
 
-  const { signUp, setActive, isLoaded } = useSignUp();
+  const { signUp, isLoaded } = useSignUp();
   const { isSignedIn } = useAuth();
+  const { client, setActive } = useClerk();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -94,16 +95,38 @@ export default function RegisterPage() {
     }
 
     try {
-      await signUp.create({
+      const result = await signUp.create({
         emailAddress: email,
         password,
       });
+
+      if (result.status === 'complete') {
+        await setActive({ session: result.createdSessionId });
+        navigate("/onboarding");
+        return;
+      }
 
       // Send the OTP
       await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
       setShowOTP(true);
     } catch (err: any) {
-      setError(err.errors?.[0]?.message || "Registration failed");
+      const code = err.errors?.[0]?.code || "";
+      const msg = err.errors?.[0]?.message || "";
+      
+      // Auto-recover if session already exists for this client
+      if (code === "session_exists" || msg.toLowerCase().includes("session") || msg.toLowerCase().includes("logged in")) {
+        console.log("[auth] Recovering from existing session state...");
+        if (client.activeSessions.length > 0) {
+           await setActive({ session: client.activeSessions[0].id });
+           navigate("/onboarding");
+           return;
+        } else if (isSignedIn) {
+           navigate("/onboarding");
+           return;
+        }
+      }
+      
+      setError(msg || "Registration failed");
     } finally {
       setLoading(false);
     }
