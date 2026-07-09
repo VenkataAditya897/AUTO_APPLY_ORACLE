@@ -223,11 +223,11 @@ export default function OthersPage() {
     const q = searchQuery.toLowerCase().trim();
     return actions.filter(action => {
       return (
-        (action.content && action.content.toLowerCase().includes(q)) ||
-        (action.message && action.message.toLowerCase().includes(q)) ||
-        (action.type && action.type.toLowerCase().includes(q)) ||
-        (action.status && action.status.toLowerCase().includes(q)) ||
-        (action.source && action.source.toLowerCase().includes(q))
+        (action.content && String(action.content).toLowerCase().includes(q)) ||
+        (action.message && String(action.message).toLowerCase().includes(q)) ||
+        (action.type && String(action.type).toLowerCase().includes(q)) ||
+        (action.status && String(action.status).toLowerCase().includes(q)) ||
+        (action.source && String(action.source).toLowerCase().includes(q))
       );
     });
   }, [actions, searchQuery]);

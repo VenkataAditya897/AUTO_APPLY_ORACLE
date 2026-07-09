@@ -137,6 +137,138 @@ function JobLinkExpandedContent({ action, copiedId, setCopiedId, handleComplete 
   );
 }
 
+interface MobileJobLinkItemProps {
+  action: any;
+  isSelected: boolean;
+  isSelectionMode: boolean;
+  expandedId: string | null;
+  setExpandedId: (id: string | null) => void;
+  copiedId: string | null;
+  setCopiedId: (id: string | null) => void;
+  toggleSelect: (id: string, e: any) => void;
+  setIsSelectionMode: (val: boolean) => void;
+  handleComplete: (id: string) => void;
+}
+
+function MobileJobLinkItem({
+  action,
+  isSelected,
+  isSelectionMode,
+  expandedId,
+  setExpandedId,
+  copiedId,
+  setCopiedId,
+  toggleSelect,
+  setIsSelectionMode,
+  handleComplete
+}: MobileJobLinkItemProps) {
+  const longPressProps = useLongPress({
+    onLongPress: () => {
+      if (!isSelectionMode) {
+        setIsSelectionMode(true);
+        toggleSelect(action.id, { stopPropagation: () => {} } as any);
+      }
+    },
+    onClick: () => {
+      if (isSelectionMode) {
+        toggleSelect(action.id, { stopPropagation: () => {} } as any);
+      } else {
+        setExpandedId(expandedId === action.id ? null : action.id);
+      }
+    }
+  });
+
+  const url = extractUrl(action.content) || extractUrl(action.message);
+  const hostname = extractHostname(url);
+  
+  // Heuristic for title and subtitle
+  const title = hostname ? hostname : (action.type === 'PHONE' ? 'Phone Number' : 'Job Link');
+  const subtitle = action.content;
+
+  return (
+    <motion.div 
+      animate={isSelected ? { scale: 0.98 } : { scale: 1 }}
+      transition={{ duration: 0.2 }}
+      className={cn(
+        "border overflow-hidden relative z-10 transition-colors duration-200 rounded-[1.5rem]", 
+        isSelected ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/20" : "bg-white border-border shadow-sm"
+      )}
+    >
+      <div 
+        className={cn("p-5 flex flex-col gap-4 cursor-pointer select-none", expandedId === action.id ? "bg-bg-secondary" : "hover:bg-gray-50")}
+        {...longPressProps}
+      >
+        <div className="flex items-start justify-between gap-3 pointer-events-none">
+          {isSelectionMode && (
+            <AnimatePresence>
+              {isSelected && (
+                <motion.div 
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  className="pointer-events-auto mt-1 w-6 h-6 bg-primary rounded-full flex items-center justify-center shrink-0 shadow-sm"
+                  onClick={(e) => { e.stopPropagation(); toggleSelect(action.id, e); }}
+                >
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                </motion.div>
+              )}
+              {!isSelected && (
+                <motion.div 
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  className="pointer-events-auto mt-1 w-6 h-6 rounded-full border-2 border-gray-300 shrink-0"
+                  onClick={(e) => { e.stopPropagation(); toggleSelect(action.id, e); }}
+                />
+              )}
+            </AnimatePresence>
+          )}
+          
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-2">
+              <div className={cn("badge h-5 gap-1 px-2", getBadgeType(action.type))}>
+                {getTypeIcon(action.type)}
+                <span className="text-[9px] uppercase tracking-wider font-bold">{action.type}</span>
+              </div>
+            </div>
+            <div className="font-black text-text-primary text-base mb-1 truncate max-w-full">{title}</div>
+            <div className="font-semibold text-text-secondary text-sm truncate max-w-full">{subtitle}</div>
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between mt-1 pointer-events-none">
+          <div className="flex items-center gap-3">
+            {action.status === 'COMPLETED' ? (
+              <span className="badge badge-green px-2.5 py-1 text-[10px] font-bold tracking-wider">COMPLETED</span>
+            ) : (
+              <span className="badge badge-amber px-2.5 py-1 text-[10px] font-bold tracking-wider">PENDING</span>
+            )}
+            
+            <div className="font-bold text-[11px] text-text-muted flex items-center gap-1.5">
+              <span>{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleDateString('en-IN', { month: 'short', day: '2-digit', timeZone: 'Asia/Kolkata' }) : '-'}</span>
+              <span className="opacity-60">{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''}</span>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            {url && action.type !== 'PHONE' && <ExternalLink className="w-4 h-4 text-text-placeholder" />}
+            {expandedId === action.id ? <ChevronDown className="w-5 h-5 text-primary shrink-0" /> : <ChevronRight className="w-5 h-5 text-text-placeholder shrink-0" />}
+          </div>
+        </div>
+      </div>
+      
+      {expandedId === action.id && (
+        <JobLinkExpandedContent 
+          action={action}
+          copiedId={copiedId}
+          setCopiedId={setCopiedId}
+          handleComplete={handleComplete}
+        />
+      )}
+    </motion.div>
+  );
+}
+
 export default function MobileOthers({
   actions, expandedId, setExpandedId, copiedId, setCopiedId,
   selectedIds, toggleSelect, isSelectionMode, setIsSelectionMode,
@@ -159,115 +291,21 @@ export default function MobileOthers({
             <p className="text-sm text-text-muted">New opportunities will appear here when they are found.</p>
           </div>
         ) : (
-          actions.map((action) => {
-            const isSelected = selectedIds.has(action.id);
-            const longPressProps = useLongPress({
-              onLongPress: () => {
-                if (!isSelectionMode) {
-                  setIsSelectionMode(true);
-                  toggleSelect(action.id, { stopPropagation: () => {} } as any);
-                }
-              },
-              onClick: () => {
-                if (isSelectionMode) {
-                  toggleSelect(action.id, { stopPropagation: () => {} } as any);
-                } else {
-                  setExpandedId(expandedId === action.id ? null : action.id);
-                }
-              }
-            });
-
-            const url = extractUrl(action.content) || extractUrl(action.message);
-            const hostname = extractHostname(url);
-            
-            // Heuristic for title and subtitle
-            const title = hostname ? hostname : (action.type === 'PHONE' ? 'Phone Number' : 'Job Link');
-            const subtitle = action.content;
-
-            return (
-              <motion.div 
-                key={action.id}
-                animate={isSelected ? { scale: 0.98 } : { scale: 1 }}
-                transition={{ duration: 0.2 }}
-                className={cn(
-                  "border overflow-hidden relative z-10 transition-colors duration-200 rounded-[1.5rem]", 
-                  isSelected ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/20" : "bg-white border-border shadow-sm"
-                )}
-              >
-                <div 
-                  className={cn("p-5 flex flex-col gap-4 cursor-pointer select-none", expandedId === action.id ? "bg-bg-secondary" : "hover:bg-gray-50")}
-                  {...longPressProps}
-                >
-                  <div className="flex items-start justify-between gap-3 pointer-events-none">
-                    {isSelectionMode && (
-                      <AnimatePresence>
-                        {isSelected && (
-                          <motion.div 
-                            initial={{ scale: 0, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0, opacity: 0 }}
-                            className="pointer-events-auto mt-1 w-6 h-6 bg-primary rounded-full flex items-center justify-center shrink-0 shadow-sm"
-                            onClick={(e) => { e.stopPropagation(); toggleSelect(action.id, e); }}
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-white" />
-                          </motion.div>
-                        )}
-                        {!isSelected && (
-                          <motion.div 
-                            initial={{ scale: 0, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0, opacity: 0 }}
-                            className="pointer-events-auto mt-1 w-6 h-6 rounded-full border-2 border-gray-300 shrink-0"
-                            onClick={(e) => { e.stopPropagation(); toggleSelect(action.id, e); }}
-                          />
-                        )}
-                      </AnimatePresence>
-                    )}
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className={cn("badge h-5 gap-1 px-2", getBadgeType(action.type))}>
-                          {getTypeIcon(action.type)}
-                          <span className="text-[9px] uppercase tracking-wider font-bold">{action.type}</span>
-                        </div>
-                      </div>
-                      <div className="font-black text-text-primary text-base mb-1 truncate max-w-full">{title}</div>
-                      <div className="font-semibold text-text-secondary text-sm truncate max-w-full">{subtitle}</div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between mt-1 pointer-events-none">
-                    <div className="flex items-center gap-3">
-                      {action.status === 'COMPLETED' ? (
-                        <span className="badge badge-green px-2.5 py-1 text-[10px] font-bold tracking-wider">COMPLETED</span>
-                      ) : (
-                        <span className="badge badge-amber px-2.5 py-1 text-[10px] font-bold tracking-wider">PENDING</span>
-                      )}
-                      
-                      <div className="font-bold text-[11px] text-text-muted flex items-center gap-1.5">
-                        <span>{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleDateString('en-IN', { month: 'short', day: '2-digit', timeZone: 'Asia/Kolkata' }) : '-'}</span>
-                        <span className="opacity-60">{action.createdAt ? new Date(action.createdAt.endsWith('Z') ? action.createdAt : action.createdAt + 'Z').toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''}</span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      {url && action.type !== 'PHONE' && <ExternalLink className="w-4 h-4 text-text-placeholder" />}
-                      {expandedId === action.id ? <ChevronDown className="w-5 h-5 text-primary shrink-0" /> : <ChevronRight className="w-5 h-5 text-text-placeholder shrink-0" />}
-                    </div>
-                  </div>
-                </div>
-                
-                {expandedId === action.id && (
-                  <JobLinkExpandedContent 
-                    action={action}
-                    copiedId={copiedId}
-                    setCopiedId={setCopiedId}
-                    handleComplete={handleComplete}
-                  />
-                )}
-              </motion.div>
-            );
-          })
+          actions.map((action) => (
+            <MobileJobLinkItem
+              key={action.id}
+              action={action}
+              isSelected={selectedIds.has(action.id)}
+              isSelectionMode={isSelectionMode}
+              expandedId={expandedId}
+              setExpandedId={setExpandedId}
+              copiedId={copiedId}
+              setCopiedId={setCopiedId}
+              toggleSelect={toggleSelect}
+              setIsSelectionMode={setIsSelectionMode}
+              handleComplete={handleComplete}
+            />
+          ))
         )}
       </AnimatePresence>
 
