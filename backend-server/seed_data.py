@@ -29,20 +29,64 @@ try:
         location="Hyderabad",
         linkedin="https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a/",
         github="https://github.com/VenkataAditya897",
-        total_experience="0 years 8 months"  # ✅ IMPORTANT
+        total_experience="1 years 1 months"  # ✅ IMPORTANT
     )
     db.add(profile)
 
     # ---------------- SKILLS ----------------
     skills = [
-        "Python", "Java", "C++", "JavaScript", "SQL", "HTML", "CSS",
-        "FastAPI", "Flask", "React", "Node.js", "Express.js", "Laravel",
-        "MySQL", "PostgreSQL", "MongoDB",
-        "Docker", "Linux", "Git", "GitHub",
-        "RAG", "LangChain", "CrewAI", "Prompt Engineering",
-        "Vector Databases", "Pandas", "TensorFlow", "OpenCV",
-        "REST APIs", "Microservices", "Automation",
-        "API Design", "OOP", "DSA"
+        # AI Engineering
+        "LLMs",
+        "LangChain",
+        "CrewAI",
+        "Model Context Protocol (MCP)",
+        "RAG",
+        "Prompt Engineering",
+        "OpenAI API",
+        "Gemini API",
+        "Vector Databases",
+        "Langfuse",
+        "N8N",
+
+        # Languages
+        "Python",
+        "Java",
+        "JavaScript",
+        "SQL",
+        "C",
+
+        # Backend
+        "FastAPI",
+        "Flask",
+        "Django",
+        "REST APIs",
+        "OAuth 2.0",
+        "JWT",
+        "PostgreSQL",
+        "Redis",
+        "MySQL",
+        "MongoDB",
+
+        # Cloud & DevOps
+        "Oracle Cloud",
+        "Databricks",
+        "JFrog Artifactory",
+        "Docker",
+        "Podman",
+        "Linux",
+        "Git",
+        "CI/CD",
+
+        # Other
+        "React",
+        "Node.js",
+        "Playwright",
+        "OpenCV",
+
+        # Computer Science
+        "Data Structures & Algorithms",
+        "Object-Oriented Programming",
+        "System Design"
     ]
 
     for s in skills:
@@ -62,42 +106,52 @@ try:
     # ---------------- EXPERIENCE 1 ----------------
     exp1 = Experience(
         user_id=user.id,
+        company="Eli Lilly Services India Pvt Ltd",
+        role="CTI Data Intern – AI Agent Systems",
+        start_date="2026-08",
+        end_date="Present",
+        description="""
+    Building and deploying AI agent systems using the Model Context Protocol (MCP) to automate manual workflows for internal teams, orchestrating LLM agents across enterprise services and platforms.
+
+    Migrating data pipelines from AWS Glue to Databricks, writing SQL for data transformation and validation and contributing to pipeline logic in PySpark.
+
+    Partnering cross-functionally with engineering teams to identify manual, repetitive processes and replace them with agentic AI solutions at enterprise scale.
+    """
+    )
+    db.add(exp1)
+    exp2 = Experience(
+        user_id=user.id,
         company="Tekisho Infotech Pvt Ltd",
         role="AI Innovation Associate Intern",
         start_date="2026-03",
-        end_date="Present",
+        end_date="2026-07",
         description="""
-Engineered multi-agent AI workflows using LangChain, enabling autonomous task decomposition and parallel agent 
-execution for enterprise use cases.  
-Built and integrated end-to-end AI applications with backend APIs, connecting RAG pipelines and vector database 
-retrieval to production services. 
-Recognised as Best Performer Intern and awarded a cash performance bonus within 2 months of joining out of the full 
-intern cohort. 
-Optimised prompt engineering strategies across multiple LLM models, improving output consistency and reducing 
-iteration cycles significantly. 
-"""
-    )
-    db.add(exp1)
+    Engineered multi-agent AI workflows using LangChain and n8n, enabling autonomous task decomposition and parallel agent execution, while optimizing prompt engineering across multiple LLMs to improve output consistency and reduce iteration cycles.
 
-    # ---------------- EXPERIENCE 2 ----------------
-    exp2 = Experience(
+    Built and integrated end-to-end AI applications with FastAPI, connecting RAG pipelines, vector databases, and production services for enterprise AI use cases.
+
+    Used Langfuse for LLM observability and tracing, monitoring agent performance and debugging production output quality.
+
+    Recognized as Best Performer Intern for delivering production-ready AI solutions and high-impact engineering contributions.
+    """
+    )
+    db.add(exp2)
+    
+    exp3 = Experience(
         user_id=user.id,
         company="Smart Ecom Tech",
-        role="Software Developer AI Intern",
+        role="Software Developer – AI Intern",
         start_date="2025-09",
         end_date="2026-01",
         description="""
-Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, 
-computer vision workflows, and e-commerce content creation reducing manual product-listing effort by ~70%. 
-Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled 
-web scraping, data processing, and Linux production deployments end-to-end. 
-Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency 
-on high-volume image processing tasks. 
-Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, 
-fast learning, and impactful delivery of AI automation solutions. 
-"""
+    Designed, built, and deployed AI-powered backend systems using OpenAI and Gemini APIs for image generation, computer vision, and e-commerce automation, reducing manual product-listing effort by 70%.
+
+    Developed Shopline applications and automation pipelines using Python, Node.js, Laravel, Playwright, browser automation, web scraping, data processing, and Linux production deployments while improving AI pipeline throughput through batch processing and prompt optimization.
+
+    Completed the internship with a Letter of Recommendation from the Hiring Manager for strong debugging, rapid learning, impactful AI automation delivery, and consistent ownership of production engineering tasks.
+    """
     )
-    db.add(exp2)
+    db.add(exp3)
 
     # ---------------- PROJECTS ----------------
     # ---------------- PROJECTS ----------------
@@ -139,21 +193,7 @@ fast learning, and impactful delivery of AI automation solutions.
         db.add(p)
 
     # ---------------- CERTIFICATIONS ----------------
-    certs = [
-        Certification(
-            user_id=user.id,
-            name="AWS Academy – Cloud Virtual Internship (EduSkills / AICTE)",
-            year="2023"
-        ),
-        Certification(
-            user_id=user.id,
-            name="Bharat Intern – Machine Learning Virtual Internship",
-            year="2023"
-        )
-    ]
-
-    for c in certs:
-        db.add(c)
+    
 
     db.commit()
 

@@ -8,7 +8,7 @@ client = Groq(api_key=os.getenv("AUTOFILL_GROQ_API_KEY"))
 
 def call_llm(prompt):
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": "You fill job forms in strict JSON."},
             {"role": "user", "content": prompt}

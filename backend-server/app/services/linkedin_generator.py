@@ -57,7 +57,7 @@ Only the final message text. No explanation.
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {"role": "system", "content": "You write structured LinkedIn outreach messages."},
                 {"role": "user", "content": prompt}

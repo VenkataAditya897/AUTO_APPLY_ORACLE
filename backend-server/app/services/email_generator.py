@@ -133,7 +133,7 @@ Only JSON. No explanation.
     for attempt in range(5):
         try:
             response = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model="openai/gpt-oss-120b",
                 messages=[
                     {"role": "system", "content": "You generate professional job emails in JSON only."},
                     {"role": "user", "content": prompt}
