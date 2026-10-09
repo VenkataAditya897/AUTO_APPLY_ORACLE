@@ -64,6 +64,18 @@ def extract_json_from_response(content: str) -> dict | None:
     return None
 
 
+BANNED = ["relevant technologies", "excited to apply", "ready to contribute immediately", "keen to join"]
+
+
+def _is_valid(data: dict) -> bool:
+    body = data.get("body", "")
+    if not isinstance(body, str):
+        return False
+    body = body.lower()
+    words = len(body.split())
+    return 90 <= words <= 170 and not any(phrase in body for phrase in BANNED)
+
+
 def generate_email(context, job_text, groq_api_key: str):
     """
     Generate a job application email using the user's own GROQ API key.
@@ -71,63 +83,69 @@ def generate_email(context, job_text, groq_api_key: str):
     client = Groq(api_key=groq_api_key)
 
     prompt = f"""
-Write a professional job application email.
+You write job application emails for a real candidate. Output must read like a sharp
+human wrote it in 2 minutes, not like a template.
 
-Return STRICT JSON:
-{{
-  "subject": "...",
-  "body": "..."
-}}
+Return STRICT JSON only:
+{{"subject": "...", "body": "..."}}
 
-RULES:
-- Natural human tone
-- 110–140 words
-- 3–4 short paragraphs using \\n\\n
-- No location (city/country)
-- No "I am excited to apply"
-- No fake metrics or exaggeration
-- Clear, simple English
-
-CONTENT:
+=== CANDIDATE ===
 Name: {context['name']}
-Skills: {context['skills']}
-Experience: {context['experience']}
-Total Experience: {context['total_experience']}
+Current role: {context['current_role']}
+Total experience: {context['total_experience']}
 
-JOB:
+Skills that match this job: {context['matched_skills']}
+Other skills (use only if clearly supported by experience below): {context['other_skills']}
+
+Experience (newest first; this is the ONLY source of truth for claims):
+{context['experience']}
+
+Relevant projects:
+{context['projects']}
+
+=== JOB POST ===
 {job_text}
 
-JOB MATCHING:
-- Compare job role with candidate experience
+=== HOW TO WRITE THE EMAIL ===
+Step 1 (silently): Identify the job's role title and its top 3 requirements.
+Step 2 (silently): Find the candidate's experience or project that best proves those
+requirements. Prefer the CURRENT ROLE if it is relevant; otherwise the most recent
+role that is. If the current role is not relevant, still mention it in one clause
+("I'm currently working on X at Y"), then build the email around the relevant one.
+Step 3: Write the email.
 
-IF related:
-  → Use specific tools + real work (e.g., FastAPI, LangChain, APIs)
+STRUCTURE (body, 120-150 words total, paragraphs separated by blank lines):
+1. "Dear Hiring Manager,"
+2. Opening (1-2 sentences): who I am + my CURRENT role/company + total experience,
+     tied directly to the job's role title. Do not use filler like "relevant technologies".
+3. Proof (2-3 sentences): ONE or TWO concrete things I built or did, with the real tool
+     names and a real result from the experience text above. Pick the ones that match the
+     job's requirements. Use numbers only if they appear in the experience text.
+4. Fit (1 sentence): name the specific thing in THIS job that I match
+     (a requirement from the job post), not a generic statement.
+5. Close (1 sentence): offer to share more or discuss, include resume attached.
+6. "Regards,\\n{context['name']}"
 
-IF NOT related:
-  → Do NOT fake experience
-  → Do NOT mention irrelevant tools
-  → Focus on transferable skills, learning, and problem-solving
+HARD RULES:
+- Every claim must be directly supported by the Experience or Projects text above.
+    Never invent tools, tasks, metrics, or responsibilities.
+- Do NOT list skills just because they appear in the skills list. Mention a tool only if
+    the experience text shows I used it AND the job asks for it or something close.
+- Mention at most 5 technologies in total.
+- If the job is a poor match for my background, be honest: highlight the closest real
+    work and transferable engineering skills (APIs, data pipelines, debugging, production
+    ownership). Do not pretend to have the job's stack.
+- Banned phrases: "I am excited to apply", "hands-on experience in relevant technologies",
+    "ready to contribute immediately", "keen to join", "sharpened my problem-solving",
+    "aligns with my background", "passionate", "dynamic", "leverage".
+- No city, country, or location.
+- Use plain, simple English. Short sentences. First person. No bullet points.
+- Do not copy sentences from the experience text; rewrite them naturally.
 
-REQUIREMENTS:
-- Mention tools ONLY if relevant to the job
-- Include at least 1 real task (APIs, pipelines, automation, etc.)
-- Keep it concise, no long explanations
+SUBJECT: "Application for <exact role title from the job post>"
+    (add " - {context['name']}" at the end).
 
-SUBJECT:
-- "Application for [Role]" (add location only if explicitly required)
-
-FORMAT:
-
-Dear Hiring Manager,\\n\\n
-I'm {context['name']}, currently working with hands-on experience in relevant technologies.\\n\\n
-[2-3 lines about relevant experience and skills]\\n\\n
-I'm interested in this role as it aligns with my background.\\n\\n
-Thank you for your time and consideration.\\n\\n
-Regards,\\n
-{context['name']}
-
-OUTPUT:
-Only JSON. No explanation.
+OUTPUT: JSON only, no explanation, no markdown fences.
 """
 
     for attempt in range(5):
@@ -138,17 +156,17 @@ Only JSON. No explanation.
                     {"role": "system", "content": "You generate professional job emails in JSON only."},
                     {"role": "user", "content": prompt}
                 ],
-                temperature=0.4,
+                temperature=0.3,
                 top_p=0.9
             )
 
             content = response.choices[0].message.content
             data = extract_json_from_response(content)
 
-            if data:
+            if data and _is_valid(data):
                 return data
 
-            print(f"⚠️ email_generator: attempt {attempt + 1}/5 failed to extract JSON. "
+            print(f"⚠️ email_generator: attempt {attempt + 1}/5 failed validation or JSON extraction. "
                   f"Raw content snippet: {repr(content[:300])}")
         
         except (AuthenticationError, PermissionDeniedError, RateLimitError) as e:

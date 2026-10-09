@@ -14,7 +14,10 @@ const QUICK_COPY = {
 
   job2_name: "Smart Ecom Tech",
   job2_role: "Software Developer AI Intern",
-  job2_desc: `Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, computer vision workflows, and ecommerce content creation reducing manual product listing effort by 70%. Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled web scraping, data processing, and Linux production deployments end-to-end. Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency on high-volume image processing tasks. Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, fast learning, and impactful delivery of AI automation solutions.`
+  job2_desc: `Designed and shipped AI-driven backend systems using OpenAI and Gemini APIs for automated image generation, computer vision workflows, and ecommerce content creation reducing manual product listing effort by 70%. Developed and deployed Shopline applications and automation pipelines using Python, Node.js, and Laravel; handled web scraping, data processing, and Linux production deployments end-to-end. Improved AI pipeline throughput through batch processing and prompt optimisation, cutting average inference latency on high-volume image processing tasks. Completed internship with a Letter of Recommendation from the Hiring Manager, recognising strong debugging skills, fast learning, and impactful delivery of AI automation solutions.`,
+  job3_name: "Eli Lilly Services India Pvt Ltd",
+  job3_role: "CTI Data Intern",
+  job3_desc: `Building and deploying AI agent systems using the Model Context Protocol (MCP) to automate manual workflows for internal teams, orchestrating LLM agents across enterprise services and platforms. Migrating data pipelines from AWS Glue to Databricks, writing SQL for data transformation and validation and contributing to pipeline logic in PySpark. Partnering cross-functionally with engineering teams to identify manual, repetitive processes and replace them with agentic AI solutions at enterprise scale.`
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -54,7 +57,10 @@ function renderQuickCopy() {
 
     ["Smart Ecom Name", QUICK_COPY.job2_name],
     ["Smart Ecom Role", QUICK_COPY.job2_role],
-    ["Smart Ecom Desc", QUICK_COPY.job2_desc]
+    ["Smart Ecom Desc", QUICK_COPY.job2_desc],
+    ["Eli Lilly Name", QUICK_COPY.job3_name],
+    ["Eli Lilly Role", QUICK_COPY.job3_role],
+    ["Eli Lilly Description", QUICK_COPY.job3_desc]
   ];
 
   box.innerHTML = "";

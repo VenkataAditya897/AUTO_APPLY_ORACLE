@@ -34,7 +34,7 @@ try:
         location="Hyderabad",
         linkedin="https://www.linkedin.com/in/venkata-aditya-gopalapuram-05442626a/",
         github="https://github.com/VenkataAditya897",
-        total_experience="1 years 1 months"
+        total_experience="0 years 10 months"
     )
     db.add(profile)
 
